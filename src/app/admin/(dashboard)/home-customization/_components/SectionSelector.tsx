@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check } from 'lucide-react'
 import type { SectionTab } from './formMeta'
 
 type Props = {
@@ -80,9 +80,7 @@ export function SectionSelector({ tabs, activeKey, onSelect, isDirty }: Props) {
 
           <span className="relative flex shrink-0 items-center gap-1.5 text-xs font-bold text-stone-500">
             {anyOtherDirty && <span className="h-2 w-2 rounded-full bg-orange-500" title="Another section has unsaved changes" />}
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-stone-100">
-              <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-            </span>
+            <span className="rounded-full bg-stone-100 px-3 py-1.5">{open ? 'Close' : 'Change'}</span>
           </span>
         </button>
 

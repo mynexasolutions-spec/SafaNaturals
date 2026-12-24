@@ -1,21 +1,99 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-maroon: #D97706;
-  --color-brand-maroon-dark: #B45309;
-  --color-brand-maroon-light: #F09819;
-  --color-brand-cream: #FFF9F0;
-  --color-brand-gold: #F09819;
-  --color-brand-amber: #E07B0C;
-  --color-brand-espresso: #14361F;
+  --color-brand-maroon: #9A5F08;
+  --color-brand-maroon-dark: #8F5806;
+  --color-brand-maroon-light: #E9A93A;
+  --color-brand-cream: #FDF6EF;
+  --color-brand-gold: #E9A93A;
+  --color-brand-amber: #9A5F08;
+  --color-brand-espresso: #1E120D;
   --font-serif: var(--font-serif), Georgia, Cambria, serif;
-  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --breakpoint-3xl: 120rem;
+  --breakpoint-4xl: 160rem;
+}
+
+/* One content width for the whole storefront (WIDESCREEN_MARGINS_GUIDELINES.md).
+   container-main includes the side padding; container-box is the same content width for
+   elements that need their own padding, such as cards. Both edges line up. */
+:root {
+  --header-height: clamp(76px, 6.6vw, 112px);
+  --container-share: 100%;
+  --container-max: 1440px;
+  --container-pad: clamp(1rem, 3vw, 3rem);
+  /* How far the header and footer logos sit to the left of the content edge on laptops and up */
+  --logo-shift: clamp(1rem, 2vw, 2.5rem);
+}
+
+@media (min-width: 640px) {
+  :root { --container-share: 92%; }
+}
+
+@media (min-width: 1920px) {
+  :root { --container-max: 1800px; }
+}
+
+@media (min-width: 2560px) {
+  :root { --container-max: 2200px; }
+}
+
+@utility container-main {
+  width: min(var(--container-share), var(--container-max));
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+@utility container-box {
+  width: calc(min(var(--container-share), var(--container-max)) - 2 * var(--container-pad));
+  margin-inline: auto;
+}
+
+/* Product page on phones and tablets: keep the fixed buy bar clear of the footer and floating buttons */
+@media (max-width: 1023px) {
+  body:has([data-buy-bar]) footer { padding-bottom: 12rem; }
+  body:has([data-buy-bar]) [data-floating] { translate: 0 -4.5rem; }
+}
+
+/* Phones and tablets: small text one step larger, and 16px form fields so iPhones do not zoom in on tap */
+@media (max-width: 1023px) {
+  .fluid-type { --text-xs: 0.8125rem; }
+  .fluid-type :is(input:not([type='radio'], [type='checkbox']), select, textarea) { font-size: 1rem; }
+}
+
+@layer base {
+  /* Fluid type: Tailwind's text-* classes grow with the screen inside the storefront (RESPONSIVE_GUIDELINES.md) */
+  .fluid-type {
+    --text-xs: clamp(0.75rem, 0.72rem + 0.12vw, 0.9375rem);
+    --text-sm: clamp(0.875rem, 0.85rem + 0.15vw, 1rem);
+    --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.25rem);
+    --text-lg: clamp(1.125rem, 1.05rem + 0.4vw, 1.5rem);
+    --text-xl: clamp(1.25rem, 1.15rem + 0.45vw, 1.75rem);
+    --text-2xl: clamp(1.375rem, 1.2rem + 0.7vw, 2rem);
+    --text-3xl: clamp(1.625rem, 1.35rem + 1.2vw, 2.75rem);
+    --text-4xl: clamp(2rem, 1.6rem + 1.5vw, 3.25rem);
+    --text-5xl: clamp(2.125rem, 1.6rem + 2vw, 4rem);
+    --text-6xl: clamp(2.375rem, 1.6rem + 2.7vw, 4.75rem);
+    font-size: var(--text-base);
+    line-height: 1.6;
+  }
+
+  .fluid-type p { max-width: 65ch; }
+  .fluid-type .text-center p,
+  .fluid-type p.text-center { margin-inline: auto; }
+  .fluid-type :is(h1, h2, h3) { text-wrap: balance; }
+
+  /* Touch targets of at least 44px on phones and tablets */
+  @media (max-width: 1023px) {
+    .fluid-type :is(button, select, input:not([type='radio'], [type='checkbox'], [type='hidden'])),
+    .fluid-type main a.justify-center { min-height: 44px; }
+  }
 }
 
 :root {
-  --color-brand-maroon: #D97706;
-  --color-brand-cream: #FFF9F0;
-  --color-brand-gold: #F09819;
+  --color-brand-maroon: #9A5F08;
+  --color-brand-cream: #FDF6EF;
+  --color-brand-gold: #E9A93A;
 }
 
 *,
@@ -31,19 +109,19 @@ html {
 }
 
 body {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
   color: #1F291E;
-  background-color: #FFF9F0;
+  background-color: #FDF6EF;
   max-width: 100vw;
   overflow-x: hidden;
 }
 
 /* Warm Cream & Saffron (Haldi-Kesar) organic background */
 .bg-spice-dust {
-  background-color: #FFF9F0;
+  background-color: #FDF6EF;
   background-image: 
     radial-gradient(circle at 10% 15%, rgba(240, 152, 25, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 90% 80%, rgba(20, 77, 41, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 90% 80%, rgba(30,18,13, 0.05) 0%, transparent 50%),
     radial-gradient(circle at 50% 50%, rgba(240, 152, 25, 0.05) 0%, transparent 65%);
   background-attachment: fixed;
 }
@@ -60,16 +138,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #FFF9F0;
+  background: #FDF6EF;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #F09819;
+  background: #E9A93A;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #144D29;
+  background: #3A2015;
 }
 
 /* Hide scrollbar utility */
@@ -144,7 +222,41 @@ body {
 .hero-slide-out-next { animation: hero-out-to-left 800ms cubic-bezier(0.65, 0, 0.35, 1) both; }
 .hero-slide-out-prev { animation: hero-out-to-right 800ms cubic-bezier(0.65, 0, 0.35, 1) both; }
 
+/* Hero text of the current slide: label, heading, then paragraph. The button follows. */
+@keyframes hero-rise { from { opacity: 0; transform: translateY(16px); } }
+
+.hero-text > *,
+.hero-button { animation: hero-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.hero-text > :nth-child(1) { animation-delay: 150ms; }
+.hero-text > :nth-child(2) { animation-delay: 270ms; }
+.hero-text > :nth-child(3) { animation-delay: 410ms; }
+.hero-button { animation-delay: 550ms; }
+
+/* Hero photo: a very slow zoom while the slide is showing. It grows away from the subject's side, so little is lost. */
+@keyframes hero-zoom { to { transform: scale(1.05); } }
+
+.hero-zoom > img {
+  transform-origin: 80% 40%;
+  animation: hero-zoom 6.5s linear forwards;
+  animation-play-state: var(--hero-zoom-state, running);
+}
+
+/* The tick on "Add to Cart" */
+@keyframes tick-pop {
+  from { transform: scale(0) rotate(-30deg); }
+  60% { transform: scale(1.25); }
+}
+
+.tick-pop { animation: tick-pop 350ms ease-out; }
+
 @media (prefers-reduced-motion: reduce) {
+  .hero-text > *,
+  .hero-button,
+  .hero-zoom > img,
+  .tick-pop {
+    animation: none;
+  }
+
   .announcement-shimmer {
     animation: none;
     opacity: 0;

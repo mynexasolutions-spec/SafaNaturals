@@ -1,72 +1,67 @@
 import Link from 'next/link'
-import { ArrowRight, Leaf } from 'lucide-react'
+import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
 import { FALLBACK_CATEGORIES } from '@/constants/fallbackProducts'
-import { CategoryCarousel, type CategoryCardData } from '@/components/storefront/CategoryCarousel'
+import { ASSETS } from '@/constants/assets'
 import { HOME_DEFAULTS, type HomeContent } from '@/lib/homeContent'
+import { Eyebrow, LeafBranch } from './SectionBits'
 
-async function getCategoryCards(): Promise<CategoryCardData[]> {
+type CategoryCard = { name: string; slug: string; image: string }
+
+const PREFERRED_ORDER = FALLBACK_CATEGORIES.map((c) => c.slug)
+const CARD_COLOURS = ['bg-[#FBE3CF]', 'bg-[#EADDF1]', 'bg-[#FDE9CF]', 'bg-[#DEE5D4]']
+
+const imageFor = (slug: string) => FALLBACK_CATEGORIES.find((c) => c.slug === slug)?.image_url ?? ASSETS.categories.other
+const rank = (slug: string) => (PREFERRED_ORDER.includes(slug) ? PREFERRED_ORDER.indexOf(slug) : PREFERRED_ORDER.length)
+
+async function getCategoryCards(): Promise<CategoryCard[]> {
   try {
     const supabase = await createClient()
-    const { data, error } = await supabase
-      .from('categories')
-      .select('id, name, slug, image_url, products(id, is_active)')
-      .eq('is_active', true)
-      .order('name')
-
+    const { data, error } = await supabase.from('categories').select('name, slug, image_url').eq('is_active', true).order('name')
     if (error || !data || data.length === 0) throw new Error('no categories')
-
-    return data.map((c) => ({
-      id: c.id as string,
-      name: c.name as string,
-      slug: c.slug as string,
-      imageUrl: (c.image_url as string | null) || null,
-      productCount: ((c.products as { is_active: boolean }[] | null) || []).filter((p) => p.is_active).length,
-    }))
+    return data
+      .map((c) => ({ name: c.name as string, slug: c.slug as string, image: (c.image_url as string | null) || imageFor(c.slug) }))
+      .sort((a, b) => rank(a.slug) - rank(b.slug))
   } catch {
-    return FALLBACK_CATEGORIES.map((c) => ({
-      id: c.id,
-      name: c.name,
-      slug: c.slug,
-      imageUrl: null,
-      productCount: null,
-    }))
+    return FALLBACK_CATEGORIES.map((c) => ({ name: c.name, slug: c.slug, image: c.image_url }))
   }
 }
 
 export async function ShopByCategory({ content = HOME_DEFAULTS.shopByCategory }: { content?: HomeContent['shopByCategory'] }) {
   const categories = await getCategoryCards()
-  if (categories.length === 0) return null
-
 
   return (
-    <section id="shop-by-category" className="relative z-20 py-10 sm:py-14 lg:py-16">
-      <div className="mx-auto max-w-[1330px] px-2.5 sm:px-6 lg:px-8">
-        {/* Heading */}
-        <div className="mb-7 flex flex-col items-center gap-3 text-center sm:mb-10 sm:flex-row sm:items-end sm:justify-between sm:text-left">
-          <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE4D4] bg-[#EAF3EC] px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#144D29] sm:text-xs">
-              <Leaf className="h-3.5 w-3.5" />
-              <span>{content.badge}</span>
-            </div>
-            <h2 className="mt-3 font-serif text-3xl font-extrabold leading-[1.12] tracking-tight text-[#14361F] sm:text-4xl lg:text-5xl">
-              {content.titleFirst} <span className="text-[#E07B0C]">{content.titleHighlight}</span>
-            </h2>
-          </div>
-
-          {content.buttonText && content.buttonLink && (
-            <Link
-              href={content.buttonLink}
-              className="group inline-flex items-center gap-2 rounded-full border border-[#144D29]/20 bg-white px-5 py-2.5 text-sm font-bold text-[#144D29] shadow-sm transition-all hover:border-[#144D29] hover:bg-[#144D29] hover:text-white"
-            >
-              {content.buttonText}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-            </Link>
-          )}
+    <section id="shop-by-category" className="relative z-20 scroll-mt-[calc(var(--header-height)+1rem)] pt-6 lg:pt-10">
+      <LeafBranch className="-right-6 top-0 hidden w-40 lg:block" />
+      <div className="container-box flex flex-col gap-5 lg:flex-row lg:items-center lg:gap-8 lg:rounded-[2rem] lg:bg-[#FFF8F1] lg:p-7 lg:shadow-[0_14px_40px_rgba(30,18,13,0.10)]">
+        <div data-reveal="up" className="flex flex-col items-center gap-2 text-center lg:w-[270px] lg:shrink-0 lg:items-start lg:text-left">
+          <Eyebrow>{content.badge}</Eyebrow>
+          <h2 className="font-serif text-3xl font-bold italic leading-[1.1] text-[#1E120D] lg:text-5xl">{content.title}</h2>
+          <Link href={content.buttonLink || '/shop'} className="mt-2 hidden min-h-11 items-center rounded-full bg-[#F2C56B] px-5 font-bold text-[#1E120D] transition-colors hover:bg-[#E9A93A] lg:inline-flex">
+            View all
+          </Link>
         </div>
 
-        {/* One line, slides one card at a time (see CategoryCarousel) */}
-        <CategoryCarousel categories={categories} />
+        <ul data-reveal="each" className="grid flex-1 grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {categories.map((category, i) => (
+            <li key={category.slug}>
+              <Link
+                href={`/shop?category=${category.slug}`}
+                className={`group flex h-full flex-col items-center gap-2 rounded-2xl p-3 text-center transition-shadow hover:shadow-lg sm:flex-row sm:gap-4 sm:p-4 sm:text-left lg:flex-col lg:gap-2 lg:px-3 lg:pb-5 lg:pt-4 lg:text-center ${CARD_COLOURS[i % CARD_COLOURS.length]}`}
+              >
+                <Image
+                  src={category.image}
+                  alt=""
+                  width={320}
+                  height={275}
+                  sizes="(max-width: 1024px) 110px, 12vw"
+                  className="h-auto w-24 shrink-0 object-contain drop-shadow-[0_8px_8px_rgba(60,30,10,0.25)] transition-transform duration-500 group-hover:scale-105 sm:w-28 lg:w-[clamp(120px,11.5vw,250px)]"
+                />
+                <span className="min-w-0 text-base sm:flex-1 font-bold leading-tight text-[#1E120D] sm:text-lg lg:max-w-[9ch] lg:flex-none">{category.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   )

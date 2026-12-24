@@ -1,3 +1,5 @@
+import { ASSETS } from '@/constants/assets'
+
 /**
  * Utility to generate auto-cropped responsive slide URLs for Desktop (16:7) and Mobile (4:5).
  * Works seamlessly with ImageKit, Cloudinary, Unsplash, and local slide assets.
@@ -43,28 +45,8 @@ export function getMobileSlideUrl(imageUrl?: string, customMobileUrl?: string): 
   }
   if (!imageUrl || imageUrl.trim() === '') return ''
 
-  // 1. Dedicated pre-rendered mobile (4:5) slides, matched by file name. These take priority over
-  //    the automatic crop below, so the hand-made mobile banner is what phones actually show.
-  const localMap: Record<string, string> = {
-    'turmeric-slide': '/images/slides-mobile/turmeric-slide.jpeg',
-    'chat-masala-slide': '/images/slides-mobile/chat-masala-slide.jpeg',
-    'fruit-chat-slide': '/images/slides-mobile/fruit-chat-slide.jpeg',
-    'mango-powder-slide': '/images/slides-mobile/mango-powder-slide.jpeg',
-    'beetroot-slide': '/images/slides-mobile/beetroot-slide.jpeg',
-    'tomato-powder-slide': '/images/slides-mobile/tomato-powder-slide.jpeg',
-    'banana-powder-slide': '/images/slides-mobile/banana-powder-slide.jpeg',
-  }
-
-  for (const [key, path] of Object.entries(localMap)) {
-    if (imageUrl.toLowerCase().includes(key)) {
-      return path
-    }
-  }
-
-  if (imageUrl.includes('/images/slides/')) {
-    const filename = imageUrl.split('/').pop()?.replace(/\.(png|jpg|webp)$/i, '.jpeg')
-    if (filename) return `/images/slides-mobile/${filename}`
-  }
+  // 1. The built-in banner has its own hand-made mobile version
+  if (imageUrl === ASSETS.heroDesktop) return ASSETS.heroMobile
 
   // 2. ImageKit URL transformation (4:5 aspect ratio, max width 800px, smart subject focus)
   if (imageUrl.includes('ik.imagekit.io')) {

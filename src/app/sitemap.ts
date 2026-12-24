@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
+import { BLOG_POSTS, RECIPES } from '@/constants/journal'
 import { absoluteUrl } from '@/lib/seo'
 
 // Rebuilt at most once an hour, so new products reach Google without a redeploy
@@ -45,6 +46,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absoluteUrl('/shop'), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: absoluteUrl('/about'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: absoluteUrl('/contact'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
+    ...['/benefits', '/recipes', '/blog', ...RECIPES.map((r) => `/recipes/${r.slug}`), ...BLOG_POSTS.map((p) => `/blog/${p.slug}`)].map((path) => ({
+      url: absoluteUrl(path),
+      lastModified: now,
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    })),
+    { url: absoluteUrl('/shipping-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: absoluteUrl('/refund-policy'), lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
     { url: absoluteUrl('/privacy'), lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
     { url: absoluteUrl('/terms'), lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
   ]

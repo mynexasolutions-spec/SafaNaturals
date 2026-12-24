@@ -2,17 +2,17 @@ import type { MetadataRoute } from 'next'
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'HS AgroFoods — Pure Spices & Dehydrated Powders',
-    short_name: 'HS AgroFoods',
-    description: 'Pure cold-ground Indian spices and natural dehydrated vegetable and fruit powders.',
+    name: 'SAFA Naturals — Premium Edible Seeds',
+    short_name: 'SAFA Naturals',
+    description: 'Premium pumpkin, chia and sunflower seeds, delivered across India.',
     start_url: '/',
     display: 'standalone',
-    background_color: '#FAF7F2',
-    theme_color: '#14361F',
+    background_color: '#FDF6EF',
+    theme_color: '#1E120D',
     lang: 'en-IN',
     icons: [
-      { src: '/images/logo.png', sizes: 'any', type: 'image/png', purpose: 'any' },
-      { src: '/icon.png', sizes: 'any', type: 'image/png' },
+      { src: '/images/safa/icon-app.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: '/images/safa/icon-app.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   }
 }

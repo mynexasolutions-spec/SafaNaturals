@@ -143,7 +143,7 @@ export function ProductReviews({ productId, isAuthenticated, reviews }: ReviewPr
                 ))}
               </div>
               {review.review_text && (
-                <p className="text-text text-sm sm:text-base mb-3 leading-relaxed">{review.review_text}</p>
+                <p className="text-base text-text mb-3 leading-relaxed">{review.review_text}</p>
               )}
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-text-muted">
                 <span className="font-medium text-stone-700">{review.user?.full_name || 'Anonymous Customer'}</span>

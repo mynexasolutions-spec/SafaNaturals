@@ -8,7 +8,7 @@ interface PageLoadingSpinnerProps {
 }
 
 export function PageLoadingSpinner({
-  message = '100% Pure & Natural Spices',
+  message = 'Premium Edible Seeds',
   className = '',
 }: PageLoadingSpinnerProps) {
   return (
@@ -40,15 +40,15 @@ export function PageLoadingSpinner({
             cy="50"
             r="44"
             fill="none"
-            stroke="url(#pageLoaderSpiceGrad)"
+            stroke="url(#pageLoaderGrad)"
             strokeWidth="3.2"
             strokeLinecap="round"
             strokeDasharray="75 200"
           />
           <defs>
-            <linearGradient id="pageLoaderSpiceGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#E07B0C" />
-              <stop offset="100%" stopColor="#144D29" />
+            <linearGradient id="pageLoaderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#9A5F08" />
+              <stop offset="100%" stopColor="#3A2015" />
             </linearGradient>
           </defs>
         </svg>
@@ -56,8 +56,8 @@ export function PageLoadingSpinner({
         {/* Center Brand Logo Box (Rounded 5px) */}
         <div className="relative z-10 w-[84px] h-[84px] sm:w-24 sm:h-24 p-1 flex items-center justify-center transition-transform duration-300">
           <Image
-            src="/images/logo.png"
-            alt="HS AgroFoods"
+            src="/images/safa/icon.png"
+            alt="SAFA Naturals"
             width={96}
             height={96}
             className="h-full w-full object-contain"
@@ -68,18 +68,18 @@ export function PageLoadingSpinner({
 
       {/* ── Brand Typography Beneath Logo ── */}
       <div className="mt-4 sm:mt-5 space-y-1">
-        <h3 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-[#14361F] tracking-tight">
-          HS <span className="text-[#E07B0C]">AgroFoods</span>
+        <h3 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-[#1E120D] tracking-tight">
+          SAFA <span className="text-[#9A5F08]">Naturals</span>
         </h3>
-        <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.18em] text-[#7A6458]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A6458]">
           {message}
         </p>
 
         {/* 3 Animated Micro-Dots */}
         <div className="flex items-center justify-center gap-1.5 pt-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#E07B0C] animate-bounce" style={{ animationDelay: '0ms' }} />
-          <span className="w-1.5 h-1.5 rounded-full bg-[#144D29] animate-bounce" style={{ animationDelay: '150ms' }} />
-          <span className="w-1.5 h-1.5 rounded-full bg-[#E07B0C] animate-bounce" style={{ animationDelay: '300ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#9A5F08] animate-bounce" style={{ animationDelay: '0ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#3A2015] animate-bounce" style={{ animationDelay: '150ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-[#9A5F08] animate-bounce" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     </div>

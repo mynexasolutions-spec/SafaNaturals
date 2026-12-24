@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ArrowUp } from 'lucide-react'
 
 export function ScrollToTop() {
   const [isVisible, setIsVisible] = useState(false)
@@ -43,6 +42,7 @@ export function ScrollToTop() {
 
   return (
     <div
+      data-floating
       className={`fixed z-30 transition-all duration-300 ${
         isVisible
           ? 'opacity-100 translate-y-0 pointer-events-auto'
@@ -54,7 +54,7 @@ export function ScrollToTop() {
         type="button"
         title="Scroll to top"
         aria-label="Scroll to top"
-        className="relative group w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#14361F] hover:bg-[#E07B0C] text-white shadow-lg shadow-[#14361F]/30 hover:shadow-xl hover:shadow-[#E07B0C]/40 flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer"
+        className="relative group w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#1E120D] hover:bg-[#9A5F08] text-white shadow-lg shadow-[#1E120D]/30 hover:shadow-xl hover:shadow-[#9A5F08]/40 flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer"
       >
         {/* Modern Circular SVG Progress Ring */}
         <svg
@@ -76,7 +76,7 @@ export function ScrollToTop() {
             cy="24"
             r="20"
             fill="none"
-            stroke="#E07B0C"
+            stroke="#9A5F08"
             strokeWidth="2.8"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
@@ -85,8 +85,7 @@ export function ScrollToTop() {
           />
         </svg>
 
-        {/* Centered Arrow Icon */}
-        <ArrowUp className="w-5 h-5 text-white group-hover:-translate-y-1 transition-transform duration-200 z-10" />
+        <span className="z-10 text-xs font-bold">Top</span>
       </button>
     </div>
   )

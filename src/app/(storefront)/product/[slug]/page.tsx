@@ -1,14 +1,15 @@
 import { createClient } from '@/lib/supabase/server'
 import { CornerAccentImage } from '@/components/storefront/CornerAccents'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { Leaf } from 'lucide-react'
 import { ProductImageGallery } from '@/components/storefront/ProductImageGallery'
 import { ProductVariantSelector } from '@/components/storefront/ProductVariantSelector'
 import { ProductTabsSection } from '@/components/storefront/ProductTabsSection'
-import { ProductCard } from '@/components/storefront/ProductCard'
 import { RelatedProductsCarousel } from '@/components/storefront/RelatedProductsCarousel'
+import { CARD_COLUMNS, toCardProduct, type CardProduct } from '@/lib/productCard'
 import { FALLBACK_PRODUCTS, getFallbackProductBySlug } from '@/constants/fallbackProducts'
 import { getEffectiveUser } from '@/lib/userAuth'
 import { JsonLd } from '@/components/seo/JsonLd'
@@ -17,8 +18,8 @@ import { absoluteUrl, breadcrumbJsonLd, clip, productJsonLd, stripBrand } from '
 function sanitizeBrand(str?: string | null): string | null | undefined {
   if (!str || typeof str !== 'string') return str
   return str
-    .replace(/jaandaar\s*masal[ae]?/gi, 'HS AgroFoods')
-    .replace(/jaandaar/gi, 'HS AgroFoods')
+    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA Naturals')
+    .replace(/jaandaar/gi, 'SAFA Naturals')
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const finalTitle = `${title} — Buy Online`
-  const finalDescription = clip(description || `Buy authentic, 100% pure ${name} from HS AgroFoods. Freshly packed and delivered across India.`)
+  const finalDescription = clip(description || `Buy authentic, 100% pure ${name} from SAFA Naturals. Freshly packed and delivered across India.`)
   const canonical = `/product/${canonicalSlug}`
 
   return {
@@ -74,14 +75,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical },
     openGraph: {
       type: 'website',
-      title: `${title} | HS AgroFoods`,
+      title: `${title} | SAFA Naturals`,
       description: finalDescription,
       url: canonical,
       ...(image ? { images: [{ url: absoluteUrl(image), alt: name }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | HS AgroFoods`,
+      title: `${title} | SAFA Naturals`,
       description: finalDescription,
       ...(image ? { images: [absoluteUrl(image)] } : {}),
     },
@@ -99,7 +100,7 @@ export default async function ProductDetailsPage({
   let product: any = null
   let isAuthenticated = false
   let reviews: any[] = []
-  let relatedProducts: any[] = []
+  let relatedProducts: CardProduct[] = []
   let globalFaqs: any[] = []
 
   // Check effective logged-in user
@@ -211,48 +212,19 @@ export default async function ProductDetailsPage({
 
       const { data: relatedProductsData } = await adminClient
         .from('products')
-        .select(`
-          id,
-          slug,
-          name,
-          short_description,
-          featured_image_url,
-          average_rating,
-          review_count,
-          product_variants ( id, price, original_price, is_active )
-        `)
+        .select(CARD_COLUMNS)
         .neq('id', product.id)
         .eq('is_active', true)
         .limit(20)
 
       if (relatedProductsData && relatedProductsData.length > 0) {
         const shuffled = [...relatedProductsData].sort(() => 0.5 - Math.random())
-        relatedProducts = shuffled.slice(0, 10).map((rp: any) => {
-          const activeVariants = rp.product_variants?.filter((v: any) => v.is_active) || []
-          const prices = activeVariants.map((v: any) => v.price)
-          const minPrice = prices.length > 0 ? Math.min(...prices) : null
-          const minVariant = activeVariants.find((v: any) => v.price === minPrice)
-          const originalPrice = minVariant?.original_price || null
-          const rating = Number(rp.average_rating) || 0
-          const reviewCount = Number(rp.review_count) || 0
-
-          return {
-            id: rp.id,
-            slug: rp.slug,
-            name: sanitizeBrand(rp.name) || rp.name,
-            shortDescription: sanitizeBrand(rp.short_description),
-            featuredImage: rp.featured_image_url,
-            minPrice,
-            originalPrice,
-            rating,
-            reviewCount,
-            variantId: minVariant?.id || null,
-          }
-        })
+        relatedProducts = shuffled.slice(0, 10).map((rp: any) => toCardProduct({ ...rp, name: sanitizeBrand(rp.name) || rp.name }))
       }
     }
   } catch (err) {
-    console.error('Error fetching product from DB:', err instanceof Error ? err.message : err)
+    // Without a database the built-in catalogue below is the expected source, not an error
+    if (isSupabaseConfigured) console.error('Error fetching product from DB:', err instanceof Error ? err.message : err)
   }
 
   // Graceful fallback to rich static catalog if not in database
@@ -272,24 +244,7 @@ export default async function ProductDetailsPage({
     relatedProducts = Object.values(FALLBACK_PRODUCTS)
       .filter((p) => p.slug !== slug)
       .slice(0, 10)
-      .map((p) => {
-        const activeVariants = p.product_variants.filter((v) => v.is_active)
-        const prices = activeVariants.map((v) => v.price)
-        const minPrice = prices.length > 0 ? Math.min(...prices) : null
-        const minVariant = activeVariants.find((v) => v.price === minPrice)
-        return {
-          id: p.id,
-          slug: p.slug,
-          name: p.name,
-          shortDescription: p.short_description,
-          featuredImage: p.featured_image_url,
-          minPrice,
-          originalPrice: minVariant?.original_price || null,
-          rating: p.average_rating,
-          reviewCount: p.review_count,
-          variantId: minVariant?.id || null,
-        }
-      })
+      .map(toCardProduct)
   }
 
   // Sort relations
@@ -346,7 +301,7 @@ export default async function ProductDetailsPage({
   }
 
   return (
-    <div className="bg-[#FAF7F2] min-h-screen py-6 sm:py-10 text-[#14361F] relative overflow-hidden">
+    <div className="bg-[#FDF6EF] min-h-screen py-6 sm:py-10 text-[#1E120D] relative overflow-hidden">
       <JsonLd data={structuredData} />
       {/* ── Ambient Background Lighting Gradients ── */}
       <div
@@ -355,7 +310,7 @@ export default async function ProductDetailsPage({
           backgroundImage: `
             radial-gradient(circle at 50% 5%, rgba(240, 152, 25, 0.08) 0%, transparent 45%),
             radial-gradient(circle at 92% 15%, rgba(224, 123, 12, 0.06) 0%, transparent 40%),
-            radial-gradient(circle at 8% 85%, rgba(20, 77, 41, 0.05) 0%, transparent 40%),
+            radial-gradient(circle at 8% 85%, rgba(30,18,13, 0.05) 0%, transparent 40%),
             radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0%, transparent 70%)
           `,
         }}
@@ -365,20 +320,20 @@ export default async function ProductDetailsPage({
       <div className="absolute top-0 left-0 w-36 h-36 sm:w-56 sm:h-56 lg:w-72 lg:h-72 pointer-events-none select-none mix-blend-multiply z-0 -scale-x-100 opacity-100">
         <CornerAccentImage
           kind="leaves"
-          alt="Natural Spice Accent"
+          alt=""
           fill
           className="object-contain object-top-right"
           sizes="(max-width: 768px) 144px, 288px"
           priority={false}
         />
       </div>
-      <div className="max-w-[1370px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="container-main relative z-10">
 
         {/* Product Hero Grid (Direct Content) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-x-12 xl:gap-x-16 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-x-[clamp(2rem,4vw,5rem)] items-start">
 
           {/* Left Column: Image Gallery (5 cols) */}
-          <div className="lg:col-span-5">
+          <div className="">
             <ProductImageGallery
               images={product.product_images || []}
               productName={product.name}
@@ -387,51 +342,51 @@ export default async function ProductDetailsPage({
           </div>
 
           {/* Right Column: Product Info & Actions (7 cols) */}
-          <div className="lg:col-span-7 flex flex-col justify-between">
+          <div className="flex min-w-0 flex-col justify-between lg:sticky lg:top-[calc(var(--header-height)+1rem)]">
             <div>
               {/* Category Badge & Rating */}
               <div className="flex flex-wrap items-center gap-2 mb-2 sm:mb-3">
                 {product.categories && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#E8DFD5] text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#E07B0C]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#E8DFD5] text-xs font-bold uppercase tracking-wider text-[#9A5F08]">
                     {product.categories.name}
                   </span>
                 )}
                 {product.review_count > 0 && product.average_rating > 0 ? (
                   <a
                     href="#reviews"
-                    className="flex items-center gap-1 text-[11px] sm:text-xs text-amber-700 font-bold bg-white/90 hover:bg-white px-2.5 py-0.5 rounded-full border border-amber-200/60 transition-colors cursor-pointer shadow-xs"
+                    className="flex items-center gap-1 text-xs text-amber-700 font-bold bg-white/90 hover:bg-white px-3 min-h-11 lg:min-h-0 lg:px-2.5 lg:py-0.5 rounded-full border border-amber-200/60 transition-colors cursor-pointer shadow-xs"
                   >
                     <span>★</span>
                     <span>{Number(product.average_rating).toFixed(1)}</span>
-                    <span className="text-stone-400 font-normal">
+                    <span className="text-stone-600 font-normal">
                       ({product.review_count} {product.review_count === 1 ? 'review' : 'reviews'})
                     </span>
                   </a>
                 ) : (
                   <a
                     href="#reviews"
-                    className="flex items-center gap-1.5 text-[11px] sm:text-xs text-stone-600 font-medium bg-white/90 hover:bg-white px-2.5 py-0.5 rounded-full border border-stone-200 transition-colors cursor-pointer shadow-xs"
+                    className="flex items-center gap-1.5 text-xs text-stone-600 font-medium bg-white/90 hover:bg-white px-3 min-h-11 lg:min-h-0 lg:px-2.5 lg:py-0.5 rounded-full border border-stone-200 transition-colors cursor-pointer shadow-xs"
                   >
                     <span className="text-amber-500 font-bold">★</span>
                     <span>New</span>
-                    <span className="text-[#E07B0C] font-semibold hover:underline">(Write a review)</span>
+                    <span className="text-[#9A5F08] font-semibold hover:underline">(Write a review)</span>
                   </a>
                 )}
               </div>
 
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-[#14361F] mb-2 leading-tight flex items-center gap-2">
-                {product.name} <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-[#227B44] fill-[#227B44]/20 shrink-0 inline-block" />
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#1E120D] mb-2 leading-tight flex items-center gap-2">
+                {product.name} <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-[#5B7A1F] fill-[#5B7A1F]/20 shrink-0 inline-block" />
               </h1>
 
               {product.short_description && (
-                <p className="text-xs sm:text-sm lg:text-base text-[#5A433B] leading-relaxed mb-3 font-normal">
+                <p className="text-base text-[#5A433B] leading-relaxed mb-3 font-normal">
                   {product.short_description}
                 </p>
               )}
             </div>
 
             {/* Variants Selector (Handles Price, Pack Size & Add to Cart) */}
-            <ProductVariantSelector variants={product.product_variants || []} />
+            <ProductVariantSelector variants={product.product_variants || []} productId={product.id} slug={product.slug || slug} />
           </div>
         </div>
 

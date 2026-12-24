@@ -17,7 +17,7 @@ import {
  * All home page content lives in one JSON document stored in a hidden "system" row of the categories table
  * (the same trick the hero and shipping settings use), so no extra database table or migration is needed.
  */
-const HOME_CONTENT_SLUG = '__system_home_content__'
+const HOME_CONTENT_SLUG = '__system_safa_home_content__'
 
 type AdminClient = ReturnType<typeof createAdminClient>
 

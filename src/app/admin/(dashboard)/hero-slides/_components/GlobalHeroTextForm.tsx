@@ -57,7 +57,7 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
             maxLength={255}
             value={data.title}
             onChange={(e) => setData({ ...data, title: e.target.value })}
-            placeholder="e.g., Premium Indian Spices"
+            placeholder="e.g., Nature's Superfoods | for a Healthier You (text after | is gold)"
             className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
           />
         </div>
@@ -68,7 +68,7 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
             value={data.subtitle}
             maxLength={500}
             onChange={(e) => setData({ ...data, subtitle: e.target.value })}
-            placeholder="e.g., Authentic flavors delivered straight to your kitchen."
+            placeholder="e.g., Wholesome seeds for daily nutrition."
             rows={3}
             className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all resize-none"
           />

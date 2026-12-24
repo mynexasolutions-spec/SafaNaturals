@@ -13,7 +13,7 @@ export default async function AdminHeader() {
     <header className="h-16 bg-white border-b border-[#EDE4D9] flex items-center justify-between px-4 sm:px-6 shrink-0 z-30 shadow-2xs">
       <div className="flex items-center gap-3">
         <MobileMenuTrigger />
-        <h2 className="font-serif text-base sm:text-lg font-bold text-[#14361F] truncate">
+        <h2 className="font-serif text-base sm:text-lg font-bold text-[#1E120D] truncate">
           Admin Dashboard
         </h2>
       </div>
@@ -21,11 +21,11 @@ export default async function AdminHeader() {
       <div className="flex items-center gap-3 sm:gap-4">
         {/* Admin user info */}
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[5px] bg-[#EBF3ED] border border-[#CFE3D3] flex items-center justify-center text-[#144D29]">
+          <div className="w-8 h-8 rounded-[5px] bg-[#EBF3ED] border border-[#CFE3D3] flex items-center justify-center text-[#3A2015]">
             <User className="w-4 h-4" />
           </div>
           <div className="hidden sm:block">
-            <p className="text-xs sm:text-sm font-bold text-[#14361F] leading-tight">
+            <p className="text-xs sm:text-sm font-bold text-[#1E120D] leading-tight">
               {user?.email || 'Admin'}
             </p>
             <p className="text-[11px] text-[#7A6458]">Administrator</p>

@@ -2,39 +2,11 @@ import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
 
-// Expanded bilingual spice keyword mapping for Indian grocery shoppers
+// Hindi names shoppers may type
 const SYNONYM_MAP: Record<string, string[]> = {
-  haldi: ['turmeric', 'haldi', 'curcumin'],
-  turmeric: ['haldi', 'turmeric', 'curcumin'],
-  mirch: ['chilli', 'mirch', 'chili', 'lal mirch'],
-  mirchi: ['chilli', 'mirch', 'chili'],
-  chilli: ['mirch', 'chilli', 'chili'],
-  chili: ['mirch', 'chilli', 'chili'],
-  dhaniya: ['coriander', 'dhaniya', 'dhania'],
-  coriander: ['dhaniya', 'coriander'],
-  jeera: ['cumin', 'jeera', 'zeera'],
-  zeera: ['cumin', 'jeera', 'zeera'],
-  cumin: ['jeera', 'zeera', 'cumin'],
-  garam: ['shahi garam masala', 'garam masala'],
-  masala: ['garam masala', 'chaat masala', 'fruit chaat masala'],
-  chaat: ['chaat masala', 'fruit chaat masala'],
-  chat: ['chaat masala', 'fruit chaat masala'],
-  amchur: ['mango', 'amchur', 'dry mango'],
-  aamchur: ['mango', 'amchur', 'dry mango'],
-  mango: ['amchur', 'mango'],
-  beetroot: ['beetroot', 'chukandar'],
-  chukandar: ['beetroot', 'chukandar'],
-  tomato: ['tomato', 'tamatar'],
-  tamatar: ['tomato', 'tamatar'],
-  banana: ['banana', 'kela', 'raw banana'],
-  kela: ['banana', 'kela', 'raw banana'],
-  garlic: ['garlic', 'lehsun', 'lasun'],
-  lehsun: ['garlic', 'lehsun', 'lasun'],
-  lasun: ['garlic', 'lehsun', 'lasun'],
-  carrot: ['carrot', 'gajar'],
-  gajar: ['carrot', 'gajar'],
-  radish: ['radish', 'mooli'],
-  mooli: ['radish', 'mooli'],
+  kaddu: ['pumpkin'],
+  surajmukhi: ['sunflower'],
+  beej: ['seeds'],
 }
 
 export async function GET(request: Request) {
@@ -115,7 +87,7 @@ export async function GET(request: Request) {
             id: p.id,
             name: p.name,
             slug: p.slug,
-            image: p.featured_image_url || '/images/products/red-chilli-powder.png',
+            image: p.featured_image_url || '/images/safa/icon.png',
             price: minPrice,
           }
         })

@@ -1,6 +1,7 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
 
@@ -10,7 +11,7 @@ export type ShippingConfig = {
 }
 
 const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
-  free_shipping_threshold: 500,
+  free_shipping_threshold: 499,
   standard_shipping_cost: 90,
 }
 
@@ -44,7 +45,7 @@ export async function getShippingConfig(): Promise<ShippingConfig> {
       }
     }
   } catch (err) {
-    console.warn('Error reading shipping config, using default:', err)
+    if (isSupabaseConfigured) console.warn('Error reading shipping config, using default:', err)
   }
 
   return DEFAULT_SHIPPING_CONFIG

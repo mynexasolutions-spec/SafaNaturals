@@ -4,8 +4,6 @@ import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   AlertCircle,
-  ArrowLeft,
-  ArrowRight,
   Check,
   Clapperboard,
   Film,
@@ -196,7 +194,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
                   maxLength={MAX_CAPTION_LENGTH}
                   value={newCaption}
                   onChange={(e) => setNewCaption(e.target.value)}
-                  placeholder="e.g. Watch how our turmeric is cold-ground fresh"
+                  placeholder="e.g. 3 ways to eat pumpkin seeds"
                   className={inputClass}
                 />
                 <p className="mt-1 text-right text-[11px] text-stone-400">
@@ -243,7 +241,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
                     title="Move earlier"
                     className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 cursor-pointer"
                   >
-                    <ArrowLeft className="w-4 h-4" />
+                    <span className="text-xs font-bold">Earlier</span>
                   </button>
                   <button
                     type="button"
@@ -252,7 +250,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
                     title="Move later"
                     className="p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 disabled:opacity-30 cursor-pointer"
                   >
-                    <ArrowRight className="w-4 h-4" />
+                    <span className="text-xs font-bold">Later</span>
                   </button>
                 </div>
               </div>

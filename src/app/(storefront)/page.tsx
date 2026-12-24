@@ -1,131 +1,67 @@
 import { Fragment, type ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { HeroSection } from '@/components/storefront/HeroSection'
-import { ShopByCategory } from '@/components/storefront/ShopByCategory'
-import { PillarsBar } from '@/components/storefront/PillarsBar'
-import {
-  SpiceRangeSection,
-  LiveSpiceItem,
-  CategoryItem,
-} from '@/components/storefront/SpiceRangeSection'
-import { ReelsSection } from '@/components/storefront/ReelsSection'
+import { getHomeContent } from '@/actions/admin/homeContent'
 import { getActiveReels } from '@/actions/admin/reels'
 import { getActiveGlobalFaqs } from '@/actions/global_faqs'
+import { HeroSection } from '@/components/storefront/HeroSection'
+import { ShopByCategory } from '@/components/storefront/ShopByCategory'
+import { AboutSection } from '@/components/storefront/AboutSection'
+import { BestsellersSection } from '@/components/storefront/BestsellersSection'
+import { BenefitsBanner } from '@/components/storefront/BenefitsBanner'
+import { DailyRoutineSection } from '@/components/storefront/DailyRoutineSection'
+import { CustomerReviews } from '@/components/storefront/CustomerReviews'
+import { ReelsSection } from '@/components/storefront/ReelsSection'
 import { HomeFaqSection } from '@/components/storefront/HomeFaqSection'
-import { HealthBenefitsSection } from '@/components/storefront/HealthBenefitsSection'
-import { ShowcaseSection } from '@/components/storefront/ShowcaseSection'
-import { getHomeContent } from '@/actions/admin/homeContent'
-import { PromiseSection } from '@/components/storefront/PromiseSection'
 import { BottomBanner } from '@/components/storefront/BottomBanner'
-import { SPICE_ASSETS } from '@/constants/assets'
-import { FALLBACK_CATEGORIES } from '@/constants/fallbackProducts'
+import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
+import { CARD_COLUMNS, toCardProduct, type CardProduct, type ProductRow } from '@/lib/productCard'
 
 export const metadata = {
-  // `absolute` skips the "| HS AgroFoods" suffix, because the brand is already in this title
-  title: { absolute: 'HS AgroFoods — Pure Spices & Natural Dehydrated Veg & Fruit Powders' },
+  // `absolute` skips the "| SAFA Naturals" suffix, because the brand is already in this title
+  title: { absolute: 'SAFA Naturals — Premium Pumpkin, Chia & Sunflower Seeds' },
   description:
-    "Buy 100% pure cold-ground Indian spices (turmeric, red chilli, coriander, zeera, garam masala) and natural dehydrated vegetable & fruit powders from HS AgroFoods, Hyderabad. Free shipping across India above ₹500.",
+    'Buy premium edible seeds online from SAFA Naturals. Pure pumpkin, chia and sunflower seeds in 250g, 500g and 1kg packs, delivered across India.',
   alternates: { canonical: '/' },
 }
 
 export const dynamic = 'force-dynamic'
 
-export default async function HomePage() {
-  let liveProducts: LiveSpiceItem[] = []
-  let productsFromDatabase = false
-  let categories: CategoryItem[] = []
-
+/** Products marked Featured in the admin. The built-in catalogue is only used while the database is unreachable. */
+async function getBestsellers(): Promise<CardProduct[]> {
   try {
     const supabase = await createClient()
-
-    // 1. Fetch active categories (Exact same as Shop Page)
-    const { data: dbCategories } = await supabase
-      .from('categories')
-      .select('id, name, slug')
-      .eq('is_active', true)
-      .order('name')
-
-    categories =
-      dbCategories && dbCategories.length > 0 ? dbCategories : FALLBACK_CATEGORIES
-
-    // 2. Fetch the products the admin marked as Featured (Admin > Products > Edit > Featured)
-    const { data: dbProducts, error: productsError } = await supabase
+    const { data, error } = await supabase
       .from('products')
-      .select(`
-        id,
-        name,
-        slug,
-        featured_image_url,
-        is_featured,
-        short_description,
-        average_rating,
-        review_count,
-        category_id,
-        categories (id, name, slug),
-        product_variants (id, price, original_price, is_active)
-      `)
+      .select(CARD_COLUMNS)
       .eq('is_active', true)
       .eq('is_featured', true)
       .order('created_at', { ascending: true })
-
-    // The database answered: show exactly what it returned, even when nothing is featured
-    productsFromDatabase = !productsError && Array.isArray(dbProducts)
-
-    if (dbProducts && dbProducts.length > 0) {
-      liveProducts = dbProducts.map((p: any) => {
-        const activeVariants = p.product_variants?.filter((v: any) => v.is_active) || []
-        const prices = activeVariants.map((v: any) => v.price)
-        const minPrice = prices.length > 0 ? Math.min(...prices) : null
-        const minVariant = activeVariants.find((v: any) => v.price === minPrice)
-
-        return {
-          id: p.id,
-          name: p.name,
-          slug: p.slug,
-          image: p.featured_image_url || SPICE_ASSETS.redChilly,
-          tag: 'Featured',
-          shortDesc: p.short_description || undefined,
-          categoryId: p.category_id || undefined,
-          categorySlug: p.categories?.slug || undefined,
-          variantId: minVariant?.id,
-          href: `/product/${p.slug}`,
-          priceText: minPrice !== null ? `From ₹${minPrice}` : undefined,
-          minPrice,
-          originalPrice: minVariant?.original_price || null,
-          rating: Number(p.average_rating) || 0,
-          reviewCount: Number(p.review_count) || 0,
-        }
-      })
-    }
+    if (error) throw error
+    return (data as ProductRow[]).map(toCardProduct)
   } catch {
-    categories = FALLBACK_CATEGORIES
+    return Object.values(FALLBACK_PRODUCTS).filter((p) => p.is_featured).map(toCardProduct)
   }
+}
 
-  const [reels, faqs, content] = await Promise.all([getActiveReels(), getActiveGlobalFaqs(), getHomeContent()])
+export default async function HomePage() {
+  const [products, reels, faqs, content] = await Promise.all([getBestsellers(), getActiveReels(), getActiveGlobalFaqs(), getHomeContent()])
 
   // Section order and visibility are controlled in Admin > Home Customization
   const sections: Record<string, ReactNode> = {
     hero: <HeroSection />,
     shopByCategory: <ShopByCategory content={content.shopByCategory} />,
-    pillars: <PillarsBar content={content.pillars} />,
-    spiceRange: (
-      <SpiceRangeSection
-        products={liveProducts}
-        categories={categories}
-        useLiveProducts={productsFromDatabase}
-        content={content.spiceRange}
-      />
-    ),
+    about: <AboutSection content={content.about} />,
+    bestsellers: <BestsellersSection products={products} content={content.bestsellers} />,
+    benefits: <BenefitsBanner content={content.benefits} />,
+    routine: <DailyRoutineSection content={content.routine} />,
+    reviews: <CustomerReviews content={content.reviews} />,
     reels: <ReelsSection reels={reels} content={content.reels} />,
-    showcase: <ShowcaseSection content={content.showcase} />,
-    gallery: <HealthBenefitsSection content={content.gallery} />,
-    promise: <PromiseSection content={content.promise} />,
     faq: <HomeFaqSection faqs={faqs} content={content.faq} />,
     newsletter: <BottomBanner content={content.newsletter} />,
   }
 
   return (
-    <div className="bg-spice-dust min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FDF6EF]">
       {content.layout
         .filter((item) => item.visible && sections[item.id])
         .map((item) => (

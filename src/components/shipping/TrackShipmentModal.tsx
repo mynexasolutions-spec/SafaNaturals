@@ -98,11 +98,11 @@ export default function TrackShipmentModal({
   const primaryClass =
     variant === 'admin'
       ? `${base} bg-orange-600 text-white hover:bg-orange-700 shadow-xs`
-      : `${base} bg-[#E07B0C] text-white hover:bg-[#C86A08] shadow-xs`
+      : `${base} bg-[#A9690A] text-white hover:bg-[#8F5806] shadow-xs`
   const secondaryClass =
     variant === 'admin'
       ? `${base} border border-stone-200 bg-white text-stone-700 hover:bg-stone-50`
-      : `${base} border border-[#E8DFD5] bg-white text-[#14361F] hover:border-[#E07B0C] hover:text-[#E07B0C]`
+      : `${base} border border-[#E8DFD5] bg-white text-[#1E120D] hover:border-[#A9690A] hover:text-[#A9690A]`
 
   return (
     <>

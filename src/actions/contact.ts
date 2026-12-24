@@ -1,9 +1,12 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
 import { revalidatePath } from 'next/cache'
 
 export async function submitInquiry(formData: FormData) {
+  if (!isSupabaseConfigured) return { success: false, error: NOT_LIVE_YET.message }
+
   const adminSupabase = createAdminClient()
 
   const firstName = ((formData.get('first-name') || formData.get('firstName') || formData.get('first_name') || '') as string).trim()

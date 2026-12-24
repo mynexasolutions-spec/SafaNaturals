@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 
 const LEGACY_SUBSCRIBER_NAME = 'Purity Club Subscriber'
@@ -34,6 +35,8 @@ export async function subscribeNewsletter(email: string) {
   if (!emailRegex.test(normalizedEmail) || normalizedEmail.length > 254) {
     return { success: false, error: 'Please enter a valid email address.' }
   }
+
+  if (!isSupabaseConfigured) return { success: false, error: NOT_LIVE_YET.newsletter }
 
   try {
     const supabase = createAdminClient()

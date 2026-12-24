@@ -50,7 +50,7 @@ export function HomeFaqSection({
   }
 
   return (
-    <section id="faqs" className="relative overflow-hidden bg-[#FAF4EA] py-14 sm:py-20 lg:py-24 text-[#14361F]">
+    <section id="faqs" className="relative overflow-hidden bg-[#FAF4EA] py-14 sm:py-20 lg:py-24 text-[#1E120D]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Ambient saffron + herbal glows with a faint dotted texture */}
@@ -59,8 +59,8 @@ export function HomeFaqSection({
         style={{
           backgroundImage: `
             radial-gradient(circle at 0% 8%, rgba(240, 152, 25, 0.16) 0%, transparent 42%),
-            radial-gradient(circle at 100% 95%, rgba(20, 77, 41, 0.12) 0%, transparent 45%),
-            radial-gradient(rgba(20, 77, 41, 0.07) 1px, transparent 1px)
+            radial-gradient(circle at 100% 95%, rgba(30,18,13, 0.12) 0%, transparent 45%),
+            radial-gradient(rgba(30,18,13, 0.07) 1px, transparent 1px)
           `,
           backgroundSize: 'auto, auto, 22px 22px',
         }}
@@ -68,29 +68,29 @@ export function HomeFaqSection({
 
       {/* Giant faded question mark */}
       <HelpCircle
-        className="pointer-events-none absolute -left-16 bottom-4 hidden h-72 w-72 text-[#144D29]/[0.045] lg:block"
+        className="pointer-events-none absolute -left-16 bottom-4 hidden h-72 w-72 text-[#3A2015]/[0.045] lg:block"
         strokeWidth={1}
       />
 
-      <div className="relative z-10 mx-auto max-w-[1330px] px-4 sm:px-6 lg:px-8">
+      <div className="relative z-10 container-main">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-14">
           {/* Left: heading, trust badges, help card */}
           <div className="lg:col-span-5">
-            <div className="space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE4D4] bg-[#EAF3EC] px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#144D29] sm:text-xs">
+            <div data-reveal="each" className="space-y-5 text-center lg:text-left">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE4D4] bg-[#EAF3EC] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#3A2015]">
                 <HelpCircle className="h-3.5 w-3.5" />
                 <span>{content.badge}</span>
               </div>
 
-              <h2 className="font-serif text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-[3.25rem]">
+              <h2 className="font-serif text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                 {content.titleLine1} <br className="hidden sm:block" />
                 {content.titleLine2}{' '}
-                <span className="relative inline-block text-[#E07B0C]">
+                <span className="relative inline-block text-[#9A5F08]">
                   {content.titleHighlight}
                   <svg
                     viewBox="0 0 120 10"
                     preserveAspectRatio="none"
-                    className="absolute -bottom-1 left-0 h-2 w-full text-[#F09819]"
+                    className="absolute -bottom-1 left-0 h-2 w-full text-[#E9A93A]"
                     fill="none"
                     aria-hidden="true"
                   >
@@ -99,7 +99,7 @@ export function HomeFaqSection({
                 </span>
               </h2>
 
-              <p className="mx-auto max-w-md text-sm font-medium leading-relaxed text-[#5A453D] sm:text-base lg:mx-0">
+              <p className="text-base mx-auto max-w-md font-medium leading-relaxed text-[#5A453D] lg:mx-0">
                 {content.subtitle}
               </p>
 
@@ -110,9 +110,9 @@ export function HomeFaqSection({
                   return (
                   <span
                     key={`${label}-${index}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DCC8] bg-white/80 px-3 py-1.5 text-xs font-bold text-[#144D29] shadow-sm backdrop-blur-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DCC8] bg-white/80 px-3 py-1.5 text-xs font-bold text-[#3A2015] shadow-sm backdrop-blur-sm"
                   >
-                    <Icon className="h-3.5 w-3.5 text-[#E07B0C]" />
+                    <Icon className="h-3.5 w-3.5 text-[#9A5F08]" />
                     {label}
                   </span>
                   )
@@ -120,14 +120,14 @@ export function HomeFaqSection({
               </div>
 
               {/* Help card */}
-              <div className="relative mx-auto mt-3 max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-[#1B6B38] via-[#144D29] to-[#0C3A1D] p-6 text-left text-white shadow-2xl shadow-[#144D29]/25 lg:mx-0">
-                <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#F09819]/20 blur-2xl" />
+              <div className="relative mx-auto mt-3 max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-[#1B6B38] via-[#3A2015] to-[#1E120D] p-6 text-left text-white shadow-2xl shadow-[#3A2015]/25 lg:mx-0">
+                <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#E9A93A]/20 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
 
                 <div className="relative">
                   <p className="font-serif text-xl font-bold">{content.helpTitle}</p>
                   <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/75">
-                    <Clock className="h-3.5 w-3.5 shrink-0 text-[#F6C177]" />
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-[#F2C56B]" />
                     {content.helpHours}
                   </p>
 
@@ -154,7 +154,7 @@ export function HomeFaqSection({
           </div>
 
           {/* Right: accordion */}
-          <div className="space-y-3.5 lg:col-span-7">
+          <div data-reveal="each" className="space-y-3.5 lg:col-span-7">
             {faqs.map((faq, index) => {
               const isOpen = openId === faq.id
               const Icon = resolveFaqIcon(faq.icon, faq.question)
@@ -164,13 +164,13 @@ export function HomeFaqSection({
                   key={faq.id}
                   className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 ${
                     isOpen
-                      ? 'border-[#144D29] bg-gradient-to-br from-[#1A6234] to-[#0F3F22] shadow-2xl shadow-[#144D29]/25'
-                      : 'border-[#EADFCB] bg-white shadow-sm hover:-translate-y-0.5 hover:border-[#E07B0C]/40 hover:shadow-lg'
+                      ? 'border-[#3A2015] bg-gradient-to-br from-[#4A2C1D] to-[#2A1710] shadow-2xl shadow-[#3A2015]/25'
+                      : 'border-[#EADFCB] bg-white shadow-sm hover:-translate-y-0.5 hover:border-[#9A5F08]/40 hover:shadow-lg'
                   }`}
                 >
                   {/* Saffron accent bar */}
                   <span
-                    className={`absolute inset-y-0 left-0 w-1 bg-[#E07B0C] transition-opacity duration-300 ${
+                    className={`absolute inset-y-0 left-0 w-1 bg-[#9A5F08] transition-opacity duration-300 ${
                       isOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                     }`}
                   />
@@ -185,8 +185,8 @@ export function HomeFaqSection({
                     <span
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
                         isOpen
-                          ? 'bg-[#E07B0C] text-white'
-                          : 'bg-[#EAF3EC] text-[#144D29] group-hover:bg-[#FFF1DC] group-hover:text-[#E07B0C]'
+                          ? 'bg-[#9A5F08] text-white'
+                          : 'bg-[#EAF3EC] text-[#3A2015] group-hover:bg-[#FFF1DC] group-hover:text-[#9A5F08]'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
@@ -194,15 +194,15 @@ export function HomeFaqSection({
 
                     <span className="min-w-0 flex-1">
                       <span
-                        className={`block text-[10px] font-bold uppercase tracking-[0.18em] ${
-                          isOpen ? 'text-[#F6C177]' : 'text-[#E07B0C]'
+                        className={`block text-xs font-bold uppercase tracking-[0.18em] ${
+                          isOpen ? 'text-[#F2C56B]' : 'text-[#9A5F08]'
                         }`}
                       >
                         Q{String(index + 1).padStart(2, '0')}
                       </span>
                       <span
-                        className={`mt-0.5 block font-serif text-[15px] font-bold leading-snug sm:text-lg ${
-                          isOpen ? 'text-white' : 'text-[#14361F]'
+                        className={`mt-0.5 block font-serif text-base font-bold leading-snug sm:text-lg ${
+                          isOpen ? 'text-white' : 'text-[#1E120D]'
                         }`}
                       >
                         {faq.question}
@@ -213,7 +213,7 @@ export function HomeFaqSection({
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                         isOpen
                           ? 'rotate-45 border-white/30 bg-white/15 text-white'
-                          : 'border-[#EADFCB] text-[#E07B0C] group-hover:border-[#E07B0C] group-hover:bg-[#E07B0C] group-hover:text-white'
+                          : 'border-[#EADFCB] text-[#9A5F08] group-hover:border-[#9A5F08] group-hover:bg-[#9A5F08] group-hover:text-white'
                       }`}
                     >
                       <Plus className="h-4 w-4" />
@@ -229,7 +229,7 @@ export function HomeFaqSection({
                   >
                     <div className="overflow-hidden">
                       <div className="mx-4 border-t border-white/15 pb-5 pt-4 sm:mx-5 sm:pl-[60px]">
-                        <p className="text-sm leading-relaxed text-white/85 sm:text-[15px]">{faq.answer}</p>
+                        <p className="text-base leading-relaxed text-white/85 ">{faq.answer}</p>
                       </div>
                     </div>
                   </div>

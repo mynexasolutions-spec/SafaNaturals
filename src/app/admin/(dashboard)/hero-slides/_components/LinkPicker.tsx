@@ -1,7 +1,18 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Ban, Check, ChevronDown, ExternalLink, FileText, Folder, Link2, Package, Pencil, Search, type LucideIcon } from 'lucide-react'
+import {
+  Ban,
+  Check,
+  ExternalLink,
+  FileText,
+  Folder,
+  Link2,
+  Package,
+  Pencil,
+  Search,
+  type LucideIcon,
+} from 'lucide-react'
 import type { HeroLinkOption, HeroLinkOptions } from '@/actions/admin/hero'
 
 const fieldClass =
@@ -15,7 +26,7 @@ const KIND_META: Record<Kind, { title: string; Icon: LucideIcon; chip: string }>
   product: { title: 'Products', Icon: Package, chip: 'bg-emerald-50 text-emerald-700' },
 }
 
-// Option labels look like "Product: Turmeric Powder"; the group heading already says the type
+// Option labels look like "Product: Pumpkin Seeds"; the group heading already says the type
 const shortLabel = (label: string) => label.replace(/^(Page|Category|Product): /, '')
 
 /** Searchable picker for a page, category or product to link to, or any custom URL. Empty value = no link. */
@@ -159,7 +170,7 @@ export function LinkPicker({
               {triggerChip.text}
             </span>
           )}
-          <ChevronDown className={`h-4 w-4 shrink-0 text-stone-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
+          <span className="shrink-0 text-xs font-bold text-stone-500">{open ? 'Close' : 'Change'}</span>
         </button>
 
         {open && (
@@ -253,7 +264,7 @@ export function LinkPicker({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           disabled={disabled}
-          placeholder="/product/turmeric-powder or https://…"
+          placeholder="/product/pumpkin-seeds or https://…"
           className={fieldClass}
         />
       )}

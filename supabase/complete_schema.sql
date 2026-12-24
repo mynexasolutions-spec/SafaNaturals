@@ -1,5 +1,5 @@
 -- ==============================================================================
--- HS AGROFOODS — Complete Supabase Database Schema & Initial Catalog Seed
+-- SAFA NATURALS — Complete Supabase Database Schema & Initial Catalog Seed
 -- Run this script in your Supabase SQL Editor (SQL Editor -> New Query -> Run)
 -- ==============================================================================
 
@@ -434,309 +434,130 @@ DROP POLICY IF EXISTS "Service Role Full Access Delivery" ON public.delivery_set
 CREATE POLICY "Service Role Full Access Delivery" ON public.delivery_settings FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 -- ==============================================================================
--- 9. INITIAL SEED DATA (3 Categories, 14 Products + Variants + Specs, 7 Hero Slides)
+-- 9. INITIAL SEED DATA (SAFA Naturals: 4 categories, 3 products)
+-- Safe to run again: existing rows are never deleted or overwritten.
 -- ==============================================================================
 
 -- 9.1 Categories
 INSERT INTO public.categories (name, slug, description, image_url, is_active)
 VALUES
-  ('Ground Spices', 'ground-spices', '100% pure, single-origin cold-ground Indian spices with natural essential oils intact.', 'https://ik.imagekit.io/pfb1irbcr/products/turmeric-powder.png', true),
-  ('Blended Masale', 'blended-spices', 'Authentic royal and tangy spice blends crafted from whole roasted herbs and spices.', 'https://ik.imagekit.io/pfb1irbcr/products/shahi-garam-masala.jpeg', true),
-  ('Dehydrated Veg & Fruit Powders', 'dehydrated-powders', 'Farm-fresh fruits and vegetables gently dehydrated and finely milled without preservatives or artificial colors.', 'https://ik.imagekit.io/pfb1irbcr/products/beetroot-powder.png', true)
-ON CONFLICT (slug) DO UPDATE SET
-  name = EXCLUDED.name,
-  description = EXCLUDED.description,
-  image_url = EXCLUDED.image_url,
-  is_active = EXCLUDED.is_active;
+  ('Pumpkin Seeds', 'pumpkin-seeds', 'Raw, green and crunchy shelled pumpkin seeds.', '/images/safa/category-pumpkin.webp', true),
+  ('Chia Seeds', 'chia-seeds', 'Tiny seeds that soak up liquid and add fibre to any meal.', '/images/safa/category-chia.webp', true),
+  ('Sunflower Seeds', 'sunflower-seeds', 'Mild, nutty shelled sunflower seeds for snacking and cooking.', '/images/safa/category-sunflower.webp', true),
+  ('Other Seeds', 'other-seeds', 'More wholesome edible seeds and mixes.', '/images/safa/category-other.webp', true)
+ON CONFLICT (slug) DO NOTHING;
 
--- 9.2 Products (14 HS AgroFoods Products)
+-- 9.2 Products
 INSERT INTO public.products (category_id, name, slug, short_description, description, featured_image_url, is_active, is_featured, use_global_faqs)
 VALUES
-  -- Ground Spices (5)
-  (
-    (SELECT id FROM public.categories WHERE slug = 'ground-spices'),
-    'Turmeric Powder (Haldi)',
-    'turmeric-powder',
-    '100% pure, single-origin Salem turmeric powder with guaranteed high curcumin content. Natural healing, rich golden color, and earthy aroma without any added starch or preservatives.',
-    'HS AgroFoods Pure Turmeric Powder is sourced directly from the finest turmeric farms in Salem and Alleppey. Our turmeric roots are sun-dried and slow cold-ground using traditional methods to preserve their natural essential oils and maximum curcumin levels (3.5%+). Free from artificial food coloring, fillers, and chemical preservatives.',
-    'https://ik.imagekit.io/pfb1irbcr/products/turmeric-powder.png',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'ground-spices'),
-    'Red Chilli Powder (Laal Mirch)',
-    'red-chilli-powder',
-    'Vibrant ruby red color with balanced appetizing heat. Sun-dried Guntur and Kashmiri chillies gently ground to lock in natural pungency and fiery aroma.',
-    'HS AgroFoods Red Chilli Powder combines the rich natural red hue of premium Kashmiri chillies with the zesty kick of Andhra Guntur chillies. Stem-removed, sun-cured, and slowly ground to preserve the natural capsaicin oils. Never blended with brick dust, artificial dyes (Sudan red), or seed fillers.',
-    'https://ik.imagekit.io/pfb1irbcr/products/red-chilli-powder.png',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'ground-spices'),
-    'Coriander Powder (Dhaniya)',
-    'coriander-powder',
-    'Gently slow-roasted whole green coriander seeds. Delivers sweet, citrusy aroma and rich body to gravies without any bitter aftertaste.',
-    'HS AgroFoods Coriander Powder is crafted from plump, aroma-rich green coriander seeds sourced from Ramganj Mandi, Rajasthan and Madhya Pradesh. Lightly roasted before cold stone-grinding to retain volatile natural linalool essential oils.',
-    'https://ik.imagekit.io/pfb1irbcr/products/coriander-powder.png',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'ground-spices'),
-    'Zeera Powder (Cumin Powder)',
-    'zeera-powder',
-    'Warm, nutty, and intensely fragrant. Sourced from the premium cumin belt of Unjha, Gujarat, perfectly roasted and stone-ground.',
-    'HS AgroFoods Zeera Powder is celebrated for its deep earthy aroma and warm, savory punch. Hand-cleaned whole cumin seeds from Gujarat are slow-roasted to the exact temperature to release maximum aromatics and thymol oils before grinding.',
-    'https://ik.imagekit.io/pfb1irbcr/products/zeera-powder.jpeg',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'ground-spices'),
-    'Dry Mango Powder (Amchur)',
-    'mango-powder',
-    '100% pure sun-dried green raw mango slices ground into a fragrant, zesty powder. Natural citrusy tang without citric acid chemicals.',
-    'HS AgroFoods Dry Mango Powder (Amchur) is prepared from hand-harvested, tart green raw mangoes that are peeled, sun-cured hygienically, and finely ground. Free from synthetic citric acid or starch fillers.',
-    'https://ik.imagekit.io/pfb1irbcr/products/mango-powder.png',
-    true, false, true
-  ),
+  ((SELECT id FROM public.categories WHERE slug = 'pumpkin-seeds'), 'Pumpkin Seeds', 'pumpkin-seeds', 'Raw, shelled green pumpkin seeds with a mild, nutty crunch. Ready to snack on or sprinkle over any meal.', 'Our pumpkin seeds are shelled, green and naturally crunchy, with nothing added.
 
-  -- Blended Masale (3)
-  (
-    (SELECT id FROM public.categories WHERE slug = 'blended-spices'),
-    'Shahi Garam Masala',
-    'shahi-garam-masala',
-    'A royal heritage blend of 14 slow-roasted whole spices — black cardamom, green cardamom, cloves, cinnamon, mace, nutmeg, and black pepper.',
-    'HS AgroFoods Shahi Garam Masala is our signature culinary masterpiece. Handcrafted from an authentic North Indian royal recipe containing 14 aromatic whole spices. Every spice is individually slow-roasted and cold-ground so that just a pinch transforms any curry, paneer dish, dal, or biryani into a royal feast.',
-    'https://ik.imagekit.io/pfb1irbcr/products/shahi-garam-masala.jpeg',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'blended-spices'),
-    'Tangy Chaat Masala',
-    'chat-masala',
-    'Irresistibly zesty, tangy, and savory blend of sun-dried amchur, roasted cumin, black salt (kala namak), mint, and black pepper.',
-    'HS AgroFoods Tangy Chaat Masala brings the iconic street-style chatpata magic right to your kitchen table. Crafted with sun-dried raw mango slices (amchur), roasted Gujarat cumin, pink & black rock salt, dry ginger, hing, and crushed black pepper.',
-    'https://ik.imagekit.io/pfb1irbcr/products/chat-masala.png',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'blended-spices'),
-    'Special Fruit Chaat Masala',
-    'fruit-chat-masala',
-    'A delicate, refreshing sweet-and-tangy seasoning crafted specially for fresh fruit bowls, juices, sprouts, and summer coolers.',
-    'HS AgroFoods Special Fruit Chaat Masala is thoughtfully balanced so it enhances the natural sweetness of fresh fruits without overpowering them with harsh chilli heat. Blended with fine pink rock salt, mild amchur, roasted cumin, cardamom notes, and cooling mint.',
-    'https://ik.imagekit.io/pfb1irbcr/products/fruit-chat-masala.png',
-    true, false, true
-  ),
+Pumpkin seeds are a natural source of protein, magnesium and zinc. Eat a small handful as a snack, lightly roast them with salt, or add them to salads, oats, smoothies and laddoos.', '/images/safa/product-pumpkin.webp', true, true, false),
+  ((SELECT id FROM public.categories WHERE slug = 'chia-seeds'), 'Chia Seeds', 'chia-seeds', 'Tiny, versatile chia seeds that thicken into a gel when soaked. Great for puddings, smoothies and drinks.', 'Clean, premium quality chia seeds with a neutral taste that goes with almost everything.
 
-  -- Dehydrated Veg & Fruit Powders (6)
-  (
-    (SELECT id FROM public.categories WHERE slug = 'dehydrated-powders'),
-    'Pure Beetroot Powder (Chukandar)',
-    'beetroot-powder',
-    '100% natural low-temperature dehydrated beetroot powder. Rich in iron, nitrates, and antioxidants for smoothies, rotis, health drinks, and natural skincare.',
-    'HS AgroFoods Pure Beetroot Powder is made from farm-fresh, deep-crimson beetroots that are washed, sliced, and gently dehydrated at low temperatures to lock in natural betalain pigments, iron, folate, and dietary fiber. Mix into smoothies, juices, chapati dough, soups, cakes, or natural skincare packs.',
-    'https://ik.imagekit.io/pfb1irbcr/products/beetroot-powder.png',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'dehydrated-powders'),
-    'Dehydrated Tomato Powder',
-    'tomato-powder',
-    'Vine-ripened red tomatoes gently dehydrated into a rich, tangy, lycopene-packed powder. Instant base for curries, soups, pasta sauces, and seasoning blends.',
-    'HS AgroFoods Dehydrated Tomato Powder is crafted from juicy, sun-ripened farm tomatoes. Carefully dehydrated at controlled temperatures to preserve natural lycopene antioxidants, vibrant red color, and sweet-tangy umami flavor. Rehydrate with warm water for instant tomato puree/paste or add directly to curries and soups.',
-    'https://ik.imagekit.io/pfb1irbcr/products/tomato-powder.png',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'dehydrated-powders'),
-    'Raw Banana Powder',
-    'banana-powder',
-    'Nutrient-dense dehydrated raw Kerala banana powder rich in resistant starch, potassium, and prebiotic fiber. Ideal for wholesome porridge, smoothies, and gluten-free baking.',
-    'HS AgroFoods Raw Banana Powder is hygienically prepared from select green raw bananas that are peeled, sliced, gently dehydrated, and finely milled into a smooth, easily digestible powder. Naturally gluten-free and packed with gut-friendly resistant starch and potassium.',
-    'https://ik.imagekit.io/pfb1irbcr/products/banana-powder.png',
-    true, true, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'dehydrated-powders'),
-    'Dehydrated Garlic Powder (Lehsun)',
-    'garlic-powder',
-    'Pungent, savory, and aromatic powder made from peeled farm-fresh Indian garlic cloves. Zero peeling hassle — instant garlicky depth for any dish.',
-    'HS AgroFoods Dehydrated Garlic Powder (Lehsun Powder) is crafted from bold, allicin-rich white garlic bulbs sourced from Madhya Pradesh and Rajasthan. Cloves are hygienically peeled, gently dehydrated, and ground to a fine, free-flowing powder.',
-    'https://ik.imagekit.io/pfb1irbcr/products/garlic-powder.png',
-    true, false, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'dehydrated-powders'),
-    'Dehydrated Carrot Powder (Gajar)',
-    'carrot-powder',
-    'Naturally sweet, beta-carotene & Vitamin A rich dehydrated carrot powder. Perfect for soups, baby food, parathas, smoothies, and natural baking.',
-    'HS AgroFoods Dehydrated Carrot Powder is made from fresh, sweet winter carrots gently air-dried to preserve their vibrant orange beta-carotene, Vitamin A, lutein, and natural sweetness. Stir into warm soups, dals, chilla/dosa batter, paratha dough, or smoothies.',
-    'https://ik.imagekit.io/pfb1irbcr/products/carrot-powder.png',
-    true, false, true
-  ),
-  (
-    (SELECT id FROM public.categories WHERE slug = 'dehydrated-powders'),
-    'Dehydrated White Radish Powder (Mooli)',
-    'radish-powder',
-    'Pure sun-cured white radish (mooli) powder rich in digestive enzymes and detoxifying minerals. Ideal for parathas, soups, wellness tonics, and savory blends.',
-    'HS AgroFoods Dehydrated White Radish Powder is prepared from crisp, farm-fresh white radishes (mooli) gently dehydrated at low temperatures to retain their natural digestive enzymes, Vitamin C, potassium, and distinctive peppery-sweet flavor.',
-    'https://ik.imagekit.io/pfb1irbcr/products/radish-powder.png',
-    true, false, true
-  )
-ON CONFLICT (slug) DO UPDATE SET
-  category_id = EXCLUDED.category_id,
-  name = EXCLUDED.name,
-  short_description = EXCLUDED.short_description,
-  description = EXCLUDED.description,
-  featured_image_url = EXCLUDED.featured_image_url,
-  is_active = EXCLUDED.is_active,
-  is_featured = EXCLUDED.is_featured;
+Chia seeds are a natural source of fibre and plant-based omega-3 (ALA). Soak them in water, milk or curd until they swell, then add them to smoothies, puddings, lemonade or breakfast bowls.', '/images/safa/product-chia.webp', true, true, false),
+  ((SELECT id FROM public.categories WHERE slug = 'sunflower-seeds'), 'Sunflower Seeds', 'sunflower-seeds', 'Shelled sunflower seeds with a soft bite and gentle nutty flavour. An easy everyday topping.', 'Shelled, raw sunflower seeds that are ready to use straight from the pouch.
 
--- 9.3 Product Variants (100g, 250g, 500g Packs for all 14 Products)
-DELETE FROM public.product_variants;
+Sunflower seeds are a natural source of vitamin E and healthy fats. Toss them into salads, poha, oats and yogurt, bake them into bread, or dry roast them for a quick snack.', '/images/safa/product-sunflower.webp', true, true, false)
+ON CONFLICT (slug) DO NOTHING;
 
+-- 9.3 Pack sizes and prices
 INSERT INTO public.product_variants (product_id, variant_name, price, original_price, stock_quantity, is_active)
-SELECT id, '100g Pouch', 55, 70, 120, true FROM public.products WHERE slug = 'turmeric-powder' UNION ALL
-SELECT id, '250g Pouch', 120, 150, 85, true FROM public.products WHERE slug = 'turmeric-powder' UNION ALL
-SELECT id, '500g Value Pack', 220, 280, 60, true FROM public.products WHERE slug = 'turmeric-powder' UNION ALL
-SELECT id, '1kg Family Pack', 410, 520, 40, true FROM public.products WHERE slug = 'turmeric-powder' UNION ALL
+SELECT p.id, v.variant_name, v.price, v.original_price, v.stock_quantity, v.is_active
+FROM (
+  VALUES
+  ('pumpkin-seeds', '250g', 249, 299, 50, true),
+  ('pumpkin-seeds', '500g', 479, 579, 50, true),
+  ('pumpkin-seeds', '1kg', 929, 1129, 50, true),
+  ('chia-seeds', '250g', 299, 349, 50, true),
+  ('chia-seeds', '500g', 569, 669, 50, true),
+  ('chia-seeds', '1kg', 1099, 1299, 50, true),
+  ('sunflower-seeds', '250g', 199, 249, 50, true),
+  ('sunflower-seeds', '500g', 379, 479, 50, true),
+  ('sunflower-seeds', '1kg', 729, 929, 50, true)
+) AS v(slug, variant_name, price, original_price, stock_quantity, is_active)
+JOIN public.products p ON p.slug = v.slug
+WHERE NOT EXISTS (SELECT 1 FROM public.product_variants x WHERE x.product_id = p.id);
 
-SELECT id, '100g Pouch', 65, 85, 110, true FROM public.products WHERE slug = 'red-chilli-powder' UNION ALL
-SELECT id, '250g Pouch', 145, 180, 90, true FROM public.products WHERE slug = 'red-chilli-powder' UNION ALL
-SELECT id, '500g Value Pack', 270, 340, 50, true FROM public.products WHERE slug = 'red-chilli-powder' UNION ALL
-SELECT id, '1kg Family Pack', 520, 650, 35, true FROM public.products WHERE slug = 'red-chilli-powder' UNION ALL
-
-SELECT id, '100g Pouch', 50, 65, 130, true FROM public.products WHERE slug = 'coriander-powder' UNION ALL
-SELECT id, '250g Pouch', 110, 140, 95, true FROM public.products WHERE slug = 'coriander-powder' UNION ALL
-SELECT id, '500g Value Pack', 205, 260, 70, true FROM public.products WHERE slug = 'coriander-powder' UNION ALL
-SELECT id, '1kg Family Pack', 390, 490, 45, true FROM public.products WHERE slug = 'coriander-powder' UNION ALL
-
-SELECT id, '100g Pouch', 75, 95, 100, true FROM public.products WHERE slug = 'zeera-powder' UNION ALL
-SELECT id, '250g Pouch', 160, 200, 80, true FROM public.products WHERE slug = 'zeera-powder' UNION ALL
-SELECT id, '500g Value Pack', 300, 380, 45, true FROM public.products WHERE slug = 'zeera-powder' UNION ALL
-
-SELECT id, '100g Pouch', 85, 110, 115, true FROM public.products WHERE slug = 'shahi-garam-masala' UNION ALL
-SELECT id, '250g Pouch', 180, 230, 75, true FROM public.products WHERE slug = 'shahi-garam-masala' UNION ALL
-SELECT id, '500g Value Pack', 340, 430, 40, true FROM public.products WHERE slug = 'shahi-garam-masala' UNION ALL
-
-SELECT id, '100g Pouch', 65, 85, 120, true FROM public.products WHERE slug = 'chat-masala' UNION ALL
-SELECT id, '250g Pouch', 145, 185, 85, true FROM public.products WHERE slug = 'chat-masala' UNION ALL
-SELECT id, '500g Value Pack', 270, 340, 50, true FROM public.products WHERE slug = 'chat-masala' UNION ALL
-
-SELECT id, '100g Pouch', 70, 90, 110, true FROM public.products WHERE slug = 'fruit-chat-masala' UNION ALL
-SELECT id, '250g Pouch', 155, 195, 75, true FROM public.products WHERE slug = 'fruit-chat-masala' UNION ALL
-SELECT id, '500g Value Pack', 290, 360, 45, true FROM public.products WHERE slug = 'fruit-chat-masala' UNION ALL
-
-SELECT id, '100g Pouch', 70, 90, 100, true FROM public.products WHERE slug = 'mango-powder' UNION ALL
-SELECT id, '250g Pouch', 155, 195, 70, true FROM public.products WHERE slug = 'mango-powder' UNION ALL
-SELECT id, '500g Value Pack', 290, 365, 45, true FROM public.products WHERE slug = 'mango-powder' UNION ALL
-
-SELECT id, '100g Pouch', 95, 125, 110, true FROM public.products WHERE slug = 'beetroot-powder' UNION ALL
-SELECT id, '250g Pouch', 210, 270, 80, true FROM public.products WHERE slug = 'beetroot-powder' UNION ALL
-SELECT id, '500g Value Pack', 390, 495, 50, true FROM public.products WHERE slug = 'beetroot-powder' UNION ALL
-
-SELECT id, '100g Pouch', 90, 120, 115, true FROM public.products WHERE slug = 'tomato-powder' UNION ALL
-SELECT id, '250g Pouch', 199, 255, 80, true FROM public.products WHERE slug = 'tomato-powder' UNION ALL
-SELECT id, '500g Value Pack', 375, 475, 45, true FROM public.products WHERE slug = 'tomato-powder' UNION ALL
-
-SELECT id, '100g Pouch', 95, 125, 100, true FROM public.products WHERE slug = 'banana-powder' UNION ALL
-SELECT id, '250g Pouch', 215, 275, 75, true FROM public.products WHERE slug = 'banana-powder' UNION ALL
-SELECT id, '500g Value Pack', 399, 510, 45, true FROM public.products WHERE slug = 'banana-powder' UNION ALL
-
-SELECT id, '100g Pouch', 80, 105, 110, true FROM public.products WHERE slug = 'garlic-powder' UNION ALL
-SELECT id, '250g Pouch', 175, 225, 80, true FROM public.products WHERE slug = 'garlic-powder' UNION ALL
-SELECT id, '500g Value Pack', 330, 420, 50, true FROM public.products WHERE slug = 'garlic-powder' UNION ALL
-
-SELECT id, '100g Pouch', 95, 125, 95, true FROM public.products WHERE slug = 'carrot-powder' UNION ALL
-SELECT id, '250g Pouch', 210, 270, 65, true FROM public.products WHERE slug = 'carrot-powder' UNION ALL
-SELECT id, '500g Value Pack', 390, 495, 40, true FROM public.products WHERE slug = 'carrot-powder' UNION ALL
-
-SELECT id, '100g Pouch', 90, 120, 90, true FROM public.products WHERE slug = 'radish-powder' UNION ALL
-SELECT id, '250g Pouch', 199, 255, 60, true FROM public.products WHERE slug = 'radish-powder' UNION ALL
-SELECT id, '500g Value Pack', 375, 475, 35, true FROM public.products WHERE slug = 'radish-powder';
-
--- 9.4 Product Gallery Images
-DELETE FROM public.product_images;
+-- 9.4 Gallery images
 INSERT INTO public.product_images (product_id, image_url, sort_order)
-SELECT id, featured_image_url, 0 FROM public.products WHERE featured_image_url IS NOT NULL;
+SELECT p.id, v.image_url, v.sort_order
+FROM (
+  VALUES
+  ('pumpkin-seeds', '/images/safa/product-pumpkin.webp', 0),
+  ('pumpkin-seeds', '/images/safa/category-pumpkin.webp', 1),
+  ('chia-seeds', '/images/safa/product-chia.webp', 0),
+  ('chia-seeds', '/images/safa/category-chia.webp', 1),
+  ('sunflower-seeds', '/images/safa/product-sunflower.webp', 0),
+  ('sunflower-seeds', '/images/safa/category-sunflower.webp', 1)
+) AS v(slug, image_url, sort_order)
+JOIN public.products p ON p.slug = v.slug
+WHERE NOT EXISTS (SELECT 1 FROM public.product_images x WHERE x.product_id = p.id);
 
--- 9.5 Hero Slides (7 New 16:9 Banner Slides on ImageKit)
-DELETE FROM public.hero_slides;
-INSERT INTO public.hero_slides (image_url, title, subtitle, button_text, button_link, display_order, is_active)
-VALUES
-  (
-    'https://ik.imagekit.io/pfb1irbcr/hero-slides/turmeric-slide.png',
-    'Golden Purity. Natural Healing. Rich Curcumin.',
-    'Handpicked Salem & Alleppey turmeric roots, cold-ground to preserve natural essential oils and authentic golden warmth.',
-    'Shop Turmeric Powder',
-    '/product/turmeric-powder',
-    0, true
-  ),
-  (
-    'https://ik.imagekit.io/pfb1irbcr/hero-slides/chat-masala-slide.png',
-    'Tangy Chaat Masala — Bursting With Chatpata Flavor',
-    'Crafted from sun-dried raw mango, roasted Gujarat cumin, black rock salt, and mint for irresistible everyday snacks and salads.',
-    'Shop Chaat Masala',
-    '/product/chat-masala',
-    1, true
-  ),
-  (
-    'https://ik.imagekit.io/pfb1irbcr/hero-slides/fruit-chat-slide.png',
-    'Special Fruit Chaat Masala for Fresh Bowls',
-    'A delicate blend of pink Himalayan salt, mild amchur, and cooling herbs that elevates every fresh fruit salad and juice.',
-    'Shop Fruit Chaat Masala',
-    '/product/fruit-chat-masala',
-    2, true
-  ),
-  (
-    'https://ik.imagekit.io/pfb1irbcr/hero-slides/mango-powder-slide.png',
-    'Pure Dry Mango Powder (Amchur)',
-    '100% natural, chemical-free unripe green mango slices finely ground for bright, fruity tang in curries, dals, and chutneys.',
-    'Shop Amchur Powder',
-    '/product/mango-powder',
-    3, true
-  ),
-  (
-    'https://ik.imagekit.io/pfb1irbcr/hero-slides/beetroot-slide.png',
-    '100% Pure Dehydrated Beetroot Powder',
-    'Low-temperature dehydrated farm beetroots packed with iron, antioxidants, and vibrant natural color for smoothies, rotis, and wellness.',
-    'Shop Beetroot Powder',
-    '/product/beetroot-powder',
-    4, true
-  ),
-  (
-    'https://ik.imagekit.io/pfb1irbcr/hero-slides/tomato-powder-slide.png',
-    'Instant Dehydrated Tomato Powder',
-    'Rich, sun-ripened tomatoes gently dehydrated into an instant tangy base for gravies, soups, pasta sauces, and snack seasonings.',
-    'Shop Tomato Powder',
-    '/product/tomato-powder',
-    5, true
-  ),
-  (
-    'https://ik.imagekit.io/pfb1irbcr/hero-slides/banana-powder-slide.png',
-    'Pure Dehydrated Raw Banana Powder',
-    'Naturally gluten-free raw green banana powder rich in potassium and resistant starch — ideal for healthy porridge, shakes, and baking.',
-    'Shop Banana Powder',
-    '/product/banana-powder',
-    6, true
-  );
+-- 9.5 Product information
+INSERT INTO public.product_information (product_id, label, value, display_order)
+SELECT p.id, v.label, v.value, v.display_order
+FROM (
+  VALUES
+  ('pumpkin-seeds', 'Type', 'Raw & Natural', 1),
+  ('pumpkin-seeds', 'Ingredients', '100% pumpkin seeds', 2),
+  ('pumpkin-seeds', 'Pack Sizes', '250g, 500g, 1kg', 3),
+  ('pumpkin-seeds', 'Storage', 'Keep in an airtight jar in a cool, dry place', 4),
+  ('chia-seeds', 'Type', 'Premium Quality', 1),
+  ('chia-seeds', 'Ingredients', '100% chia seeds', 2),
+  ('chia-seeds', 'Pack Sizes', '250g, 500g, 1kg', 3),
+  ('chia-seeds', 'Storage', 'Keep in an airtight jar in a cool, dry place', 4),
+  ('sunflower-seeds', 'Type', 'Raw & Natural', 1),
+  ('sunflower-seeds', 'Ingredients', '100% sunflower seeds', 2),
+  ('sunflower-seeds', 'Pack Sizes', '250g, 500g, 1kg', 3),
+  ('sunflower-seeds', 'Storage', 'Keep in an airtight jar in a cool, dry place', 4)
+) AS v(slug, label, value, display_order)
+JOIN public.products p ON p.slug = v.slug
+WHERE NOT EXISTS (SELECT 1 FROM public.product_information x WHERE x.product_id = p.id);
 
--- 9.6 Global FAQs
-DELETE FROM public.global_faqs;
+-- 9.6 Product FAQs
+INSERT INTO public.product_faqs (product_id, question, answer, display_order)
+SELECT p.id, v.question, v.answer, v.display_order
+FROM (
+  VALUES
+  ('pumpkin-seeds', 'Are these pumpkin seeds roasted or salted?', 'No. They are raw and unsalted. You can dry roast them on a low flame for a few minutes if you like extra crunch.', 1),
+  ('pumpkin-seeds', 'Do I need to peel them?', 'No. They are already shelled and ready to eat.', 2),
+  ('pumpkin-seeds', 'How should I store them?', 'Close the pouch tightly or move the seeds to an airtight jar. Keep it in a cool, dry place and always use a dry spoon.', 3),
+  ('chia-seeds', 'Do I have to soak chia seeds?', 'We recommend it. Soak 1 tablespoon in about 10 tablespoons of liquid for at least 20 to 30 minutes. They absorb a lot of water, so avoid eating them dry by the spoonful.', 1),
+  ('chia-seeds', 'Are chia seeds and sabja (basil) seeds the same?', 'No. They look similar but come from different plants. Sabja swells within minutes, while chia takes longer to soak.', 2),
+  ('chia-seeds', 'How should I store them?', 'Close the pouch tightly or move the seeds to an airtight jar. Keep it in a cool, dry place and always use a dry spoon.', 3),
+  ('sunflower-seeds', 'Are they already shelled?', 'Yes. The outer black and white shell is removed, so they are ready to eat.', 1),
+  ('sunflower-seeds', 'Can I use them in cooking?', 'Yes. Add them to breads, chutneys, salads and breakfast bowls, or dry roast them on a low flame.', 2),
+  ('sunflower-seeds', 'How should I store them?', 'Close the pouch tightly or move the seeds to an airtight jar. Keep it in a cool, dry place and always use a dry spoon.', 3)
+) AS v(slug, question, answer, display_order)
+JOIN public.products p ON p.slug = v.slug
+WHERE NOT EXISTS (SELECT 1 FROM public.product_faqs x WHERE x.product_id = p.id);
+
+-- 9.7 Hero slide (text after "|" is shown in gold)
+INSERT INTO public.hero_slides (image_url, image_mobile_url, title, subtitle, button_text, button_link, display_order, is_active)
+SELECT '/images/safa/hero-desktop.webp', '/images/safa/hero-mobile.webp', 'Nature''s Superfoods | for a Healthier You',
+  'Pure, nutrient-rich pumpkin, chia, sunflower and more — wholesome seeds for daily nutrition, energy and long-term wellness.', 'Shop Now', '/shop', 0, true
+WHERE NOT EXISTS (SELECT 1 FROM public.hero_slides);
+
+-- 9.8 Global FAQs
 INSERT INTO public.global_faqs (question, answer, display_order, is_active)
-VALUES
-  ('Are HS AgroFoods spices and dehydrated powders 100% natural?', 'Yes! All our ground spices, blended masale, and dehydrated vegetable & fruit powders are 100% natural with zero artificial colors, zero chemical preservatives, and zero starch fillers.', 0, true),
-  ('How should I store dehydrated vegetable & fruit powders like Beetroot, Tomato, and Banana powder?', 'Because our dehydrated powders contain zero chemical anti-caking agents, always keep them sealed tightly in an airtight glass or steel jar in a cool, dry place (or refrigerate in humid weather) and use a completely dry spoon.', 1, true),
-  ('How fast do you deliver across India?', 'Orders are dispatched within 24–48 hours and delivered across India in 3–6 business days with live tracking.', 2, true),
-  ('Do you offer bulk or wholesale supply for restaurants and food brands?', 'Yes, we offer special B2B and bulk wholesale packs for restaurants, caterers, and food processors. Reach out to us via our Contact page or WhatsApp (+91 94931 84110 / +91 91009 39110).', 3, true);
+SELECT v.question, v.answer, v.display_order, true
+FROM (
+  VALUES
+  ('Is anything added to the seeds?', 'No. Our pumpkin, chia and sunflower seeds have no added salt, colour or preservatives.', 0),
+  ('How fast do you deliver?', 'Usually 2 to 3 business days in major cities and 3 to 5 business days in the rest of India.', 1),
+  ('What payment options do you accept?', 'UPI, debit and credit cards and net banking through our secure checkout. The options available for your order are shown at checkout.', 2),
+  ('What if my order arrives damaged or wrong?', 'WhatsApp or email us photos within 48 hours of delivery and we will send a free replacement or give you a full refund.', 3)
+) AS v(question, answer, display_order)
+WHERE NOT EXISTS (SELECT 1 FROM public.global_faqs);
 
--- 9.7 Default Announcement Bar & Delivery Settings
-DELETE FROM public.announcements;
+-- 9.9 Announcement bar and delivery settings
 INSERT INTO public.announcements (message, is_active)
-VALUES ('🌿 100% Pure Spices & Natural Dehydrated Veg & Fruit Powders • Free Shipping on Orders Above ₹500!', true);
+SELECT '100% Natural & Pure | Free Shipping on Orders Above ₹499 | Secure & Safe Checkout', true
+WHERE NOT EXISTS (SELECT 1 FROM public.announcements);
 
 INSERT INTO public.delivery_settings (free_shipping_threshold, default_shipping_fee, is_cod_enabled)
-SELECT 500, 50, true
+SELECT 499, 50, true
 WHERE NOT EXISTS (SELECT 1 FROM public.delivery_settings);
 
 -- ==============================================================================
@@ -802,134 +623,6 @@ DROP POLICY IF EXISTS "Public Read Active Reels" ON public.reels;
 CREATE POLICY "Public Read Active Reels" ON public.reels FOR SELECT USING (is_active = true);
 DROP POLICY IF EXISTS "Service Role Full Access Reels" ON public.reels;
 CREATE POLICY "Service Role Full Access Reels" ON public.reels FOR ALL TO service_role USING (true) WITH CHECK (true);
-
--- ==============================================================================
--- Starter product FAQs (5 per product)
--- ==============================================================================
-WITH faq(slug, question, answer, ord) AS (
-  VALUES
-  -- ── Turmeric Powder ──
-  ('turmeric-powder', 'Is this turmeric powder 100% pure?', 'Yes. It is made only from whole dried turmeric finger rhizomes from Salem & Erode, with no added colour, starch, fillers or preservatives. Every batch has 3.5%+ natural curcumin.', 0),
-  ('turmeric-powder', 'Why is cold grinding important for turmeric?', 'Slow, low-temperature grinding keeps the natural essential oils, earthy aroma and golden colour that normal high-heat grinding can dull.', 1),
-  ('turmeric-powder', 'How much turmeric should I use in daily cooking?', 'About a quarter to half teaspoon is enough for a dal or sabzi serving 3-4 people. Add it to hot oil or water, not to a dry hot pan, so it does not turn bitter.', 2),
-  ('turmeric-powder', 'Can I add it to warm milk (haldi doodh)?', 'Yes, many families stir a small pinch into warm milk. It is a food product and is not a medicine, so please check with your doctor if you have a medical condition.', 3),
-  ('turmeric-powder', 'How should I store it and for how long?', 'Keep it in a dry, airtight jar away from sunlight and moisture, and always use a dry spoon. The shelf life is 12 months from the packaging date.', 4),
-
-  -- ── Red Chilli Powder ──
-  ('red-chilli-powder', 'How hot is this red chilli powder?', 'It is balanced medium-hot. We blend Guntur chillies for the kick with Kashmiri chillies for the deep red colour. If you are new to it, start with a little less than your usual quantity and adjust.', 0),
-  ('red-chilli-powder', 'Is any artificial colour or brick powder added?', 'No. The colour is completely natural from the chillies. It is never blended with brick dust, artificial dyes (like Sudan red) or seed fillers.', 1),
-  ('red-chilli-powder', 'What is in the pack?', '100% stemless, sun-dried red chillies, slowly ground to preserve the natural oils. Nothing else is added.', 2),
-  ('red-chilli-powder', 'My dish turned out too spicy. What can I do?', 'Add a spoon of curd or cream, a little sugar or jaggery, or a boiled potato or tomato. These balance the heat without changing the taste much.', 3),
-  ('red-chilli-powder', 'How long does it stay fresh?', 'The shelf life is 12 months from the packaging date. Store it in an airtight jar in a cool, dry place and use a dry spoon every time.', 4),
-
-  -- ── Zeera Powder ──
-  ('zeera-powder', 'Where does this cumin come from?', 'The cumin seeds are sourced from Unjha in Saurashtra, Gujarat, a region known for its premium cumin. The seeds are hand-cleaned before roasting.', 0),
-  ('zeera-powder', 'Is the zeera roasted before grinding?', 'Yes. The seeds are slow-roasted and then stone-ground, which brings out a warm, nutty aroma. The only ingredient is 100% pure roasted whole cumin seeds.', 1),
-  ('zeera-powder', 'Where should I use zeera powder instead of whole cumin?', 'Use the powder in raita, chaas, chaat, marinades and dry rubs, where you want the flavour to blend in. Whole cumin is better for tadka.', 2),
-  ('zeera-powder', 'How much should I use?', 'Half to one teaspoon is enough for a dish serving 3-4 people. For raita or chaas, a pinch on top is plenty.', 3),
-  ('zeera-powder', 'How should I store it?', 'Keep it sealed in a dry, airtight container away from heat. Ground spices lose aroma faster once opened, so close the pack well. Shelf life is 12 months from packaging.', 4),
-
-  -- ── Dry Mango Powder (Amchur) ──
-  ('mango-powder', 'What is amchur and how does it taste?', 'Amchur is a powder made from unripe green mangoes that are peeled, sun-cured and finely ground. It gives a natural, fruity sourness to dishes.', 0),
-  ('mango-powder', 'Does it contain citric acid or any additives?', 'No. It has zero citric acid, zero bleaching agents and no anti-caking fillers. The only ingredient is 100% sun-dried unripe green mango.', 1),
-  ('mango-powder', 'Can I use it instead of lemon or tamarind?', 'Yes. It is great in dry sabzis, dals, chutneys, chaats and marinades when you want sourness without extra liquid. Start with half a teaspoon and adjust to taste.', 2),
-  ('mango-powder', 'When should I add it while cooking?', 'Add it near the end of cooking. Long cooking on high heat can reduce its fresh tang.', 3),
-  ('mango-powder', 'Why does the powder sometimes clump?', 'Because we add no anti-caking agents, it can absorb moisture in humid weather. Store it in an airtight jar, use a dry spoon, and break up any lumps with a fork. Shelf life is 12 months.', 4),
-
-  -- ── Shahi Garam Masala ──
-  ('shahi-garam-masala', 'What goes into the Shahi Garam Masala?', 'It is a blend of 14 whole spices, including coriander, cumin, black and green cardamom, cloves, cinnamon, star anise, mace (javitri), nutmeg (jaiphal), bay leaf, black pepper, dry ginger and fennel.', 0),
-  ('shahi-garam-masala', 'How is it different from regular garam masala?', 'Each spice is slow-roasted individually and then cold-ground, and the recipe follows a North Indian royal style. This gives a deeper, rounder aroma, so you need less.', 1),
-  ('shahi-garam-masala', 'When should I add garam masala to a dish?', 'Add a pinch towards the end of cooking, or sprinkle it over the finished dish. Its aroma is delicate and fades if it is cooked for too long.', 2),
-  ('shahi-garam-masala', 'Which dishes is it best for?', 'It works beautifully in paneer and chicken curries, dal, rajma, chole, biryani and pulao. About half a teaspoon is enough for 3-4 servings.', 3),
-  ('shahi-garam-masala', 'How long will it stay fresh?', 'The shelf life is 12 months from the packaging date. Keep the pack tightly sealed in a cool, dry place so the aroma stays strong.', 4),
-
-  -- ── Tangy Chaat Masala ──
-  ('chat-masala', 'What is in the Tangy Chaat Masala?', 'Dry mango (amchur), roasted cumin, black salt (kala namak), rock salt, coriander, mint leaves, black pepper, dry ginger and asafoetida (hing).', 0),
-  ('chat-masala', 'What can I use chaat masala on?', 'Street-style chaat, salads, raita, pakoras, tandoori starters, fries, popcorn and snacks. A light sprinkle is usually enough.', 1),
-  ('chat-masala', 'Is it very spicy?', 'It is tangy and savoury more than hot. The flavour comes from amchur, kala namak and roasted cumin, with only a gentle pepper note.', 2),
-  ('chat-masala', 'Does it already contain salt?', 'Yes, it has black salt and rock salt. Taste your dish first and add less salt separately.', 3),
-  ('chat-masala', 'How should I store it?', 'Store it in an airtight jar away from moisture, since black salt and amchur absorb humidity. Always use a dry spoon. Shelf life is 12 months from packaging.', 4),
-
-  -- ── Special Fruit Chaat Masala ──
-  ('fruit-chat-masala', 'What makes this different from regular chaat masala?', 'It is made to be mild and balanced, so it lifts the natural sweetness of fruit without harsh chilli heat. It has pink Himalayan salt, mild amchur, roasted cumin, white pepper, mint, fennel and cardamom.', 0),
-  ('fruit-chat-masala', 'Which fruits does it go well with?', 'Apple, guava, papaya, pineapple, watermelon, cucumber and raw mango all work well. It is also lovely on fruit salads and sprouts.', 1),
-  ('fruit-chat-masala', 'Can I use it in drinks?', 'Yes. A pinch gives mocktails, lemonade and fresh juices a sweet-tangy, cooling kick. You can also rim a glass with it.', 2),
-  ('fruit-chat-masala', 'How much should I sprinkle?', 'Start with a quarter teaspoon for one bowl of fruit, toss gently and taste. Add more only if you want it tangier.', 3),
-  ('fruit-chat-masala', 'How long does it last?', 'The shelf life is 12 months from the packaging date. Keep the pack sealed and dry, and use a dry spoon.', 4),
-
-  -- ── Beetroot Powder ──
-  ('beetroot-powder', 'What is in the Beetroot Powder?', 'Only 100% pure red beetroot. The beetroots are washed, sliced, gently dehydrated at a low temperature and finely milled. Nothing else is added.', 0),
-  ('beetroot-powder', 'How do I use beetroot powder?', 'Mix half to one teaspoon into water, juice, smoothies or buttermilk. You can also add it to roti or paratha dough for a natural pink colour, or use it in baking.', 1),
-  ('beetroot-powder', 'Will it stain my food bright pink?', 'Yes, that is the natural colour of beetroot. It is a good way to colour pancakes, cakes, dosa batter and icing without artificial dyes.', 2),
-  ('beetroot-powder', 'How much beetroot powder equals fresh beetroot?', 'The powder is concentrated, so a small spoon replaces a much larger amount of fresh beetroot. Start with a small quantity and increase to suit your taste.', 3),
-  ('beetroot-powder', 'How should I store it?', 'Keep it in a cool, dry, airtight jar and use a dry spoon. It has no anti-caking agents, so in humid weather you can refrigerate it. Shelf life is 12 months.', 4),
-
-  -- ── Dehydrated Tomato Powder ──
-  ('tomato-powder', 'What is tomato powder made from?', 'Only 100% vine-ripened red tomatoes, gently dehydrated at controlled temperatures and then milled. There are no added colours, sugar or preservatives.', 0),
-  ('tomato-powder', 'How do I turn it into tomato puree?', 'Mix 1 part tomato powder with 3 parts warm water and stir well. You will get a rich tomato puree in a minute.', 1),
-  ('tomato-powder', 'Where can I use tomato powder?', 'Instant gravies, tomato soup, pasta and pizza sauce, rice, dals and snack seasonings. It is very handy when fresh tomatoes are expensive or you have run out.', 2),
-  ('tomato-powder', 'Can I add it directly to a dish without soaking?', 'Yes. Add it straight into curries, soups or sauces along with the liquid, and let it cook for a couple of minutes.', 3),
-  ('tomato-powder', 'How should I store it?', 'Keep it tightly sealed, away from moisture, in a cool, dry place. Always use a dry spoon. The shelf life is 12 months.', 4),
-
-  -- ── Raw Banana Powder ──
-  ('banana-powder', 'What is raw banana powder?', 'It is made from green raw bananas that are peeled, sliced, gently dehydrated and finely milled into a smooth powder. The only ingredient is 100% pure raw green banana.', 0),
-  ('banana-powder', 'Is it gluten-free?', 'Yes, raw banana powder is naturally gluten-free, so it is a popular choice for gluten-free baking and porridge.', 1),
-  ('banana-powder', 'How do I use it?', 'Cook 1-2 tablespoons in warm milk or water to make a porridge, or add it to smoothies, milkshakes, pancakes and baking. Mix it into a little cold liquid first to avoid lumps.', 2),
-  ('banana-powder', 'Can I eat it during fasting (vrat)?', 'Raw banana is commonly used in vrat recipes, and this powder contains only raw banana. If you follow strict fasting rules, please check the ingredients against your own practice.', 3),
-  ('banana-powder', 'How should I store it?', 'Store it in an airtight jar in a cool, dry place and use a dry spoon. The shelf life is 12 months from the packaging date.', 4),
-
-  -- ── Dehydrated Garlic Powder ──
-  ('garlic-powder', 'What is in the garlic powder?', 'Only 100% pure garlic cloves, peeled, gently dehydrated and ground to a fine, free-flowing powder. Nothing else is added.', 0),
-  ('garlic-powder', 'How much powder equals fresh garlic?', 'Half a teaspoon of garlic powder is about 2 fresh garlic cloves.', 1),
-  ('garlic-powder', 'Where can I use garlic powder?', 'Use it in curries, dals, marinades, chutneys, garlic bread, pasta, soups, popcorn and snack seasonings. It saves the time spent on peeling and chopping.', 2),
-  ('garlic-powder', 'When should I add it while cooking?', 'Add it with the other powdered spices, or stir it into the liquid. Do not fry it alone in hot oil for long, as it can burn and turn bitter.', 3),
-  ('garlic-powder', 'How do I stop it from clumping?', 'Garlic absorbs moisture easily and we use no anti-caking agents. Keep it in an airtight jar, use a dry spoon, and never shake it directly over a steaming pot. Shelf life is 12 months.', 4),
-
-  -- ── Dehydrated Carrot Powder ──
-  ('carrot-powder', 'What is carrot powder made from?', 'Only 100% pure carrots, air-dried gently and finely milled. It keeps the natural orange colour and sweetness of fresh winter carrots.', 0),
-  ('carrot-powder', 'How can I use carrot powder?', 'Add it to soups, parathas, rotis, idli or dosa batter, porridge, smoothies, cakes and halwa. It is a simple way to add colour and a mild natural sweetness.', 1),
-  ('carrot-powder', 'Can I give it to children?', 'Many parents mix a little into porridge, rotis or soups for kids. It is a food ingredient, and for babies under one year please check with your paediatrician first.', 2),
-  ('carrot-powder', 'How much should I use?', 'Start with 1-2 teaspoons per serving of soup, porridge or dough, and adjust to taste.', 3),
-  ('carrot-powder', 'How should I store it?', 'Keep it in a cool, dry, airtight jar and use a dry spoon every time. Shelf life is 12 months from the packaging date.', 4),
-
-  -- ── Dehydrated White Radish Powder ──
-  ('radish-powder', 'What is white radish (mooli) powder?', 'It is made only from fresh white radishes that are gently dehydrated at low temperature and ground. It keeps the typical peppery-sweet flavour of mooli.', 0),
-  ('radish-powder', 'How do I use it?', 'Mix it into paratha or roti stuffing, soups, savoury mixes and chutneys. It also works well in drinks and homemade seasoning blends.', 1),
-  ('radish-powder', 'Does it have the strong smell of fresh mooli?', 'It has a mild, peppery-sweet note. Because it is dried, the smell is much gentler than cut fresh radish.', 2),
-  ('radish-powder', 'How much should I use for a paratha filling?', 'Start with 1-2 tablespoons mixed with a little water for the filling of 3-4 parathas, then add salt and spices to taste.', 3),
-  ('radish-powder', 'How should I store it?', 'Store it sealed in a cool, dry place and use a dry spoon. The shelf life is 12 months from the packaging date.', 4),
-
-  -- ── Coriander Powder ──
-  ('coriander-powder', 'Where does the coriander come from?', 'The plump green coriander seeds are sourced from Ramganj Mandi in Rajasthan and from Madhya Pradesh. They are Sortex-cleaned before grinding.', 0),
-  ('coriander-powder', 'Is the coriander roasted?', 'Yes, the seeds are lightly roasted and then cold stone-ground. This keeps the natural aroma and gives a sweet, citrusy flavour without bitterness.', 1),
-  ('coriander-powder', 'What do I use it for?', 'It is the base of most Indian gravies, sabzis, dals and masalas. It also thickens gravies slightly. About one to two teaspoons works for a dish serving 3-4 people.', 2),
-  ('coriander-powder', 'Does it contain anything other than coriander?', 'No. The only ingredient is 100% whole green coriander seeds, with no fillers, colours or preservatives.', 3),
-  ('coriander-powder', 'How long does it stay fresh?', 'The shelf life is 12 months from the packaging date. Keep it in an airtight jar in a cool, dry place and use a dry spoon.', 4)
-)
-INSERT INTO public.product_faqs (product_id, question, answer, display_order)
-SELECT p.id, f.question, f.answer, f.ord
-FROM faq f
-JOIN public.products p ON p.slug = f.slug
-WHERE NOT EXISTS (SELECT 1 FROM public.product_faqs pf WHERE pf.product_id = p.id)
-ORDER BY f.slug, f.ord;
-
--- Product pages show their own FAQs; global FAQs now live on the homepage.
-UPDATE public.products SET use_global_faqs = false WHERE use_global_faqs = true;
-
--- ==============================================================================
--- More global FAQs (homepage)
--- ==============================================================================
-INSERT INTO public.global_faqs (question, answer, display_order, is_active)
-SELECT v.question, v.answer, (SELECT COALESCE(MAX(display_order), -1) FROM public.global_faqs) + v.ord, true
-FROM (
-  VALUES
-  (1, 'What payment options do you accept?', 'You can pay online with UPI, debit/credit cards or net banking through our secure checkout. Cash on Delivery is also available on eligible pin codes, and you can see it at checkout.'),
-  (2, 'Are your products FSSAI certified and lab tested?', 'Yes. HS AgroFoods products are FSSAI certified and every batch is tested for purity. We never add artificial colours, synthetic dyes, fillers or chemical preservatives.'),
-  (3, 'What if my order arrives damaged or I receive the wrong item?', 'We will replace it free or give you a full refund. Just WhatsApp or email us a photo within 48 hours of delivery. After verification, the replacement is dispatched within 24 hours, or the refund reaches your original payment method in 3-5 business days.'),
-  (4, 'Can I return a pack if I change my mind?', 'Because spices and powders are edible food products, opened pouches cannot be returned for a change of mind. If a pack arrives damaged, with a broken seal, or is the wrong product, we will always make it right.'),
-  (5, 'How can I track my order?', 'Once your order is shipped, you get the courier tracking details. You can also open Account > My Orders any time to see the live status of your parcel.')
-) AS v(ord, question, answer)
-WHERE NOT EXISTS (SELECT 1 FROM public.global_faqs g WHERE g.question = v.question);
 
 -- Optional icon per global FAQ (Admin > Global FAQs)
 ALTER TABLE public.global_faqs ADD COLUMN IF NOT EXISTS icon TEXT;

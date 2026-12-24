@@ -16,7 +16,7 @@ export type ShopCategory = {
   image: string
 }
 
-const PLACEHOLDER_IMAGE = '/images/logo.png'
+const PLACEHOLDER_IMAGE = '/images/safa/icon.png'
 
 /** Everything shown for a category in the storefront menus comes from the database row. */
 export function resolveShopCategories(categories: ShopCategoryInput[]): ShopCategory[] {

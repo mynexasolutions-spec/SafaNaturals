@@ -1,4 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr'
+import { isSupabaseConfigured, notConfiguredFetch } from './config'
 
 export function createClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co'
@@ -6,6 +7,7 @@ export function createClient() {
 
   return createBrowserClient(
     url,
-    key
+    key,
+    isSupabaseConfigured ? undefined : { global: { fetch: notConfiguredFetch } }
   )
 }

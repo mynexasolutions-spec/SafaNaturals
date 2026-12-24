@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Clapperboard, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { Clapperboard, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { getReelPoster, type Reel } from '@/lib/reels'
 import { HOME_DEFAULTS, type HomeContent } from '@/lib/homeContent'
 
@@ -32,7 +32,7 @@ function ReelCard({ reel, onOpen }: { reel: ReelItem; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       aria-label={reel.caption ? `Watch reel: ${reel.caption}` : 'Watch reel'}
-      className="group relative shrink-0 snap-start w-[78%] max-w-[340px] sm:max-w-none sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)] aspect-[9/16] rounded-3xl overflow-hidden bg-[#0C2315] ring-1 ring-[#144D29]/10 shadow-xl shadow-[#14361F]/20 text-left cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:ring-[#F09819]/70 hover:shadow-[#F09819]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F09819]"
+      className="group relative shrink-0 snap-start w-[78%] max-w-[340px] sm:max-w-none sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)] aspect-[9/16] rounded-3xl overflow-hidden bg-[#0C2315] ring-1 ring-[#3A2015]/10 shadow-xl shadow-[#1E120D]/20 text-left cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:ring-[#E9A93A]/70 hover:shadow-[#E9A93A]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A93A]"
     >
       <video
         ref={videoRef}
@@ -45,14 +45,14 @@ function ReelCard({ reel, onOpen }: { reel: ReelItem; onOpen: () => void }) {
         className="absolute inset-0 h-full w-full object-cover"
       />
       {/* Video stays untinted; only a short fade behind the caption keeps the text readable. */}
-      <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm border border-white/40 transition-colors group-hover:bg-[#E07B0C] group-hover:border-[#E07B0C]">
+      <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm border border-white/40 transition-colors group-hover:bg-[#9A5F08] group-hover:border-[#9A5F08]">
         <Play className="ml-px h-3.5 w-3.5 fill-white" />
       </span>
 
       {reel.caption && (
         <>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/55 to-transparent" />
-          <p className="absolute inset-x-0 bottom-0 p-4 font-serif text-sm sm:text-[15px] font-bold leading-snug text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)] line-clamp-2">
+          <p className="text-base absolute inset-x-0 bottom-0 p-4 font-serif font-bold leading-snug text-white [text-shadow:0_1px_6px_rgba(0,0,0,0.6)] line-clamp-2">
             {reel.caption}
           </p>
         </>
@@ -155,9 +155,9 @@ function ReelViewer({
             go(-1)
           }}
           aria-label="Previous reel"
-          className="absolute left-3 sm:left-8 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer"
+          className="absolute left-3 sm:left-8 z-20 flex h-11 items-center justify-center rounded-full bg-black/50 px-4 text-sm font-bold text-white hover:bg-white/25 cursor-pointer"
         >
-          <ChevronLeft className="h-6 w-6" />
+          Prev
         </button>
       )}
       {hasNext && (
@@ -168,9 +168,9 @@ function ReelViewer({
             go(1)
           }}
           aria-label="Next reel"
-          className="absolute right-3 sm:right-8 z-20 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer"
+          className="absolute right-3 sm:right-8 z-20 flex h-11 items-center justify-center rounded-full bg-black/50 px-4 text-sm font-bold text-white hover:bg-white/25 cursor-pointer"
         >
-          <ChevronRight className="h-6 w-6" />
+          Next
         </button>
       )}
 
@@ -198,7 +198,7 @@ function ReelViewer({
         />
 
         <div className="absolute inset-x-0 top-0 h-1 bg-white/20">
-          <div className="h-full bg-[#F09819]" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full bg-[#E9A93A]" style={{ width: `${progress * 100}%` }} />
         </div>
 
         {paused && (
@@ -210,7 +210,7 @@ function ReelViewer({
         )}
 
         <div className="absolute inset-x-0 bottom-0 flex items-end gap-3 bg-gradient-to-t from-black/85 to-transparent p-4 pt-16">
-          <p className="flex-1 font-serif text-base font-bold leading-snug text-white">{reel.caption}</p>
+          <p className="text-base flex-1 font-serif font-bold leading-snug text-white">{reel.caption}</p>
           <button
             type="button"
             onClick={(e) => {
@@ -276,30 +276,30 @@ export function ReelsSection({
   }
 
   return (
-    <section id="reels" className="relative overflow-hidden bg-[#FFFDF8] py-12 sm:py-16 text-[#14361F]">
+    <section id="reels" className="relative overflow-hidden bg-[#FFFDF8] py-12 sm:py-16 text-[#1E120D]">
       {/* Ambient saffron + herbal glows */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: `
             radial-gradient(circle at 12% 0%, rgba(240, 152, 25, 0.12) 0%, transparent 45%),
-            radial-gradient(circle at 92% 100%, rgba(20, 77, 41, 0.07) 0%, transparent 45%),
+            radial-gradient(circle at 92% 100%, rgba(30,18,13, 0.07) 0%, transparent 45%),
             radial-gradient(circle at 50% 50%, rgba(240, 152, 25, 0.04) 0%, transparent 60%)
           `,
         }}
       />
 
-      <div className="relative mx-auto max-w-[1330px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
+      <div className="relative container-main">
+        <div data-reveal="up" className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div className="text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE4D4] bg-[#EAF3EC] px-3.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#144D29] sm:text-xs">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE4D4] bg-[#EAF3EC] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#3A2015]">
               <Clapperboard className="h-3.5 w-3.5" />
               <span>{content.badge}</span>
             </div>
-            <h2 className="mt-3 font-serif text-[#14361F] text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">
-              {content.titleFirst} <span className="text-[#E07B0C]">{content.titleHighlight}</span>
+            <h2 className="mt-3 font-serif text-[#1E120D] text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">
+              {content.titleFirst} <span className="text-[#9A5F08]">{content.titleHighlight}</span>
             </h2>
-            <p className="mx-auto mt-2 max-w-md text-sm font-medium leading-relaxed text-[#5A453D] sm:mx-0 sm:text-base">
+            <p className="text-base mx-auto mt-2 max-w-md font-medium leading-relaxed text-[#5A453D] sm:mx-0 ">
               {content.subtitle}
             </p>
           </div>
@@ -308,7 +308,6 @@ export function ReelsSection({
             <div className="hidden gap-2 sm:flex">
               {([-1, 1] as const).map((dir) => {
                 const disabled = dir === -1 ? edge.start : edge.end
-                const Icon = dir === -1 ? ChevronLeft : ChevronRight
                 return (
                   <button
                     key={dir}
@@ -316,9 +315,9 @@ export function ReelsSection({
                     onClick={() => scrollByPage(dir)}
                     disabled={disabled}
                     aria-label={dir === -1 ? 'Previous reels' : 'Next reels'}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#144D29]/20 bg-white text-[#144D29] shadow-sm transition-colors hover:bg-[#E07B0C] hover:border-[#E07B0C] hover:text-white cursor-pointer disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:border-[#144D29]/20 disabled:hover:text-[#144D29]"
+                    className="flex h-11 items-center justify-center rounded-full border border-[#3A2015]/20 px-5 text-sm font-bold bg-white text-[#3A2015] shadow-sm transition-colors hover:bg-[#9A5F08] hover:border-[#9A5F08] hover:text-white cursor-pointer disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:border-[#3A2015]/20 disabled:hover:text-[#3A2015]"
                   >
-                    <Icon className="h-5 w-5" />
+                    {dir === -1 ? 'Prev' : 'Next'}
                   </button>
                 )
               })}
@@ -327,7 +326,7 @@ export function ReelsSection({
         </div>
 
         <div
-          ref={trackRef}
+          ref={trackRef} data-reveal="group"
           className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth scroll-pl-4 px-4 pb-6 pt-2 [justify-content:safe_center] sm:mx-0 sm:gap-5 sm:scroll-pl-0 sm:px-0"
         >
           {reels.map((reel, i) => (
@@ -336,9 +335,9 @@ export function ReelsSection({
         </div>
 
         {canScroll && (
-          <div className="mx-auto mt-2 h-1 w-40 overflow-hidden rounded-full bg-[#144D29]/10" aria-hidden="true">
+          <div className="mx-auto mt-2 h-1 w-40 overflow-hidden rounded-full bg-[#3A2015]/10" aria-hidden="true">
             <div
-              className="relative h-full rounded-full bg-[#E07B0C] transition-[left] duration-150"
+              className="relative h-full rounded-full bg-[#9A5F08] transition-[left] duration-150"
               style={{ width: `${thumb.width}%`, left: `${thumb.left}%` }}
             />
           </div>

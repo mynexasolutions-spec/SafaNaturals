@@ -1,11 +1,11 @@
-/** Slider value 0-100 that lightens the dark text overlay on the hero. 40 matches the original look. */
+/** Slider value 0-100 that lightens the dark text overlay on the hero. 40 is the standard look. */
 export const DEFAULT_BANNER_VISIBILITY = 40
 
-// Original overlay opacities (black) at each gradient stop
-const MOBILE_STOPS = [0.95, 0.7, 0.35]
-const DESKTOP_STOPS = [0.92, 0.65, 0.25]
+// Standard overlay opacities (black) at each gradient stop
+const MOBILE_STOPS = [0.6, 0.15, 0]
+const DESKTOP_STOPS = [0.45, 0.15, 0]
 
-/** 1 = original darkness, 0 = no overlay, above 1 = darker than the original. */
+/** 1 = standard darkness, 0 = no overlay, above 1 = darker than standard. */
 function overlayScale(visibility: number) {
   const v = Math.min(100, Math.max(0, visibility))
   return (100 - v) / (100 - DEFAULT_BANNER_VISIBILITY)

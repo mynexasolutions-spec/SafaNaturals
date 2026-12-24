@@ -2,7 +2,16 @@
 
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Sparkles, ChevronDown, ShieldCheck, Search, X, Check, SlidersHorizontal, LayoutGrid, Flame, Carrot, Sprout, type LucideIcon } from 'lucide-react'
+import {
+  ShieldCheck,
+  Search,
+  X,
+  Check,
+  SlidersHorizontal,
+  LayoutGrid,
+  Sprout,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 type Category = {
@@ -14,9 +23,6 @@ type Category = {
 /** A friendly icon per category, guessed from its name (falls back to a sprout). */
 function categoryIcon(name: string, slug: string): LucideIcon {
   const text = `${name} ${slug}`.toLowerCase()
-  if (/blend|masala|masale/.test(text)) return Sparkles
-  if (/veg|fruit|dehydrat/.test(text)) return Carrot
-  if (/ground|spice|powder/.test(text)) return Flame
   return Sprout
 }
 
@@ -41,13 +47,13 @@ function CategoryRow({
         aria-current={active ? 'true' : undefined}
         className={`group flex items-center gap-3 rounded-xl px-2.5 py-2.5 transition-all active:scale-[0.99] ${
           active
-            ? 'bg-gradient-to-r from-[#E07B0C] to-[#D1491B] text-white shadow-md shadow-[#E07B0C]/25'
-            : 'text-[#5A433B] hover:bg-[#FAF3EB] hover:text-[#14361F]'
+            ? 'bg-gradient-to-r from-[#3A2015] to-[#1E120D] text-white shadow-md shadow-[#9A5F08]/25'
+            : 'text-[#5A433B] hover:bg-[#FAF3EB] hover:text-[#1E120D]'
         }`}
       >
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
-            active ? 'bg-white/20 text-white' : 'bg-[#FAF3EB] text-[#E07B0C] group-hover:bg-white'
+            active ? 'bg-white/20 text-white' : 'bg-[#FAF3EB] text-[#9A5F08] group-hover:bg-white'
           }`}
         >
           <Icon className="h-[18px] w-[18px]" />
@@ -119,7 +125,7 @@ export function ShopSidebar({
   }
 
   return (
-    <div className="relative z-20 w-full lg:w-64 xl:w-72 flex-shrink-0 lg:sticky lg:top-24 space-y-5">
+    <div className="relative z-20 w-full xl:w-64 flex-shrink-0 xl:sticky xl:top-[calc(var(--header-height)+1rem)] space-y-5">
       
       {/* 1. Quick Search Box Widget */}
       <div className="bg-white rounded-[5px] border border-[#EDE4D9] p-3.5 shadow-xs">
@@ -128,15 +134,15 @@ export function ShopSidebar({
             type="text"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Search spices, powders..."
-            className="w-full bg-[#FAF7F2] border border-[#E8DFD5] rounded-[5px] pl-9 pr-8 py-2 text-xs sm:text-sm text-[#14361F] placeholder-[#8C766E] focus:outline-none focus:border-[#E07B0C] focus:bg-white transition-all"
+            placeholder="Search seeds..."
+            className="w-full bg-[#FDF6EF] border border-[#E8DFD5] rounded-[5px] pl-9 pr-8 py-2 text-xs sm:text-sm text-[#1E120D] placeholder-[#6E5951] focus:outline-none focus:border-[#9A5F08] focus:bg-white transition-all"
           />
-          <Search className="w-4 h-4 text-[#8C766E] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#6E5951] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           {localSearch && (
             <button
               type="button"
               onClick={handleClearSearch}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#8C766E] hover:text-[#E07B0C]"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-[#6E5951] hover:text-[#9A5F08]"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -145,38 +151,36 @@ export function ShopSidebar({
       </div>
 
       {/* 2. Categories Filter Widget */}
-      <div ref={filterRef} className="relative rounded-2xl border border-[#EDE4D9] bg-white shadow-sm lg:overflow-hidden">
+      <div ref={filterRef} className="relative rounded-2xl border border-[#EDE4D9] bg-white shadow-sm xl:overflow-hidden">
         {/* Mobile toggle: shows what is selected right now */}
         <button
           onClick={() => setIsOpen(!isOpen)}
           type="button"
           aria-expanded={isOpen}
-          className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-gradient-to-r from-[#14361F] to-[#1F5A33] p-3.5 text-left text-white lg:hidden"
+          className="flex w-full cursor-pointer items-center gap-3 rounded-2xl bg-gradient-to-r from-[#1E120D] to-[#4A2C1D] p-3.5 text-left text-white xl:hidden"
         >
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15">
-            <SlidersHorizontal className="h-[18px] w-[18px] text-[#F09819]" />
+            <SlidersHorizontal className="h-[18px] w-[18px] text-[#E9A93A]" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[13px] font-bold uppercase tracking-wider">Filter by Category</span>
+            <span className="block text-sm font-bold uppercase tracking-wider">Filter by Category</span>
             <span className="mt-0.5 block truncate text-xs text-white/70">Showing: {activeName}</span>
           </span>
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15">
-            <ChevronDown className={`h-4 w-4 transition-transform duration-300 ${isOpen ? 'rotate-180' : ''}`} />
-          </span>
+          <span className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">{isOpen ? 'Close' : 'Open'}</span>
         </button>
 
         {/* Desktop header */}
-        <div className="hidden items-center justify-between bg-gradient-to-r from-[#14361F] to-[#1F5A33] px-4 py-3.5 text-white lg:flex">
+        <div className="hidden items-center justify-between bg-gradient-to-r from-[#1E120D] to-[#4A2C1D] px-4 py-3.5 text-white xl:flex">
           <div className="flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
-              <SlidersHorizontal className="h-4 w-4 text-[#F09819]" />
+              <SlidersHorizontal className="h-4 w-4 text-[#E9A93A]" />
             </span>
             <h3 className="font-serif text-sm font-bold tracking-wide text-white">Categories</h3>
           </div>
           {categoryFilter && (
             <Link
               href={`/shop${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ''}`}
-              className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-white/25"
+              className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/25"
             >
               Reset
             </Link>
@@ -187,7 +191,7 @@ export function ShopSidebar({
         <div
           className={`${
             isOpen ? 'block' : 'hidden'
-          } absolute inset-x-0 top-full z-30 mt-2 max-h-[70vh] overflow-y-auto overscroll-contain rounded-2xl border border-[#EDE4D9] bg-white shadow-2xl shadow-[#14361F]/15 animate-in fade-in slide-in-from-top-2 duration-200 lg:static lg:mt-0 lg:block lg:max-h-none lg:overflow-visible lg:rounded-none lg:border-0 lg:shadow-none lg:animate-none`}
+          } absolute inset-x-0 top-full z-30 mt-2 max-h-[70vh] overflow-y-auto overscroll-contain rounded-2xl border border-[#EDE4D9] bg-white shadow-2xl shadow-[#1E120D]/15 animate-in fade-in slide-in-from-top-2 duration-200 xl:static xl:mt-0 xl:block xl:max-h-none xl:overflow-visible xl:rounded-none xl:border-0 xl:shadow-none xl:animate-none`}
         >
           <ul className="space-y-1 p-2.5">
             <CategoryRow
@@ -213,28 +217,28 @@ export function ShopSidebar({
       </div>
 
       {/* 3. Trust & Purity Assurance Widget (Desktop) */}
-      <div className="hidden lg:block bg-white rounded-[5px] border border-[#EDE4D9] p-4 shadow-xs space-y-3.5">
-        <div className="flex items-center gap-1.5 text-[#14361F] font-serif font-bold text-xs uppercase tracking-wider border-b border-[#F0E6DA] pb-2">
-          <ShieldCheck className="w-4 h-4 text-[#E07B0C]" />
+      <div className="hidden xl:block bg-white rounded-[5px] border border-[#EDE4D9] p-4 shadow-xs space-y-3.5">
+        <div className="flex items-center gap-1.5 text-[#1E120D] font-serif font-bold text-xs uppercase tracking-wider border-b border-[#F0E6DA] pb-2">
+          <ShieldCheck className="w-4 h-4 text-[#9A5F08]" />
           <span>Our Purity Guarantee</span>
         </div>
 
         <div className="space-y-2.5 text-xs text-[#5A433B]">
           <div className="flex items-start gap-2">
-            <span className="text-[#E07B0C] font-bold">✓</span>
-            <span>100% Pure, Unadulterated Spices</span>
+            <span className="text-[#9A5F08] font-bold">✓</span>
+            <span>100% Pure Edible Seeds</span>
           </div>
           <div className="flex items-start gap-2">
-            <span className="text-[#E07B0C] font-bold">✓</span>
+            <span className="text-[#9A5F08] font-bold">✓</span>
             <span>Zero Preservatives or Artificial Food Colors</span>
           </div>
           <div className="flex items-start gap-2">
-            <span className="text-[#E07B0C] font-bold">✓</span>
-            <span>Sun-Dried &amp; Slow Cold-Ground</span>
+            <span className="text-[#9A5F08] font-bold">✓</span>
+            <span>Hygienically Packed</span>
           </div>
           <div className="flex items-start gap-2">
-            <span className="text-[#E07B0C] font-bold">✓</span>
-            <span>Aroma-Lock Fresh Packaging</span>
+            <span className="text-[#9A5F08] font-bold">✓</span>
+            <span>Resealable Fresh Packaging</span>
           </div>
         </div>
       </div>

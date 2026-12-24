@@ -1,4 +1,4 @@
-// Database type definitions for HS AgroFoods
+// Database type definitions for SAFA Naturals
 // These types mirror the Supabase database schema
 
 export type UserRole = 'customer' | 'admin'

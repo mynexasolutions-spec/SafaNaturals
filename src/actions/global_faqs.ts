@@ -2,6 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
 import { cleanFaqIcon } from '@/lib/faqIcons'
@@ -16,8 +17,8 @@ function revalidateFaqConsumers() {
 
 function sanitizeFaqText(text: string): string {
   return text
-    .replace(/jaandaar\s*masal[ae]?/gi, 'HS AgroFoods')
-    .replace(/jaandaar/gi, 'HS AgroFoods')
+    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA Naturals')
+    .replace(/jaandaar/gi, 'SAFA Naturals')
 }
 
 export async function getGlobalFaqs() {
@@ -28,7 +29,7 @@ export async function getGlobalFaqs() {
     .order('display_order', { ascending: true })
 
   if (error) {
-    console.error('Error fetching global FAQs:', error?.message || error)
+    if (isSupabaseConfigured) console.error('Error fetching global FAQs:', error?.message || error)
     return { success: false, error: error.message }
   }
 

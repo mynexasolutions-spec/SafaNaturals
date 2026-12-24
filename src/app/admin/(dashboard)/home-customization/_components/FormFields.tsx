@@ -1,7 +1,16 @@
 'use client'
 
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowDown, ArrowUp, ChevronDown, ImageIcon, Loader2, Plus, RefreshCw, Search, Sparkles, Trash2, Upload } from 'lucide-react'
+import {
+  ImageIcon,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Search,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react'
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload'
 import { LinkPicker } from '@/app/admin/(dashboard)/hero-slides/_components/LinkPicker'
 import type { HeroLinkOptions } from '@/actions/admin/hero'
@@ -99,7 +108,6 @@ function IconPicker({ value, onChange, compact = false }: { value: string; onCha
           {createElement(resolveHomeIcon(value, Sparkles), { className: 'h-4 w-4' })}
         </span>
         {!compact && <span className="text-sm font-semibold text-stone-700">{value ? iconTitle(value) : 'Choose icon'}</span>}
-        <ChevronDown className={`h-3.5 w-3.5 text-stone-400 ${compact ? 'hidden sm:block' : ''}`} />
       </button>
 
       {open && (
@@ -343,7 +351,7 @@ function ListNode({
     !rule.fixed && (
       <div className="ml-auto flex shrink-0 items-center">
         <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className={iconButton} aria-label="Move up">
-          <ArrowUp className="h-3.5 w-3.5" />
+          <span className="text-xs font-bold">Up</span>
         </button>
         <button
           type="button"
@@ -352,7 +360,7 @@ function ListNode({
           className={iconButton}
           aria-label="Move down"
         >
-          <ArrowDown className="h-3.5 w-3.5" />
+          <span className="text-xs font-bold">Down</span>
         </button>
         <button type="button" onClick={() => remove(index)} className={`${iconButton} hover:!bg-red-50 hover:!text-red-600`} aria-label="Remove">
           <Trash2 className="h-3.5 w-3.5" />

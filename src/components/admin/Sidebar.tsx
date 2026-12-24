@@ -14,8 +14,6 @@ import {
   Megaphone,
   Truck,
   HelpCircle,
-  ChevronLeft,
-  ChevronRight,
   Star,
   Ticket,
   Mail,
@@ -53,7 +51,7 @@ export default function AdminSidebar() {
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-[#14361F]/40 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-[#1E120D]/40 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
           aria-hidden="true"
         />
       )}
@@ -69,12 +67,12 @@ export default function AdminSidebar() {
         `}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[#EDE4D9] shrink-0 bg-[#FAF7F2]/60">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-[#EDE4D9] shrink-0 bg-[#FDF6EF]/60">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="relative w-9 h-9 rounded-[5px] overflow-hidden border border-[#EDE4D9] shrink-0 shadow-2xs bg-[#FAF6F0] flex items-center justify-center p-0.5">
+            <div className="relative w-9 h-9 rounded-[5px] overflow-hidden border border-[#EDE4D9] shrink-0 shadow-2xs bg-[#FDF6EF] flex items-center justify-center p-0.5">
               <Image
-                src="/images/logo.png"
-                alt="HS AgroFoods Logo"
+                src="/images/safa/icon.png"
+                alt="SAFA Naturals Logo"
                 fill
                 className="object-contain p-0.5"
                 sizes="36px"
@@ -82,10 +80,10 @@ export default function AdminSidebar() {
             </div>
             {(!collapsed || mobileOpen) && (
               <div className="overflow-hidden">
-                <p className="font-serif text-[#14361F] font-bold text-sm leading-tight truncate">
-                  HS AgroFoods
+                <p className="font-serif text-[#1E120D] font-bold text-sm leading-tight truncate">
+                  SAFA Naturals
                 </p>
-                <p className="text-[#E07B0C] text-[11px] font-semibold tracking-wider uppercase truncate">
+                <p className="text-[#A9690A] text-[11px] font-semibold tracking-wider uppercase truncate">
                   Admin Panel
                 </p>
               </div>
@@ -95,7 +93,7 @@ export default function AdminSidebar() {
           {/* Mobile Close Button */}
           <button
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1.5 text-[#7A6458] hover:text-[#14361F] rounded-[5px] hover:bg-[#FAF7F2] transition-colors"
+            className="lg:hidden p-1.5 text-[#7A6458] hover:text-[#1E120D] rounded-[5px] hover:bg-[#FDF6EF] transition-colors"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -119,15 +117,15 @@ export default function AdminSidebar() {
                 title={collapsed && !mobileOpen ? item.label : undefined}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-[5px] text-xs sm:text-sm font-semibold transition-all duration-200 group ${
                   isActive
-                    ? 'bg-[#FFF8F2] text-[#E07B0C] border-l-4 border-[#E07B0C] shadow-2xs'
-                    : 'text-[#615147] hover:text-[#14361F] hover:bg-[#FAF7F2]'
+                    ? 'bg-[#FFF8F2] text-[#A9690A] border-l-4 border-[#A9690A] shadow-2xs'
+                    : 'text-[#615147] hover:text-[#1E120D] hover:bg-[#FDF6EF]'
                 }`}
               >
                 <Icon
                   className={`w-4.5 h-4.5 shrink-0 ${
                     isActive
-                      ? 'text-[#E07B0C]'
-                      : 'text-[#8C766E] group-hover:text-[#14361F]'
+                      ? 'text-[#A9690A]'
+                      : 'text-[#8C766E] group-hover:text-[#1E120D]'
                   }`}
                 />
                 {(!collapsed || mobileOpen) && <span className="truncate">{item.label}</span>}
@@ -137,16 +135,15 @@ export default function AdminSidebar() {
         </nav>
 
         {/* Desktop Collapse Toggle */}
-        <div className="hidden lg:block p-3 border-t border-[#EDE4D9] bg-[#FAF7F2]/40">
+        <div className="hidden lg:block p-3 border-t border-[#EDE4D9] bg-[#FDF6EF]/40">
           <button
             onClick={() => setCollapsed((prev) => !prev)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[5px] text-[#7A6458] hover:text-[#14361F] hover:bg-[#FAF7F2] border border-transparent hover:border-[#EDE4D9] transition-all duration-200 text-xs font-semibold"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[5px] text-[#7A6458] hover:text-[#1E120D] hover:bg-[#FDF6EF] border border-transparent hover:border-[#EDE4D9] transition-all duration-200 text-xs font-semibold"
           >
             {collapsed ? (
-              <ChevronRight className="w-4 h-4" />
+              <span>Open</span>
             ) : (
               <>
-                <ChevronLeft className="w-4 h-4" />
                 <span>Collapse Sidebar</span>
               </>
             )}

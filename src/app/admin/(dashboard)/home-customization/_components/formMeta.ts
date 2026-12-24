@@ -21,13 +21,13 @@ const LABELS: Record<string, string> = {
   eyebrow: 'Small line above the heading',
   label: 'Text',
   titleFirst: 'Heading (first part)',
-  titleHighlight: 'Heading (orange part)',
+  titleHighlight: 'Heading (highlighted part)',
   titleLine1: 'Heading line 1',
   titleLine2: 'Heading line 2',
   line1: 'Heading line 1',
   line2: 'Heading line 2',
   line2First: 'Heading line 2 (first part)',
-  line2Highlight: 'Heading line 2 (orange part)',
+  line2Highlight: 'Heading line 2 (highlighted part)',
   title: 'Title',
   subtitle: 'Subtitle',
   paragraph: 'Paragraph',
@@ -51,12 +51,8 @@ const LABELS: Record<string, string> = {
   emptyText: 'Text when there are no products',
   sealText: 'Text running around the seal',
   sealBadge: 'Badge under the seal',
-  leavesImage: 'Spices corner image (main)',
-  chilliesImage: 'Chillies & spices corner image',
-  promiseLeftImage: 'Our Promise: left image',
-  promiseRightImage: 'Our Promise: right image',
-  newsletterLeftImage: 'Newsletter: left image',
-  newsletterRightImage: 'Newsletter: right image',
+  leavesImage: 'Leaves corner image',
+  seedsImage: 'Scattered seeds image (newsletter)',
   helpTitle: 'Help card title',
   helpHours: 'Support hours line',
   whatsappNumber: 'WhatsApp number (with country code)',
@@ -68,49 +64,30 @@ const LABELS: Record<string, string> = {
 }
 
 const SECTION_LABELS: Record<string, string> = {
-  'promise.tag': 'Top tag text',
-  'newsletter.label': 'Small label above the heading',
-  'newsletter.line2': 'Heading line 2 (orange)',
-  'gallery.badge': 'Small badge text',
 }
 
 const HINTS: Record<string, string> = {
-  titleHighlight: 'This part of the heading is shown in orange.',
-  line2Highlight: 'This part of the heading is shown in orange.',
-  whatsappNumber: 'Digits only, e.g. 919493184110',
-  'newsletter.line2': 'Shown in orange under line 1.',
-  'promise.sealText': 'Keep it short, it is printed in a circle.',
+  titleHighlight: 'This part of the heading is shown in the highlight colour.',
+  whatsappNumber: 'Digits only, e.g. 917000434523',
 }
 
 const IMAGE_HINTS: Record<string, string> = {
-  'showcase.src': 'Landscape or square photo, at least 1200px wide.',
-  'gallery.image': 'Square photo (1:1), about 1000×1000px. It is shown as a square on the website, exactly like the preview.',
-  'accents.leavesImage':
-    "Use an image WITHOUT background (transparent PNG). Used in the corners of the About, Contact, Shop, Product, Cart, Checkout, Wishlist and Sign-in pages and the Nature's Goodness section.",
-  'accents.chilliesImage':
-    'Use an image WITHOUT background (transparent PNG). Used in the four corners of the Our Range section on the home page and on the Sign-in page.',
-  'accents.promiseLeftImage':
-    'Use an image WITHOUT background (transparent PNG), portrait shape. Shown on the left edge of the Our Promise section on the home page.',
-  'accents.promiseRightImage':
-    'Use an image WITHOUT background (transparent PNG), portrait shape. Shown on the right edge of the Our Promise section on the home page.',
-  'accents.newsletterLeftImage':
-    'Use an image WITHOUT background (transparent PNG), wide 3:2 shape. Bottom-left corner of the Newsletter banner at the bottom of the home page.',
-  'accents.newsletterRightImage':
-    'Use an image WITHOUT background (transparent PNG), wide 3:2 shape. Bottom-right corner of the Newsletter banner at the bottom of the home page.',
+  'about.image': 'Landscape photo (3:2), at least 1200px wide. Keep the top-left corner simple, the round logo sits there.',
+  'benefits.image': 'Use an image WITHOUT background (transparent PNG or WebP), about 1200px wide.',
+  'routine.image': 'Square photo (1:1), about 1000×1000px. The sides are cut at an angle, so keep the food in the centre.',
+  'accents.leavesImage': 'Use an image WITHOUT background (transparent PNG or WebP). Shown in the corners across the website.',
+  'accents.seedsImage': 'Use an image WITHOUT background (transparent PNG or WebP). Shown on the right of the newsletter bar.',
 }
 
 export type ImagePreview = { ratio: string; cover: boolean; width: string }
 
 /** The preview box matches how the image is shown on the site (same shape, same crop). */
 const IMAGE_PREVIEWS: Record<string, ImagePreview> = {
-  'gallery.image': { ratio: '1 / 1', cover: true, width: 'w-28 sm:w-36' },
-  'showcase.src': { ratio: '4 / 3', cover: true, width: 'w-36 sm:w-44' },
+  'about.image': { ratio: '3 / 2', cover: true, width: 'w-36 sm:w-44' },
+  'benefits.image': { ratio: '3 / 2', cover: false, width: 'w-36 sm:w-44' },
+  'routine.image': { ratio: '1 / 1', cover: true, width: 'w-28 sm:w-36' },
   'accents.leavesImage': { ratio: '1 / 1', cover: false, width: 'w-28 sm:w-36' },
-  'accents.chilliesImage': { ratio: '1 / 1', cover: false, width: 'w-28 sm:w-36' },
-  'accents.promiseLeftImage': { ratio: '1 / 1', cover: false, width: 'w-28 sm:w-36' },
-  'accents.promiseRightImage': { ratio: '1 / 1', cover: false, width: 'w-28 sm:w-36' },
-  'accents.newsletterLeftImage': { ratio: '3 / 2', cover: false, width: 'w-36 sm:w-44' },
-  'accents.newsletterRightImage': { ratio: '3 / 2', cover: false, width: 'w-36 sm:w-44' },
+  'accents.seedsImage': { ratio: '1 / 1', cover: false, width: 'w-28 sm:w-36' },
 }
 
 const DEFAULT_IMAGE_PREVIEW: ImagePreview = { ratio: '8 / 5', cover: false, width: 'w-32' }
@@ -130,14 +107,10 @@ export const imageHint = (section: string, key: string) => IMAGE_HINTS[`${sectio
 
 /** Rules for lists: what an item is called, and whether the admin can add / remove / reorder them. */
 export const ARRAY_RULES: Record<string, { item: string; fixed?: boolean; max?: number }> = {
-  slides: { item: 'Slide' },
-  highlights: { item: 'Feature', fixed: true },
+  features: { item: 'Feature', fixed: true },
+  items: { item: 'Benefit', fixed: true },
   tiles: { item: 'Photo' },
-  benefits: { item: 'Benefit' },
-  items: { item: 'Feature', fixed: true },
-  cards: { item: 'Card', fixed: true },
   trustBadges: { item: 'Badge' },
-  values: { item: 'Point' },
 }
 
 export type SectionTab = {
@@ -173,17 +146,41 @@ export const SECTION_TABS: SectionTab[] = [
     note: { text: 'The category cards come from your categories.', href: '/admin/categories', linkText: 'Edit categories' },
   },
   {
-    key: 'pillars',
-    label: 'Feature Bar',
-    description: 'The four highlights in the white card under the hero.',
-    Icon: ShieldCheck,
+    key: 'about',
+    label: 'About Us',
+    description: 'Photo, short story and the four feature icons.',
+    Icon: Images,
+    anchor: 'about',
   },
   {
-    key: 'spiceRange',
-    label: 'Our Range',
-    description: 'Heading and texts of the product grid.',
+    key: 'bestsellers',
+    label: 'Our Bestsellers',
+    description: 'Heading and texts of the product carousel.',
     Icon: ShoppingBag,
+    anchor: 'bestsellers',
     note: { text: 'The products shown are the ones marked Featured.', href: '/admin/products', linkText: 'Edit products' },
+  },
+  {
+    key: 'benefits',
+    label: 'Health Benefits',
+    description: 'The dark banner with six benefit icons.',
+    Icon: ShieldCheck,
+    anchor: 'benefits',
+  },
+  {
+    key: 'routine',
+    label: 'Daily Routine',
+    description: 'Recipe photos and the recipes button.',
+    Icon: Sparkles,
+    anchor: 'routine',
+  },
+  {
+    key: 'reviews',
+    label: 'Customer Reviews',
+    description: 'Heading above the reviews. The section is hidden until you approve a review with text.',
+    Icon: Star,
+    anchor: 'reviews',
+    note: { text: 'Reviews are approved in Reviews.', href: '/admin/reviews', linkText: 'Manage reviews' },
   },
   {
     key: 'reels',
@@ -192,27 +189,6 @@ export const SECTION_TABS: SectionTab[] = [
     Icon: Clapperboard,
     anchor: 'reels',
     note: { text: 'The videos themselves are managed in Reels.', href: '/admin/reels', linkText: 'Manage reels' },
-  },
-  {
-    key: 'showcase',
-    label: 'Image Slider + Story',
-    description: 'Image slider on one side and the brand story on the other.',
-    Icon: Images,
-    anchor: 'showcase',
-  },
-  {
-    key: 'gallery',
-    label: "Nature's Goodness",
-    description: 'Heading, benefit pills and the photo gallery.',
-    Icon: Sparkles,
-    anchor: 'uses',
-  },
-  {
-    key: 'promise',
-    label: 'Our Promise',
-    description: 'The promise section with the heritage seal.',
-    Icon: Star,
-    anchor: 'our-promise',
   },
   {
     key: 'faq',
@@ -240,13 +216,12 @@ export const SECTION_TABS: SectionTab[] = [
 export const LAYOUT_LABELS: Record<string, { label: string; Icon: LucideIcon }> = {
   hero: { label: 'Hero Banner', Icon: ImageIcon },
   shopByCategory: { label: 'Shop by Category', Icon: FolderTree },
-  pillars: { label: 'Feature Bar', Icon: ShieldCheck },
-  spiceRange: { label: 'Our Range (products)', Icon: ShoppingBag },
+  about: { label: 'About Us', Icon: Images },
+  bestsellers: { label: 'Our Bestsellers (products)', Icon: ShoppingBag },
+  benefits: { label: 'Health Benefits', Icon: ShieldCheck },
+  routine: { label: 'Daily Routine (recipes)', Icon: Sparkles },
+  reviews: { label: 'Customer Reviews', Icon: Star },
   reels: { label: 'Reels', Icon: Clapperboard },
-  showcase: { label: 'Image Slider + Story', Icon: Images },
-  gallery: { label: "Nature's Goodness Gallery", Icon: Sparkles },
-  promise: { label: 'Our Promise', Icon: Star },
   faq: { label: 'FAQs', Icon: HelpCircle },
   newsletter: { label: 'Newsletter', Icon: Mail },
 }
-

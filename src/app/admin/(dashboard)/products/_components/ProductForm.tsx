@@ -7,7 +7,7 @@ import {
   type ActionResult,
 } from '@/actions/products'
 import Link from 'next/link'
-import { Save, ArrowLeft, IndianRupee } from 'lucide-react'
+import { Save, IndianRupee } from 'lucide-react'
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload'
 import type { Category, Product } from '@/types/database'
 
@@ -75,7 +75,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
               required
               maxLength={255}
               defaultValue={product?.name || ''}
-              placeholder="e.g. Turmeric Powder"
+              placeholder="e.g. Pumpkin Seeds"
               className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
             />
             <p className="text-xs text-stone-400 mt-1.5">
@@ -496,7 +496,6 @@ export default function ProductForm({ product, categories, initialGalleryImages 
           href="/admin/products"
           className="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
           Back to Products
         </Link>
         <button

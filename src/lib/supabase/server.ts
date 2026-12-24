@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
+import { isSupabaseConfigured, notConfiguredFetch } from './config'
 
 export async function createClient() {
   const cookieStore = await cookies()
@@ -11,6 +12,7 @@ export async function createClient() {
     url,
     key,
     {
+      ...(isSupabaseConfigured ? {} : { global: { fetch: notConfiguredFetch } }),
       cookies: {
         getAll() {
           return cookieStore.getAll()

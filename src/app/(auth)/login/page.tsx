@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   Loader2,
   KeyRound,
-  ArrowLeft,
   RefreshCw,
 } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
@@ -25,10 +24,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 const INPUT_CLASS =
-  'w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-[5px] border border-[#EDE4D9] bg-[#FAF7F2] text-[#14361F] text-sm sm:text-base placeholder:text-[#9C8A7F] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#E07B0C] focus:border-[#E07B0C] transition-all'
-const LABEL_CLASS = 'block text-xs sm:text-[13px] font-bold text-[#14361F] uppercase tracking-wider mb-1.5'
+  'w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] text-[#1E120D] text-sm sm:text-base placeholder:text-[#6E5951] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#9A5F08] focus:border-[#9A5F08] transition-all'
+const LABEL_CLASS = 'block text-xs sm:text-sm font-bold text-[#1E120D] uppercase tracking-wider mb-1.5'
 const SUBMIT_CLASS =
-  'w-full py-3 sm:py-3.5 px-4 bg-[#E07B0C] hover:bg-[#C86A08] text-white font-bold rounded-[5px] shadow-sm hover:shadow-md transition-all text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] mt-2.5'
+  'w-full py-3 sm:py-3.5 px-4 bg-[#9A5F08] hover:bg-[#8F5806] text-white font-bold rounded-[5px] shadow-sm hover:shadow-md transition-all text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] mt-2.5'
 
 // Resend cooldown: call `setSeconds(n)` after each OTP send to start the countdown.
 function useCountdown() {
@@ -66,8 +65,8 @@ function OtpStep({
 }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="p-3.5 rounded-[5px] bg-[#FAF7F2] border border-[#EDE4D9] text-xs sm:text-sm text-[#615147] leading-relaxed">
-        We sent a 6-digit code to <strong className="text-[#14361F] break-all">{email}</strong>. It is valid for{' '}
+      <div className="text-base p-3.5 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] text-[#615147] leading-relaxed">
+        We sent a 6-digit code to <strong className="text-[#1E120D] break-all">{email}</strong>. It is valid for{' '}
         <strong>10 minutes</strong>. Check your Spam folder if you do not see it.
       </div>
 
@@ -111,9 +110,8 @@ function OtpStep({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#7A6458] hover:text-[#E07B0C] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#7A6458] hover:text-[#9A5F08] transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
           <span>Change email</span>
         </button>
 
@@ -121,7 +119,7 @@ function OtpStep({
           type="button"
           onClick={onResend}
           disabled={isPending || seconds > 0}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#E07B0C] hover:text-[#C86A08] transition-colors cursor-pointer disabled:text-[#9C8A7F] disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#9A5F08] hover:text-[#8F5806] transition-colors cursor-pointer disabled:text-[#6E5951] disabled:cursor-not-allowed"
         >
           <RefreshCw className="w-4 h-4" />
           <span>{seconds > 0 ? `Resend code in ${seconds}s` : 'Resend code'}</span>
@@ -270,7 +268,7 @@ function LoginForm() {
     mode === 'signup'
       ? signupOtpSent
         ? 'Enter the 6-digit code we emailed you to finish creating your account.'
-        : 'Join for 100% pure authentic spices & faster checkout.'
+        : 'Join for faster checkout and order tracking.'
       : method === 'otp'
         ? loginOtpSent
           ? 'Enter the 6-digit code we emailed you.'
@@ -278,38 +276,38 @@ function LoginForm() {
         : 'Access your orders, saved addresses and exclusive offers.'
 
   return (
-    <div className="bg-white rounded-[5px] shadow-[0_4px_24px_rgba(20,54,31,0.06)] border border-[#EDE4D9] p-5 sm:p-7 lg:p-8">
+    <div className="bg-white rounded-[5px] shadow-[0_4px_24px_rgba(30,18,13,0.06)] border border-[#EDE4D9] p-5 sm:p-7 lg:p-8">
       {/* ── Brand Header ── */}
       <div className="text-center mb-5 sm:mb-6">
         <div className="inline-flex items-center gap-2.5 mb-2.5">
-          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[5px] bg-[#FAF6F0] border border-[#EDE4D9] p-1 flex items-center justify-center overflow-hidden shrink-0">
+          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] p-1 flex items-center justify-center overflow-hidden shrink-0">
             <Image
-              src="/images/logo.png"
-              alt="HS AgroFoods Logo"
+              src="/images/safa/icon.png"
+              alt="SAFA Naturals Logo"
               width={36}
               height={36}
               className="object-contain"
               priority
             />
           </div>
-          <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#E07B0C]">
-            HS AgroFoods
+          <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#9A5F08]">
+            SAFA Naturals
           </span>
         </div>
 
-        <h1 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-[#14361F] leading-tight">
+        <h1 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-[#1E120D] leading-tight">
           {heading}
         </h1>
-        <p className="text-[#615147] mt-1 text-xs sm:text-sm leading-relaxed max-w-sm mx-auto">{subheading}</p>
+        <p className="text-base text-[#615147] mt-1 leading-relaxed max-w-sm mx-auto">{subheading}</p>
       </div>
 
       {/* ── Mode Switcher Tabs ── */}
-      <div className="flex rounded-[5px] bg-[#FAF7F2] p-1 border border-[#EDE4D9] mb-5">
+      <div className="flex rounded-[5px] bg-[#FDF6EF] p-1 border border-[#EDE4D9] mb-5">
         <button
           type="button"
           onClick={() => switchMode('signin')}
           className={`flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-[5px] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            mode === 'signin' ? 'bg-[#E07B0C] text-white shadow-2xs' : 'text-[#7A6458] hover:text-[#14361F]'
+            mode === 'signin' ? 'bg-[#9A5F08] text-white shadow-2xs' : 'text-[#7A6458] hover:text-[#1E120D]'
           }`}
         >
           <LogIn className="w-4 h-4" />
@@ -319,7 +317,7 @@ function LoginForm() {
           type="button"
           onClick={() => switchMode('signup')}
           className={`flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-[5px] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            mode === 'signup' ? 'bg-[#E07B0C] text-white shadow-2xs' : 'text-[#7A6458] hover:text-[#14361F]'
+            mode === 'signup' ? 'bg-[#9A5F08] text-white shadow-2xs' : 'text-[#7A6458] hover:text-[#1E120D]'
           }`}
         >
           <UserPlus className="w-4 h-4" />
@@ -336,7 +334,7 @@ function LoginForm() {
       )}
 
       {successMessage && !error && (
-        <div className="mb-4 p-3 rounded-[5px] bg-[#EBF3ED] border border-[#CFE3D3] text-[#144D29] text-xs sm:text-sm flex items-center gap-2">
+        <div className="mb-4 p-3 rounded-[5px] bg-[#EBF3ED] border border-[#CFE3D3] text-[#3A2015] text-xs sm:text-sm flex items-center gap-2">
           <span className="font-bold shrink-0">Success:</span>
           <span>{successMessage}</span>
         </div>
@@ -364,8 +362,8 @@ function LoginForm() {
                     onClick={() => switchMethod(key)}
                     className={`-mb-px flex items-center justify-center gap-2 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#E07B0C] text-[#E07B0C]'
-                        : 'border-transparent text-[#7A6458] hover:text-[#14361F] hover:border-[#EDE4D9]'
+                        ? 'border-[#9A5F08] text-[#9A5F08]'
+                        : 'border-transparent text-[#7A6458] hover:text-[#1E120D] hover:border-[#EDE4D9]'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -393,7 +391,7 @@ function LoginForm() {
                     placeholder="name@example.com"
                     className={INPUT_CLASS}
                   />
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#8C766E] pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
                 </div>
               </div>
 
@@ -401,13 +399,13 @@ function LoginForm() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="login-password"
-                    className="block text-xs sm:text-[13px] font-bold text-[#14361F] uppercase tracking-wider"
+                    className="block text-xs sm:text-sm font-bold text-[#1E120D] uppercase tracking-wider"
                   >
                     Password
                   </label>
                   <Link
                     href="/forgot-password"
-                    className="text-xs sm:text-sm font-bold text-[#E07B0C] hover:text-[#C86A08] transition-colors"
+                    className="text-xs sm:text-sm font-bold text-[#9A5F08] hover:text-[#8F5806] transition-colors"
                   >
                     Forgot password?
                   </Link>
@@ -423,7 +421,7 @@ function LoginForm() {
                     placeholder="••••••••"
                     className={INPUT_CLASS}
                   />
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#8C766E] pointer-events-none" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
                 </div>
               </div>
 
@@ -460,7 +458,7 @@ function LoginForm() {
                     placeholder="name@example.com"
                     className={INPUT_CLASS}
                   />
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#8C766E] pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
                 </div>
               </div>
 
@@ -514,7 +512,7 @@ function LoginForm() {
                 placeholder="e.g. Ramesh Kumar"
                 className={INPUT_CLASS}
               />
-              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#8C766E] pointer-events-none" />
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
             </div>
           </div>
 
@@ -533,13 +531,13 @@ function LoginForm() {
                 placeholder="ramesh@example.com"
                 className={INPUT_CLASS}
               />
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#8C766E] pointer-events-none" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
             </div>
           </div>
 
           <div>
             <label htmlFor="signup-password" className={LABEL_CLASS}>
-              Password <span className="text-[#8C766E] font-normal lowercase">(min 6 chars)</span>
+              Password <span className="text-[#6E5951] font-normal lowercase">(min 6 chars)</span>
             </label>
             <div className="relative">
               <input
@@ -553,7 +551,7 @@ function LoginForm() {
                 placeholder="••••••••"
                 className={INPUT_CLASS}
               />
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#8C766E] pointer-events-none" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
             </div>
           </div>
 
@@ -594,11 +592,11 @@ function LoginForm() {
 
       {/* ── Trust & Terms Footer ── */}
       <div className="pt-3.5 border-t border-[#EDE4D9] mt-4 text-center space-y-1">
-        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-[13px] text-[#7A6458]">
-          <ShieldCheck className="w-4 h-4 text-[#144D29]" />
+        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm text-[#7A6458]">
+          <ShieldCheck className="w-4 h-4 text-[#3A2015]" />
           <span>100% Encrypted &amp; Secure Authentication</span>
         </div>
-        <p className="text-[11px] sm:text-xs text-[#8C766E]">
+        <p className="text-xs text-[#6E5951]">
           By continuing, you agree to our Terms of Service &amp; Privacy Policy.
         </p>
       </div>

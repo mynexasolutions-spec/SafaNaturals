@@ -1,6 +1,7 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
 import { getCart } from '@/actions/cart'
 import { getShippingConfig } from '@/actions/shipping'
 import { checkCoupon, COUPON_COOKIE } from '@/lib/couponServer'
@@ -66,6 +67,8 @@ export async function createOrder(
   addressInput: string | ShippingAddressInput,
   paymentMethod: 'COD' | 'RAZORPAY'
 ) {
+  if (!isSupabaseConfigured) return { success: false, error: NOT_LIVE_YET.order }
+
   try {
     if (paymentMethod !== 'COD' && paymentMethod !== 'RAZORPAY') {
       return { success: false, error: 'Invalid payment method.' }
@@ -258,7 +261,7 @@ export async function createOrder(
       orderItemsToInsert.push({
         product_id: product?.id || variant.product_id,
         variant_id: variant.id,
-        product_name: product?.name || 'Spice Product',
+        product_name: product?.name || 'SAFA Naturals product',
         variant_name: variant.variant_name || 'Standard Pack',
         price_at_purchase: price,
         quantity: requestedQty,

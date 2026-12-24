@@ -4,7 +4,7 @@ import { useState, useActionState } from 'react'
 import { createCategory, updateCategory, type ActionResult } from '@/actions/categories'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Save, ArrowLeft, Image as ImageIcon, Loader2, X } from 'lucide-react'
+import { Save, Image as ImageIcon, Loader2, X } from 'lucide-react'
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload'
 import type { Category } from '@/types/database'
 
@@ -52,7 +52,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             required
             maxLength={100}
             defaultValue={category?.name || ''}
-            placeholder="e.g. Whole Spices"
+            placeholder="e.g. Pumpkin Seeds"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
           />
           <p className="text-xs text-stone-400 mt-1.5">
@@ -175,7 +175,6 @@ export default function CategoryForm({ category }: CategoryFormProps) {
           href="/admin/categories"
           className="inline-flex items-center gap-2 text-sm text-stone-500 hover:text-stone-700 transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
           Back to Categories
         </Link>
         <button

@@ -9,11 +9,10 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 const DEFAULT_CATEGORIES = [
-  { name: 'Pure & Ground Spices', slug: 'pure-ground-spices', description: 'Freshly grounded single-origin pure spices' },
-  { name: 'Blended Masalas', slug: 'blended-masalas', description: 'Authentic traditional Indian spice blends' },
-  { name: 'Whole Spices (Khada Masala)', slug: 'whole-spices', description: 'Premium handpicked whole spices' },
-  { name: 'Exotic & Royal Herbs', slug: 'exotic-herbs', description: 'Royal aromatic seasoning and spices' },
-  { name: 'Organic & Wellness Spices', slug: 'organic-wellness', description: 'Pure organic and Ayurvedic immunity spices' },
+  { name: 'Pumpkin Seeds', slug: 'pumpkin-seeds', description: 'Raw, green and crunchy shelled pumpkin seeds.' },
+  { name: 'Chia Seeds', slug: 'chia-seeds', description: 'Tiny seeds that soak up liquid and add fibre to any meal.' },
+  { name: 'Sunflower Seeds', slug: 'sunflower-seeds', description: 'Mild, nutty shelled sunflower seeds.' },
+  { name: 'Other Seeds', slug: 'other-seeds', description: 'More wholesome edible seeds and mixes.' },
 ]
 
 export default async function NewProductPage() {
@@ -26,7 +25,7 @@ export default async function NewProductPage() {
     .eq('is_active', true)
     .order('name')
 
-  // Auto-seed standard spice categories if the database categories table is currently empty
+  // Auto-seed standard seed categories if the database categories table is currently empty
   if (!categories || categories.length === 0) {
     try {
       const { data: inserted } = await supabase

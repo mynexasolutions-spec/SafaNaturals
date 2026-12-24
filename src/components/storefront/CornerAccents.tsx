@@ -5,15 +5,11 @@ import Image, { type ImageProps } from 'next/image'
 import { HOME_DEFAULTS } from '@/lib/homeContent'
 
 export type CornerAccentUrls = typeof HOME_DEFAULTS.accents
-export type CornerAccentKind = 'leaves' | 'chillies' | 'promiseLeft' | 'promiseRight' | 'newsletterLeft' | 'newsletterRight'
+export type CornerAccentKind = 'leaves' | 'seeds'
 
 const KIND_TO_KEY: Record<CornerAccentKind, keyof CornerAccentUrls> = {
   leaves: 'leavesImage',
-  chillies: 'chilliesImage',
-  promiseLeft: 'promiseLeftImage',
-  promiseRight: 'promiseRightImage',
-  newsletterLeft: 'newsletterLeftImage',
-  newsletterRight: 'newsletterRightImage',
+  seeds: 'seedsImage',
 }
 
 // Pages outside the provider still get the built-in artwork

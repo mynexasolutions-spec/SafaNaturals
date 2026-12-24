@@ -1,11 +1,12 @@
-import { SPICE_ASSETS } from '@/constants/assets'
+import { ASSETS } from '@/constants/assets'
+import { RECIPES } from '@/constants/journal'
 import { isHomeIconName } from '@/lib/homeIconNames'
 
 /**
  * Every editable piece of the storefront home page.
  *
- * HOME_DEFAULTS is exactly what the site showed before it became customisable, so a fresh install (or a
- * section the admin never touched) looks unchanged. Whatever the admin saves is merged on top of it.
+ * HOME_DEFAULTS is the standard SAFA Naturals design, used for a fresh install and for every section the
+ * admin never touched. Whatever the admin saves is merged on top of it.
  * The admin form in /admin/home-customization is generated from this shape, so a new field added here
  * shows up in the admin automatically.
  */
@@ -14,156 +15,82 @@ export const HOME_DEFAULTS = {
   layout: [
     { id: 'hero', visible: true },
     { id: 'shopByCategory', visible: true },
-    { id: 'pillars', visible: true },
-    { id: 'spiceRange', visible: true },
-    { id: 'reels', visible: true },
-    { id: 'showcase', visible: true },
-    { id: 'gallery', visible: true },
-    { id: 'promise', visible: true },
-    { id: 'faq', visible: true },
+    { id: 'about', visible: true },
+    { id: 'bestsellers', visible: true },
+    { id: 'benefits', visible: true },
+    { id: 'routine', visible: true },
+    { id: 'reviews', visible: true },
+    { id: 'reels', visible: false },
+    { id: 'faq', visible: false },
     { id: 'newsletter', visible: true },
   ],
 
   shopByCategory: {
-    badge: 'Shop by Category',
-    titleFirst: 'Find Your',
-    titleHighlight: 'Favourites',
-    buttonText: 'View all products',
+    badge: 'Explore Our Range',
+    title: 'Shop by Category',
     buttonLink: '/shop',
   },
 
-  pillars: {
-    items: [
-      { icon: 'Sprout', titleFirst: 'Sourced with', titleHighlight: 'Care', desc: 'Handpicked from the best farms across India.' },
-      { icon: 'ChefHat', titleFirst: 'Rich in Aroma &', titleHighlight: 'Flavor', desc: 'Finely ground to lock in natural oils and taste.' },
-      { icon: 'PackageCheck', titleFirst: 'Hygienically', titleHighlight: 'Packed', desc: 'Advanced packaging to ensure purity & freshness.' },
-      { icon: 'FlaskConical', titleFirst: 'Lab', titleHighlight: 'Tested', desc: 'Every batch is tested for purity & safety.' },
+  about: {
+    badge: 'About Us',
+    titleFirst: 'Pure Seeds,',
+    titleHighlight: 'Real Nutrition',
+    paragraph:
+      'At SAFA Naturals, we bring you premium quality edible seeds, carefully sourced from trusted farms and packed with nature’s goodness.',
+    image: ASSETS.about,
+    alt: 'Wooden bowl of pumpkin, chia and sunflower seeds on burlap',
+    features: [
+      { icon: 'Sprout', label: 'Farm Sourced' },
+      { icon: 'Gem', label: 'Premium Grade' },
+      { icon: 'Package', label: 'Hygienically Packed' },
+      { icon: 'Truck', label: 'Fast Delivery' },
     ],
   },
 
-  spiceRange: {
-    badge: '100% PURE & NATURAL',
-    title: 'Our Spices & Dehydrated Range',
-    subtitle: 'From pure ground & blended Indian masale to 100% natural dehydrated vegetable and fruit powders.',
-    catalogButtonText: 'Explore Full Store Catalog',
+  bestsellers: {
+    titleFirst: 'Our',
+    titleHighlight: 'Bestsellers',
+    subtitle: 'Most loved, nutrient-rich seeds, packed with natural goodness.',
+    buttonText: 'View All Products',
+    buttonLink: '/shop',
     emptyText: 'No featured products to show here yet. Browse the full range in our shop.',
   },
 
+  benefits: {
+    badge: 'Health Benefits',
+    titleFirst: 'Small Seeds,',
+    titleHighlight: 'Big Benefits',
+    image: ASSETS.benefitsBowl,
+    items: [
+      { icon: 'Heart', label: 'Heart Health' },
+      { icon: 'ShieldCheck', label: 'Stronger Immunity' },
+      { icon: 'Salad', label: 'Better Digestion' },
+      { icon: 'Zap', label: 'Sustained Energy' },
+      { icon: 'Smile', label: 'Healthy Skin & Hair' },
+      { icon: 'Dumbbell', label: 'Bone Strength' },
+    ],
+  },
+
+  routine: {
+    badge: 'Ways to Enjoy',
+    titleFirst: 'Add to Your',
+    titleHighlight: 'Daily Routine',
+    paragraph: 'Simple, delicious and healthy ways to include edible seeds in your everyday meals.',
+    buttonText: 'Explore Recipes',
+    buttonLink: '/recipes',
+    tiles: RECIPES.map((recipe) => ({ title: recipe.label, image: recipe.image, href: `/recipes/${recipe.slug}` })),
+  },
+
+  reviews: {
+    titleFirst: 'What Our',
+    titleHighlight: 'Customers Say',
+  },
+
   reels: {
-    badge: 'Watch & Taste',
+    badge: 'Watch',
     titleFirst: 'Watch Our Latest',
     titleHighlight: 'Reels',
-    subtitle: 'Discover our spices in action through quick videos. Tap any reel to watch with sound.',
-  },
-
-  showcase: {
-    slides: [
-      {
-        src: '/images/about/about-hero.jpg',
-        alt: 'Spices laid out on a rustic table in front of a green spice farm',
-        caption: 'Grown on trusted farms',
-      },
-      {
-        src: '/images/whole-spices.jpg',
-        alt: 'Whole spices - cinnamon, cardamom, cloves and pepper on slate',
-        caption: 'Whole spices, carefully sourced',
-      },
-      {
-        src: '/images/bottom-banner.jpeg',
-        alt: 'Bowls of turmeric, chilli and coriander powders',
-        caption: 'Ground fresh, packed pure',
-      },
-    ],
-    eyebrow: 'HS AgroFoods',
-    titleFirst: 'Taste the Goodness in',
-    titleHighlight: 'Every Pinch',
-    paragraph:
-      'Discover pure, farm-direct spices and nutrient-rich dehydrated powders, from golden Salem turmeric to vibrant beetroot and tomato. Cold-ground to lock in aroma, colour and nutrition, so every meal, snack and celebration tastes the way nature intended.',
-    highlights: [
-      { icon: 'Leaf', title: '100% Farm-Direct', detail: 'Sourced straight from growers' },
-      { icon: 'Sparkles', title: 'Cold-Ground <40°C', detail: 'Below 40°C to keep aroma' },
-      { icon: 'ShieldCheck', title: 'Lab Tested Purity', detail: 'Checked for purity and quality' },
-    ],
-    primaryText: 'Shop Now',
-    primaryLink: '/shop',
-    secondaryText: 'Our Story',
-    secondaryLink: '/about',
-  },
-
-  gallery: {
-    badge: '100% Pure & Natural',
-    titleLine1: "Nature's Goodness",
-    titleLine2: 'In Every',
-    titleHighlight: 'Pinch & Spoon',
-    subtitle:
-      'From high-curcumin Salem turmeric and aromatic spice blends to nutrient-dense Beetroot, Tomato & Banana powders — crafted for healthy everyday living.',
-    benefits: [
-      { icon: 'ShieldCheck', label: 'Boosts Immunity' },
-      { icon: 'Salad', label: 'Aids Digestion' },
-      { icon: 'Leaf', label: 'Rich in Antioxidants' },
-      { icon: 'Target', label: 'Anti-inflammatory Properties' },
-    ],
-    tiles: [
-      {
-        title: 'Energy Booster',
-        tag: 'Natural nutrition for an active lifestyle',
-        cta: 'Explore Turmeric',
-        image: SPICE_ASSETS.recipes.energyBooster,
-        href: '/product/turmeric-powder',
-      },
-      {
-        title: 'From Our Farms',
-        tag: 'Handpicked at peak freshness',
-        cta: 'Our Story',
-        image: '/images/about/about-farmers.jpg',
-        href: '/about',
-      },
-      {
-        title: 'Better Digestion',
-        tag: 'Supports a healthy digestive system',
-        cta: 'Explore Zeera',
-        image: SPICE_ASSETS.recipes.betterDigestion,
-        href: '/product/zeera-powder',
-      },
-      {
-        title: 'Healthy Heart',
-        tag: 'Goodness of natural spices for a stronger heart',
-        cta: 'Explore Coriander',
-        image: SPICE_ASSETS.recipes.healthyHeart,
-        href: '/product/coriander-powder',
-      },
-      {
-        title: 'Stone-Ground Fresh',
-        tag: 'Slow-ground to lock in aroma',
-        cta: 'Shop Spices',
-        image: '/images/about/about-grinding.jpg',
-        href: '/shop',
-      },
-      {
-        title: 'Natural Healing',
-        tag: 'Powered by nature for a healthier you',
-        cta: 'Explore Turmeric',
-        image: SPICE_ASSETS.recipes.naturalHealing,
-        href: '/product/turmeric-powder',
-      },
-    ],
-  },
-
-  promise: {
-    tag: 'NATURAL • HEALTHY • PURE',
-    line1: 'Our Promise',
-    line2First: 'Pure. Natural.',
-    line2Highlight: 'Trusted.',
-    description:
-      'At HS AgroFoods, we promise to deliver pure Indian spices and dehydrated vegetable & fruit powders that are 100% natural & free from harmful additives.',
-    sealText: '★ HS AGROFOODS ★ 100% PURE & NATURAL ★ TRADITIONAL TASTE ★',
-    sealBadge: 'HERITAGE SEAL',
-    cards: [
-      { icon: 'Leaf', title: '100% Natural', desc: 'Nothing artificial, Just pure spices.' },
-      { icon: 'FlaskConical', title: 'No Preservatives', desc: 'No chemicals, no compromise.' },
-      { icon: 'Trophy', title: 'Finest Quality', desc: 'Carefully selected & ground.' },
-      { icon: 'Heart', title: 'Trusted by Thousands', desc: 'Customer trust is our biggest reward.' },
-    ],
+    subtitle: 'Quick ideas for using seeds every day. Tap any reel to watch with sound.',
   },
 
   faq: {
@@ -171,35 +98,26 @@ export const HOME_DEFAULTS = {
     titleLine1: 'Everything You Want',
     titleLine2: 'To',
     titleHighlight: 'Know',
-    subtitle:
-      "Quick answers about our purity, delivery, payments and bulk orders. Can't find yours? Just ask, we reply fast.",
-    trustBadges: [{ icon: 'Leaf', label: '100% Natural' }, { icon: 'ShieldCheck', label: 'FSSAI Certified' }, { icon: 'Truck', label: 'Pan-India Delivery' }],
+    subtitle: "Quick answers about our seeds, delivery and payments. Can't find yours? Just ask.",
+    trustBadges: [{ icon: 'Leaf', label: '100% Natural' }, { icon: 'ShieldCheck', label: 'Secure Checkout' }, { icon: 'Truck', label: 'Pan-India Delivery' }],
     helpTitle: 'Still have a question?',
     helpHours: 'Chat with us Mon – Sat, 9:00 AM – 7:00 PM IST',
-    whatsappNumber: '919493184110',
+    whatsappNumber: '917000434523',
     whatsappText: 'WhatsApp us',
     contactText: 'Contact page',
   },
 
   newsletter: {
-    label: 'NEWSLETTER',
-    line1: 'Stay Updated with',
-    line2: 'Our Latest Spices & Offers',
-    subtitle: 'Join our newsletter and be the first to know about new products, special offers and healthy living tips.',
+    title: 'Stay Healthy, Stay Updated',
+    subtitle: 'Get exclusive offers, new product updates and wellness tips.',
     placeholder: 'Enter your email address',
     buttonText: 'Subscribe',
-    successText: "You're subscribed! Check your inbox for exclusive perks.",
-    values: [{ icon: 'Check', label: 'Exclusive Offers' }, { icon: 'Tag', label: 'New Arrivals' }, { icon: 'Gift', label: 'Healthy Living Tips' }],
-    privacy: 'Your email is safe with us. No spam, ever.',
+    successText: "You're subscribed! Thank you for joining us.",
   },
-  // Decorative corner artwork used across the whole website (not only the home page)
+  // Decorative artwork used across the whole website (not only the home page)
   accents: {
-    leavesImage: '/images/accent-leaves-spices.png',
-    chilliesImage: '/images/accent-chillies-corner.png',
-    promiseLeftImage: '/images/images_010/left.png',
-    promiseRightImage: '/images/images_010/right.png',
-    newsletterLeftImage: '/images/newsletter/newsletter1.png',
-    newsletterRightImage: '/images/newsletter/newsletter2.png',
+    leavesImage: ASSETS.leaves,
+    seedsImage: ASSETS.seedsScatter,
   },
 }
 

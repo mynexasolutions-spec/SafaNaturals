@@ -1,7 +1,16 @@
 'use client'
 
 import { createElement, useEffect, useMemo, useRef, useState } from 'react'
-import { Plus, Trash2, ChevronUp, ChevronDown, Search, Eye, EyeOff, Check, X, Wand2 } from 'lucide-react'
+import {
+  Plus,
+  Trash2,
+  Search,
+  Eye,
+  EyeOff,
+  Check,
+  X,
+  Wand2,
+} from 'lucide-react'
 import {
   addGlobalFaq,
   updateGlobalFaq,
@@ -91,7 +100,7 @@ function IconPicker({
           </span>
           {!value && <span className="block truncate text-[11px] text-gray-400">Picked from the question</span>}
         </span>
-        <ChevronDown className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
+        <span className="shrink-0 text-xs font-semibold text-gray-500">{open ? 'Close' : 'Change'}</span>
       </button>
 
       {open && (
@@ -195,7 +204,7 @@ function FaqRow({
           title="Move up"
           className="rounded p-0.5 text-gray-500 hover:bg-gray-200 hover:text-gray-800 disabled:opacity-30 disabled:hover:bg-transparent"
         >
-          <ChevronUp className="h-4 w-4" />
+          <span className="text-xs font-bold">Up</span>
         </button>
         <span className="text-[11px] font-semibold text-gray-400">{index + 1}</span>
         <button
@@ -205,7 +214,7 @@ function FaqRow({
           title="Move down"
           className="rounded p-0.5 text-gray-500 hover:bg-gray-200 hover:text-gray-800 disabled:opacity-30 disabled:hover:bg-transparent"
         >
-          <ChevronDown className="h-4 w-4" />
+          <span className="text-xs font-bold">Down</span>
         </button>
       </div>
 

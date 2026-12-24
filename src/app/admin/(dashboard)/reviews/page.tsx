@@ -60,7 +60,7 @@ export default async function AdminReviewsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-stone-900">Product Reviews</h1>
-          <p className="text-stone-500 text-sm mt-1">Manage and moderate customer reviews across all spice products.</p>
+          <p className="text-stone-500 text-sm mt-1">Manage and moderate customer reviews across all products.</p>
         </div>
       </div>
 

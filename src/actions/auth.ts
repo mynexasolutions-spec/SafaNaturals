@@ -1,6 +1,8 @@
 'use server'
 
+import { SITE_URL } from '@/lib/seo'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
 import { createClient } from '@/lib/supabase/server'
 import { hashPassword, verifyPassword, setUserSession, clearUserSession, getAuthUser, AuthUser } from '@/lib/userAuth'
 import { sendSignupOtpEmail, sendLoginOtpEmail, sendPasswordResetEmail } from '@/lib/brevo'
@@ -82,7 +84,7 @@ function safeRedirectPath(path: string | null | undefined) {
 function getSiteUrl() {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '')
   if (fromEnv) return fromEnv
-  return process.env.NODE_ENV === 'production' ? 'https://www.hsagrofoods.com' : 'http://localhost:3000'
+  return SITE_URL
 }
 
 async function findAccountByEmail(email: string) {
@@ -109,6 +111,8 @@ export async function customerPasswordLogin(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+
   const email = (formData.get('email') as string)?.trim().toLowerCase()
   const password = formData.get('password') as string
   const redirectTo = (formData.get('redirectTo') as string) || '/'
@@ -184,6 +188,8 @@ export async function requestSignupOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+
   const fullName = (formData.get('full_name') as string)?.trim()
   const email = (formData.get('email') as string)?.trim().toLowerCase()
   const password = formData.get('password') as string
@@ -262,6 +268,8 @@ export async function verifySignupOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+
   const email = (formData.get('email') as string)?.trim().toLowerCase()
   const token = (formData.get('token') as string)?.trim()
   const redirectTo = safeRedirectPath(formData.get('redirectTo') as string)
@@ -363,6 +371,8 @@ export async function requestLoginOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+
   const email = (formData.get('email') as string)?.trim().toLowerCase()
 
   if (!email) {
@@ -426,6 +436,8 @@ export async function verifyLoginOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+
   const email = (formData.get('email') as string)?.trim().toLowerCase()
   const token = (formData.get('token') as string)?.trim()
   const redirectTo = safeRedirectPath(formData.get('redirectTo') as string)
@@ -498,6 +510,8 @@ export async function requestPasswordReset(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+
   const email = (formData.get('email') as string)?.trim().toLowerCase()
 
   if (!email) {
@@ -553,6 +567,8 @@ export async function resetPasswordWithToken(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+
   const token = (formData.get('token') as string)?.trim()
   const password = formData.get('password') as string
   const confirmPassword = formData.get('confirm_password') as string
@@ -630,7 +646,7 @@ export async function adminLogin(
     return { error: 'Email and password are required' }
   }
 
-  const defaultAdminEmail = (process.env.ADMIN_EMAIL || 'admin@hsagrofoods.com').trim().toLowerCase()
+  const defaultAdminEmail = (process.env.ADMIN_EMAIL || 'admin@safanaturals.in').trim().toLowerCase()
   const defaultAdminPassword = process.env.ADMIN_PASSWORD || 'admin@123'
 
   const isDefaultAdmin = email === defaultAdminEmail && password === defaultAdminPassword
@@ -647,6 +663,8 @@ export async function adminLogin(
     revalidatePath('/admin', 'layout')
     redirect('/admin')
   }
+
+  if (!isSupabaseConfigured) return { error: 'Incorrect email or password.' }
 
   // Check admin user in DB
   const adminClient = createAdminClient()

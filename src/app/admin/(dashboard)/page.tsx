@@ -9,8 +9,6 @@ import {
   Users,
   Package,
   IndianRupee,
-  ArrowUpRight,
-  ArrowRight,
   Clock,
   Star,
   MessageSquare,
@@ -25,7 +23,7 @@ import {
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Dashboard | Admin | HS AgroFoods',
+  title: 'Dashboard | Admin | SAFA Naturals',
 }
 
 export const dynamic = 'force-dynamic'
@@ -373,7 +371,6 @@ export default async function AdminDashboardPage() {
                   <p className="text-xs font-bold text-[#14361F] mt-1 leading-tight">{item.label}</p>
                   <p className="text-[11px] text-[#7A6458] leading-tight sm:truncate">{item.hint}</p>
                 </div>
-                <ArrowRight className="hidden sm:block w-4 h-4 text-[#8C766E] group-hover:text-[#E07B0C] group-hover:translate-x-0.5 transition-all shrink-0" />
               </Link>
             )
           })}
@@ -392,7 +389,6 @@ export default async function AdminDashboardPage() {
                 >
                   <Icon className={`w-5 h-5 ${card.iconColor}`} />
                 </div>
-                <ArrowUpRight className="w-4 h-4 text-[#8C766E] group-hover:text-[#E07B0C] transition-colors" />
               </div>
               <p className="font-serif text-xl sm:text-3xl font-extrabold text-[#14361F]">
                 {card.value}
@@ -551,7 +547,6 @@ export default async function AdminDashboardPage() {
                 >
                   <Icon className="w-4 h-4 text-[#E07B0C]" />
                   <span className="flex-1">{q.label}</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#8C766E] group-hover:text-[#E07B0C] transition-colors" />
                 </Link>
               )
             })}

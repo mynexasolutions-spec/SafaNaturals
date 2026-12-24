@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Search, X, ArrowUpDown } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 
 export const ORDER_STATUS_FILTERS = [
   { key: 'all', label: 'All' },
@@ -57,13 +57,13 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
       <div className="flex flex-col sm:flex-row gap-2.5">
         {/* Search */}
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C7567] pointer-events-none" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#6E5951] pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search by order number or product"
-            className="w-full pl-9 pr-9 py-2.5 rounded-[5px] border border-[#EDE4D9] bg-[#FAF7F2] text-sm text-[#14361F] placeholder:text-[#9C8A7F] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#E07B0C] focus:border-[#E07B0C] transition-all"
+            className="w-full pl-9 pr-9 py-2.5 rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] text-sm text-[#1E120D] placeholder:text-[#6E5951] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#9A5F08] focus:border-[#9A5F08] transition-all"
           />
           {query && (
             <button
@@ -73,7 +73,7 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
                 navigate({ q: '' })
               }}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#8C7567] hover:text-[#14361F] cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 text-[#6E5951] hover:text-[#1E120D] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -82,12 +82,11 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
 
         {/* Sort */}
         <div className="relative sm:w-48">
-          <ArrowUpDown className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8C7567] pointer-events-none" />
           <select
             value={sort}
             onChange={(e) => navigate({ sort: e.target.value })}
             aria-label="Sort orders"
-            className="w-full appearance-none pl-9 pr-8 py-2.5 rounded-[5px] border border-[#EDE4D9] bg-[#FAF7F2] text-sm font-semibold text-[#14361F] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#E07B0C] focus:border-[#E07B0C] cursor-pointer"
+            className="w-full px-3 py-2.5 rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] text-sm font-semibold text-[#1E120D] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#9A5F08] focus:border-[#9A5F08] cursor-pointer"
           >
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
@@ -111,14 +110,14 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
               onClick={() => navigate({ status: key })}
               className={`shrink-0 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
                 active
-                  ? 'border-[#E07B0C] bg-[#E07B0C] text-white'
-                  : 'border-[#E8DFD5] bg-white text-[#5A433B] hover:border-[#E07B0C] hover:text-[#E07B0C]'
+                  ? 'border-[#9A5F08] bg-[#9A5F08] text-white'
+                  : 'border-[#E8DFD5] bg-white text-[#5A433B] hover:border-[#9A5F08] hover:text-[#9A5F08]'
               }`}
             >
               {label}
               <span
-                className={`rounded-full px-1.5 py-px text-[10px] font-bold ${
-                  active ? 'bg-white/25 text-white' : 'bg-[#F5EEE6] text-[#8C7567]'
+                className={`rounded-full px-1.5 py-px text-xs font-bold ${
+                  active ? 'bg-white/25 text-white' : 'bg-[#F5EEE6] text-[#6E5951]'
                 }`}
               >
                 {count}
@@ -129,7 +128,7 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
       </div>
 
       {(hasFilters || isPending) && (
-        <div className="flex items-center justify-between text-xs text-[#8C7567]">
+        <div className="flex items-center justify-between text-xs text-[#6E5951]">
           <span>{isPending ? 'Updating...' : 'Filters applied'}</span>
           {hasFilters && (
             <button
@@ -138,7 +137,7 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
                 setQuery('')
                 startTransition(() => router.replace(pathname, { scroll: false }))
               }}
-              className="font-bold text-[#E07B0C] hover:underline cursor-pointer"
+              className="font-bold text-[#9A5F08] hover:underline cursor-pointer"
             >
               Clear all filters
             </button>

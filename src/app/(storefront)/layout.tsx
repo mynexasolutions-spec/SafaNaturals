@@ -6,6 +6,7 @@ import { CartProvider } from '@/contexts/CartContext'
 import { getCartCount } from '@/actions/cart'
 import { AnnouncementBar } from '@/components/storefront/AnnouncementBar'
 import { FloatingContact } from '@/components/storefront/FloatingContact'
+import { ScrollReveal } from '@/components/storefront/ScrollReveal'
 import { ScrollToTop } from '@/components/storefront/ScrollToTop'
 import { MobileBottomBar } from '@/components/storefront/MobileBottomBar'
 import { PageTransitionLoader } from '@/components/storefront/PageTransitionLoader'
@@ -18,10 +19,10 @@ import { ShippingConfigProvider } from '@/contexts/ShippingConfigContext'
 
 export const metadata = {
   title: {
-    template: '%s | HS AgroFoods',
-    default: 'HS AgroFoods | Pure Spices & Dehydrated Veg & Fruit Powders',
+    template: '%s | SAFA Naturals',
+    default: 'SAFA Naturals | Premium Edible Seeds',
   },
-  description: 'Bringing the authentic aroma of pure cold-ground Indian spices and nutrient-rich dehydrated vegetable & fruit powders right to your kitchen.',
+  description: 'Premium pumpkin, chia and sunflower seeds for daily nutrition, delivered across India.',
 }
 
 export default async function StorefrontLayout({
@@ -30,14 +31,10 @@ export default async function StorefrontLayout({
   children: React.ReactNode
 }) {
   const shippingConfig = await getShippingConfig()
-  let signatureProducts: { name: string; slug: string }[] = []
   let cartCount = 0
   let isLoggedIn = false
   let currentUser: { name: string; email: string; role?: string } | null = null
-  let categories: { name: string; slug: string; description?: string | null; image_url?: string | null; badge_text?: string | null }[] = FALLBACK_CATEGORIES.map((c) => ({
-    name: c.name,
-    slug: c.slug,
-  }))
+  let categories: { name: string; slug: string; description?: string | null; image_url?: string | null; badge_text?: string | null }[] = FALLBACK_CATEGORIES
 
   try {
     try {
@@ -62,20 +59,6 @@ export default async function StorefrontLayout({
       // Fallback
     }
 
-    // Footer "Signature Range": the featured products (Admin > Products > Featured)
-    try {
-      const { data: featured } = await createAdminClient()
-        .from('products')
-        .select('name, slug')
-        .eq('is_active', true)
-        .eq('is_featured', true)
-        .order('created_at', { ascending: true })
-        .limit(7)
-      if (featured) signatureProducts = featured
-    } catch {
-      // Footer simply shows its fallback link
-    }
-
     cartCount = await getCartCount()
 
     const authUser = await getEffectiveUser()
@@ -97,15 +80,16 @@ export default async function StorefrontLayout({
     <CornerAccentsProvider accents={cornerAccents}>
     <ShippingConfigProvider config={shippingConfig}>
     <CartProvider initialCount={cartCount}>
-      <div className="min-h-screen flex flex-col bg-[#FBF5EE]">
+      <div className="fluid-type min-h-screen flex flex-col bg-[#FDF6EF]">
         <AnnouncementBar />
         <Navbar isLoggedIn={isLoggedIn} user={currentUser} categories={categories} />
         <main className="flex-grow">{children}</main>
-        <Footer categories={categories} signatureProducts={signatureProducts} />
+        <Footer />
         <FloatingContact />
         <ScrollToTop />
-        <MobileBottomBar categories={categories} />
+        <MobileBottomBar />
         <PageTransitionLoader />
+        <ScrollReveal />
       </div>
     </CartProvider>
     </ShippingConfigProvider>

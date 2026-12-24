@@ -1,3 +1,4 @@
+import { CONTACT_ADDRESS, SITE_URL } from '@/lib/seo'
 import dns from 'node:dns'
 
 try {
@@ -19,13 +20,13 @@ export async function sendBrevoEmail({
 }: SendEmailPayload): Promise<{ success: boolean; messageId?: string; error?: string; simulated?: boolean }> {
   const apiKey = process.env.BREVO_API_KEY?.trim()
   let senderEmail = process.env.BREVO_SENDER_EMAIL?.trim() || ''
-  let senderName = process.env.BREVO_SENDER_NAME?.trim() || 'HS AgroFoods'
+  let senderName = process.env.BREVO_SENDER_NAME?.trim() || 'SAFA Naturals'
 
   // Clean sender email if formatted as "Name <email@domain.com>"
   const angleMatch = senderEmail.match(/<([^>]+)>/)
   if (angleMatch) {
     const extractedName = senderEmail.replace(/<[^>]+>/, '').trim()
-    if (extractedName && (!process.env.BREVO_SENDER_NAME || process.env.BREVO_SENDER_NAME === 'HS AgroFoods')) {
+    if (extractedName && (!process.env.BREVO_SENDER_NAME || process.env.BREVO_SENDER_NAME === 'SAFA Naturals')) {
       senderName = extractedName
     }
     senderEmail = angleMatch[1].trim()
@@ -94,8 +95,7 @@ export async function sendBrevoEmail({
 // Plain solid colours + table layout only, so it renders the same in
 // Gmail, Outlook and Apple Mail. No emoji, no gradients.
 // ─────────────────────────────────────────────────────────────
-const SITE_URL = 'https://www.hsagrofoods.com'
-const SUPPORT_EMAIL = 'Hs.foodofficial@gmail.com'
+const SUPPORT_EMAIL = 'safanaturals.in@gmail.com'
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
 
 // User-supplied text (names, addresses, product names) must never reach the HTML raw
@@ -111,7 +111,7 @@ function esc(value: unknown): string {
 const inr = (n: number | string) => `&#8377;${Number(n).toLocaleString('en-IN')}`
 
 function emailHeading(text: string) {
-  return `<h1 style="margin: 0 0 14px 0; font-size: 22px; line-height: 1.3; font-weight: 700; color: #14361F;">${text}</h1>`
+  return `<h1 style="margin: 0 0 14px 0; font-size: 22px; line-height: 1.3; font-weight: 700; color: #1E120D;">${text}</h1>`
 }
 
 function emailParagraph(html: string, opts: { muted?: boolean; mb?: number } = {}) {
@@ -125,7 +125,7 @@ function emailButton(label: string, href: string) {
   return `
     <table role="presentation" border="0" cellspacing="0" cellpadding="0" align="center" style="margin: 24px auto;">
       <tr>
-        <td align="center" bgcolor="#E07B0C" style="border-radius: 6px; background-color: #E07B0C;">
+        <td align="center" bgcolor="#A9690A" style="border-radius: 6px; background-color: #A9690A;">
           <a href="${esc(href)}" target="_blank" style="display: inline-block; padding: 13px 32px; font-family: ${FONT}; font-size: 15px; font-weight: 700; color: #FFFFFF; text-decoration: none; border-radius: 6px;">${label}</a>
         </td>
       </tr>
@@ -147,14 +147,14 @@ function emailLayout({ subject, preheader, content }: { subject: string; prehead
   <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #F4F1EC;">
     <tr>
       <td align="center" style="padding: 32px 16px;">
-        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 560px; background-color: #FFFFFF; border: 1px solid #E7E1D8; border-top: 4px solid #E07B0C; border-radius: 8px;">
+        <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="max-width: 560px; background-color: #FFFFFF; border: 1px solid #E7E1D8; border-top: 4px solid #A9690A; border-radius: 8px;">
 
           <!-- Brand -->
           <tr>
             <td align="center" style="padding: 28px 32px 8px 32px;">
-              <img src="${SITE_URL}/images/logo.png" width="104" height="104" alt="HS AgroFoods" style="display: block; width: 104px; height: 104px; margin: 0 auto 8px auto; border: 0; outline: none;">
-              <div style="font-size: 20px; font-weight: 700; color: #14361F; letter-spacing: 0.3px;">HS AgroFoods</div>
-              <div style="font-size: 12px; color: #8C7567; margin-top: 3px;">Pure Spices &amp; Dehydrated Powders</div>
+              <img src="${SITE_URL}/images/safa/icon.png" width="104" height="104" alt="SAFA Naturals" style="display: block; width: 104px; height: 104px; margin: 0 auto 8px auto; border: 0; outline: none;">
+              <div style="font-size: 20px; font-weight: 700; color: #1E120D; letter-spacing: 0.3px;">SAFA Naturals</div>
+              <div style="font-size: 12px; color: #8C7567; margin-top: 3px;">Premium Edible Seeds</div>
             </td>
           </tr>
 
@@ -167,17 +167,17 @@ function emailLayout({ subject, preheader, content }: { subject: string; prehead
 
           <!-- Footer -->
           <tr>
-            <td align="center" style="padding: 20px 32px 24px 32px; background-color: #FAF7F2; border-top: 1px solid #E7E1D8; border-radius: 0 0 8px 8px;">
+            <td align="center" style="padding: 20px 32px 24px 32px; background-color: #FDF6EF; border-top: 1px solid #E7E1D8; border-radius: 0 0 8px 8px;">
               <div style="font-size: 12px; line-height: 1.7; color: #8C7567;">
                 Need help? Write to <a href="mailto:${SUPPORT_EMAIL}" style="color: #B8610A; text-decoration: none;">${SUPPORT_EMAIL}</a><br>
-                <a href="${SITE_URL}" style="color: #B8610A; text-decoration: none;">www.hsagrofoods.com</a> &nbsp;&middot;&nbsp; Hyderabad, Telangana, India
+                <a href="${SITE_URL}" style="color: #B8610A; text-decoration: none;">${SITE_URL.replace(/^https?:\/\//, '')}</a> &nbsp;&middot;&nbsp; ${CONTACT_ADDRESS}
               </div>
-              <div style="font-size: 11px; color: #A89B90; margin-top: 10px;">&copy; ${new Date().getFullYear()} HS AgroFoods. All rights reserved.</div>
+              <div style="font-size: 11px; color: #A89B90; margin-top: 10px;">&copy; ${new Date().getFullYear()} SAFA Naturals. All rights reserved.</div>
             </td>
           </tr>
         </table>
         <div style="max-width: 560px; font-size: 11px; line-height: 1.5; color: #A89B90; text-align: center; padding-top: 14px;">
-          This is an automated message about your HS AgroFoods account or order. Please do not reply to this email.
+          This is an automated message about your SAFA Naturals account or order. Please do not reply to this email.
         </div>
       </td>
     </tr>
@@ -211,23 +211,23 @@ function buildOtpEmailHtml({
     ${emailParagraph(`Hi ${esc(name) || 'there'},`)}
     ${emailParagraph(intro, { mb: 0 })}
 
-    <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="margin-top: 24px; background-color: #FAF7F2; border: 1px solid #E7E1D8; border-radius: 8px;">
+    <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="margin-top: 24px; background-color: #FDF6EF; border: 1px solid #E7E1D8; border-radius: 8px;">
       <tr>
         <td align="center" style="padding: 20px 12px;">
           <div style="font-size: 12px; font-weight: 600; color: #8C7567; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 8px;">Your verification code</div>
-          <div style="font-size: 36px; line-height: 1.1; font-weight: 700; color: #14361F; letter-spacing: 10px; font-family: 'Courier New', Courier, monospace; padding-left: 10px;">${esc(otp)}</div>
+          <div style="font-size: 36px; line-height: 1.1; font-weight: 700; color: #1E120D; letter-spacing: 10px; font-family: 'Courier New', Courier, monospace; padding-left: 10px;">${esc(otp)}</div>
         </td>
       </tr>
     </table>
     <p style="margin: 14px 0 20px 0; font-size: 13px; text-align: center; color: #6B6B6B;">This code expires in <strong style="color: #2B2B2B;">10 minutes</strong> and can be used once.</p>
 
-    ${emailParagraph('<strong style="color: #2B2B2B;">Keep this code private.</strong> HS AgroFoods will never ask for it over a call, WhatsApp or SMS.', { muted: true, mb: 10 })}
+    ${emailParagraph('<strong style="color: #2B2B2B;">Keep this code private.</strong> SAFA Naturals will never ask for it over a call, WhatsApp or SMS.', { muted: true, mb: 10 })}
     ${emailParagraph(ignoreNote, { muted: true, mb: 0 })}
   `
 
   return emailLayout({
     subject,
-    preheader: `Your HS AgroFoods code is ${otp}. It expires in 10 minutes.`,
+    preheader: `Your SAFA Naturals code is ${otp}. It expires in 10 minutes.`,
     content,
   })
 }
@@ -244,14 +244,14 @@ export async function sendSignupOtpEmail({
   name: string
   otp: string
 }) {
-  const subject = `${otp} is your HS AgroFoods verification code`
+  const subject = `${otp} is your SAFA Naturals verification code`
 
   const htmlContent = buildOtpEmailHtml({
     subject,
     name,
     heading: 'Verify Your Email',
     intro:
-      'Thank you for choosing HS AgroFoods. Enter the following 6-digit code to complete your registration and activate your account:',
+      'Thank you for choosing SAFA Naturals. Enter the following 6-digit code to complete your registration and activate your account:',
     otp,
     ignoreNote:
       'If you did not try to create an account, you can safely ignore this email. No account will be created without this code.',
@@ -277,13 +277,13 @@ export async function sendLoginOtpEmail({
   name: string
   otp: string
 }) {
-  const subject = `${otp} is your HS AgroFoods login code`
+  const subject = `${otp} is your SAFA Naturals login code`
 
   const htmlContent = buildOtpEmailHtml({
     subject,
     name,
     heading: 'Your Login Code',
-    intro: 'Use the following 6-digit code to sign in to your HS AgroFoods account:',
+    intro: 'Use the following 6-digit code to sign in to your SAFA Naturals account:',
     otp,
     ignoreNote:
       'If you did not try to sign in, you can safely ignore this email. Your account stays secure and no one can log in without this code.',
@@ -309,19 +309,19 @@ export async function sendPasswordResetEmail({
   name?: string
   resetUrl: string
 }) {
-  const subject = 'Reset your HS AgroFoods password'
+  const subject = 'Reset your SAFA Naturals password'
 
   const content = `
     ${emailHeading('Reset Your Password')}
     ${emailParagraph(`Hi ${esc(name) || 'there'},`)}
-    ${emailParagraph('We received a request to reset the password for your HS AgroFoods account. Click the button below to choose a new one.', { mb: 0 })}
+    ${emailParagraph('We received a request to reset the password for your SAFA Naturals account. Click the button below to choose a new one.', { mb: 0 })}
 
     ${emailButton('Reset Password', resetUrl)}
 
     <p style="margin: 0 0 20px 0; font-size: 13px; text-align: center; color: #6B6B6B;">This link expires in <strong style="color: #2B2B2B;">15 minutes</strong> and can be used once.</p>
 
     ${emailParagraph('If the button does not work, copy and paste this link into your browser:', { muted: true, mb: 6 })}
-    <div style="word-break: break-all; font-size: 12px; line-height: 1.5; background-color: #FAF7F2; border: 1px solid #E7E1D8; border-radius: 6px; padding: 10px 12px; margin-bottom: 20px;">
+    <div style="word-break: break-all; font-size: 12px; line-height: 1.5; background-color: #FDF6EF; border: 1px solid #E7E1D8; border-radius: 6px; padding: 10px 12px; margin-bottom: 20px;">
       <a href="${esc(resetUrl)}" style="color: #B8610A; text-decoration: underline;">${esc(resetUrl)}</a>
     </div>
 
@@ -330,7 +330,7 @@ export async function sendPasswordResetEmail({
 
   const htmlContent = emailLayout({
     subject,
-    preheader: 'Use this link to reset your HS AgroFoods password. It expires in 15 minutes.',
+    preheader: 'Use this link to reset your SAFA Naturals password. It expires in 15 minutes.',
     content,
   })
 
@@ -379,7 +379,7 @@ export type OrderEmailData = {
 
 export async function sendOrderConfirmationEmail(data: OrderEmailData) {
   const isPaidOnline = data.paymentStatus === 'paid'
-  const subject = `Order confirmed: #${data.orderNumber} - HS AgroFoods`
+  const subject = `Order confirmed: #${data.orderNumber} - SAFA Naturals`
   const formattedDate =
     data.orderDate ||
     new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -412,8 +412,8 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
   const th = 'padding: 8px; font-size: 11px; font-weight: 700; color: #8C7567; text-transform: uppercase; letter-spacing: 0.8px; border-bottom: 2px solid #E7E1D8;'
   const totalRow = (label: string, value: string, strong = false) => `
       <tr>
-        <td align="right" style="padding: 5px 8px; font-size: ${strong ? 15 : 13}px; ${strong ? 'font-weight: 700; color: #14361F;' : 'color: #6B6B6B;'}">${label}</td>
-        <td align="right" width="110" style="padding: 5px 8px; font-size: ${strong ? 15 : 13}px; ${strong ? 'font-weight: 700; color: #14361F;' : 'color: #2B2B2B;'}">${value}</td>
+        <td align="right" style="padding: 5px 8px; font-size: ${strong ? 15 : 13}px; ${strong ? 'font-weight: 700; color: #1E120D;' : 'color: #6B6B6B;'}">${label}</td>
+        <td align="right" width="110" style="padding: 5px 8px; font-size: ${strong ? 15 : 13}px; ${strong ? 'font-weight: 700; color: #1E120D;' : 'color: #2B2B2B;'}">${value}</td>
       </tr>`
 
   const paymentLabel = isPaidOnline ? 'Paid online (Razorpay)' : 'Cash on delivery'
@@ -432,7 +432,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
     ${emailParagraph(`Hi ${esc(data.customerName) || 'there'},`)}
     ${emailParagraph('We have received your order and our team is packing it. We will email you again once it ships.', { mb: 20 })}
 
-    <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="background-color: #FAF7F2; border: 1px solid #E7E1D8; border-radius: 8px; margin-bottom: 24px;">
+    <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="background-color: #FDF6EF; border: 1px solid #E7E1D8; border-radius: 8px; margin-bottom: 24px;">
       <tr>
         <td style="padding: 14px 18px;">
           <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%">
@@ -444,7 +444,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
       </tr>
     </table>
 
-    <div style="font-size: 12px; font-weight: 700; color: #14361F; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;">Order summary</div>
+    <div style="font-size: 12px; font-weight: 700; color: #1E120D; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;">Order summary</div>
     <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse: collapse;">
       <thead>
         <tr>
@@ -469,7 +469,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
     <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="margin-top: 24px; border: 1px solid #E7E1D8; border-radius: 8px;">
       <tr>
         <td style="padding: 14px 18px;">
-          <div style="font-size: 12px; font-weight: 700; color: #14361F; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">Delivery address</div>
+          <div style="font-size: 12px; font-weight: 700; color: #1E120D; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 8px;">Delivery address</div>
           <div style="font-size: 13px; line-height: 1.6; color: #444444;">
             <strong style="color: #2B2B2B;">${esc(data.customerName)}</strong><br>
             ${fullAddress}

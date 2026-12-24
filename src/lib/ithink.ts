@@ -352,7 +352,7 @@ export async function createIthinkShipment(
       alt_phone: '',
       email: String(address.email || ''),
       products: items.map((item, idx) => ({
-        product_name: asciiSafe(`${item.product_name} ${item.variant_name || ''}`.trim(), `Spice Product ${idx + 1}`),
+        product_name: asciiSafe(`${item.product_name} ${item.variant_name || ''}`.trim(), `Edible Seeds ${idx + 1}`),
         product_sku: String(item.variant_id || `item-${idx + 1}`),
         product_quantity: String(item.quantity),
         product_price: Number(item.price_at_purchase).toFixed(2),

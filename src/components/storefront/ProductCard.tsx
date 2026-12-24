@@ -1,314 +1,199 @@
 'use client'
 
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
-import { useState, useEffect } from 'react'
-import { Star, ShoppingCart, Check, Heart, Leaf, Loader2, Zap } from 'lucide-react'
-import { useCart } from '@/contexts/CartContext'
+import { Check, ChevronDown, Heart, Loader2, ShoppingCart, Star } from 'lucide-react'
 import { addToCart } from '@/actions/cart'
-import {
-  isProductWishlisted,
-  toggleWishlistProduct,
-  getWishlistMap,
-} from '@/lib/wishlist'
+import { useCart } from '@/contexts/CartContext'
+import { getWishlistMap, isProductWishlisted, toggleWishlistProduct } from '@/lib/wishlist'
+import type { CardProduct } from '@/lib/productCard'
 
-export type ProductCardProps = {
-  id: string
-  slug: string
-  name: string
-  shortDescription?: string | null
-  featuredImage?: string | null
-  minPrice: number | null
-  originalPrice?: number | null
-  rating?: number | null
-  reviewCount?: number | null
-  variantId?: string | null
-  compact?: boolean
-}
-
-export function ProductCard({
-  id,
-  slug,
-  name,
-  shortDescription,
-  featuredImage,
-  minPrice,
-  originalPrice,
-  rating,
-  reviewCount,
-  variantId,
-  compact = false,
-}: ProductCardProps) {
+/** The one product card for the whole storefront. */
+export function ProductCard({ product }: { product: CardProduct }) {
   const router = useRouter()
   const { refreshCart } = useCart()
-  const [buyingNow, setBuyingNow] = useState(false)
-  const [addingToCart, setAddingToCart] = useState<string | null>(null)
-  const [addedSuccess, setAddedSuccess] = useState<string | null>(null)
-  const [isWishlisted, setIsWishlisted] = useState(false)
+  const [variantIndex, setVariantIndex] = useState(0)
+  const [status, setStatus] = useState<'idle' | 'adding' | 'added' | 'buying'>('idle')
+  const [error, setError] = useState('')
+  const [wishlisted, setWishlisted] = useState(false)
 
-  // Initialize and synchronize wishlist state with localStorage & custom events
+  const { id, slug, name } = product
+  const variant = product.variants[variantIndex]
+  const soldOut = !variant || (variant.stock ?? 1) < 1
+  const busy = status === 'adding' || status === 'buying'
+  const discount =
+    variant?.originalPrice && variant.originalPrice > variant.price
+      ? Math.round(((variant.originalPrice - variant.price) / variant.originalPrice) * 100)
+      : 0
+
   useEffect(() => {
-    const syncWishlist = () => {
-      const map = getWishlistMap()
-      setIsWishlisted(isProductWishlisted(map, id, slug))
-    }
-
-    syncWishlist()
-    window.addEventListener('hs_wishlist_updated', syncWishlist)
-    window.addEventListener('storage', syncWishlist)
-
+    const sync = () => setWishlisted(isProductWishlisted(getWishlistMap(), id, slug))
+    sync()
+    window.addEventListener('hs_wishlist_updated', sync)
+    window.addEventListener('storage', sync)
     return () => {
-      window.removeEventListener('hs_wishlist_updated', syncWishlist)
-      window.removeEventListener('storage', syncWishlist)
+      window.removeEventListener('hs_wishlist_updated', sync)
+      window.removeEventListener('storage', sync)
     }
   }, [id, slug])
 
-  // Toggle wishlist state
-  const handleToggleWishlist = (e: React.MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    const next = toggleWishlistProduct(id, slug)
-    setIsWishlisted(next)
-  }
-
-  const hasDiscount = originalPrice && minPrice && originalPrice > minPrice
-  const discountPercent = hasDiscount
-    ? Math.round(((originalPrice - minPrice) / originalPrice) * 100)
-    : null
-
-  const hasReviews = Boolean(reviewCount && reviewCount > 0 && rating && rating > 0)
-
-  // Quick Add to Cart with live feedback and bounce animation
-  const handleAddToCart = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    if (!variantId) return
-
-    setAddingToCart(id)
-
+  /** Adds one pack of the selected size. Buy Now then goes straight to checkout. */
+  const addPack = async (buyNow: boolean) => {
+    if (soldOut || busy) return
+    setStatus(buyNow ? 'buying' : 'adding')
+    setError('')
     try {
-      const result = await addToCart(variantId, 1)
-
-      if (result.success) {
-        refreshCart()
-        setAddedSuccess(id)
-        setTimeout(() => setAddedSuccess(null), 2200)
-      } else {
-        alert(result.error || 'Failed to add to cart')
-      }
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to add to cart')
-    } finally {
-      setAddingToCart(null)
-    }
-  }
-
-  // Buy Now: put one pack in the cart, then go straight to checkout (same flow as the product page)
-  const handleBuyNow = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault()
-    e.stopPropagation()
-
-    if (!variantId || buyingNow) return
-    setBuyingNow(true)
-
-    try {
-      const result = await addToCart(variantId, 1)
-
-      if (result.success) {
-        refreshCart()
+      const result = await addToCart(variant.id, 1)
+      if (!result.success) throw new Error(result.error)
+      refreshCart()
+      if (buyNow) {
         router.push('/checkout')
         return
       }
-      alert(result.error || 'Failed to add to cart')
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Failed to add to cart')
+      setStatus('added')
+      setTimeout(() => setStatus((current) => (current === 'added' ? 'idle' : current)), 2000)
+    } catch {
+      setStatus('idle')
+      setError('Could not add to cart. Please try again.')
     }
-    setBuyingNow(false)
   }
 
   return (
-    <Link
-      href={`/product/${slug}`}
-      className="group relative flex flex-col bg-gradient-to-b from-white to-[#FFFBF4] rounded-2xl shadow-[0_4px_16px_rgba(20,54,31,0.06)] border border-[#EDE4D9] hover:border-[#E07B0C]/50 overflow-hidden hover:shadow-[0_20px_44px_rgba(20,54,31,0.14)] transition-all duration-500 transform hover:-translate-y-1.5 cursor-pointer h-full"
-    >
-      {/* Image Container with Warm Glow & Rounded-[5px] */}
-      <div
-        className={`relative ${
-          compact ? 'aspect-[4/3] m-1.5 sm:m-2' : 'aspect-[5/4] sm:aspect-square m-1.5 sm:m-2.5'
-        } bg-[#FAF6F0] rounded-xl overflow-hidden`}
-      >
-        {/* Discount badge */}
-        <div className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 flex flex-col items-start gap-1">
-          {hasDiscount && (
-            <div className="inline-flex items-center rounded-full bg-gradient-to-r from-[#E07B0C] to-[#F09819] text-white px-2 sm:px-2.5 py-0.5 sm:py-1 text-[8.5px] sm:text-[9.5px] font-extrabold tracking-wider uppercase shadow-sm">
-              <span>{discountPercent}% OFF</span>
-            </div>
-          )}
-        </div>
-
-        {/* Wishlist Heart Toggle Button */}
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[1.6rem] bg-white shadow-[0_8px_26px_rgba(30,18,13,0.10)]">
+      <div className="relative aspect-square overflow-hidden rounded-[1.4rem] bg-[#1E120D]">
+        <Link href={`/product/${slug}`} aria-label={name} className="absolute inset-0">
+          <Image
+            src={product.image}
+            alt={`${name} pouch`}
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+            className="object-cover transition-transform duration-700 hover:scale-105"
+          />
+        </Link>
         <button
           type="button"
-          onClick={handleToggleWishlist}
-          aria-label={isWishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
-          className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-20 w-6.5 h-6.5 sm:w-7.5 sm:h-7.5 rounded-full bg-white/90 hover:bg-white backdrop-blur-md text-stone-500 hover:text-[#E07B0C] border border-white/60 shadow-md flex items-center justify-center transition-all duration-200 active:scale-110 cursor-pointer"
+          onClick={() => setWishlisted(toggleWishlistProduct(id, slug))}
+          aria-pressed={wishlisted}
+          aria-label={wishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
+          className="absolute right-1.5 top-1.5 flex h-11 w-11 cursor-pointer items-center justify-center text-white"
         >
-          <Heart
-            className={`w-3 h-3 sm:w-3.5 sm:h-3.5 transition-all duration-300 ${
-              isWishlisted
-                ? 'fill-[#E07B0C] text-[#E07B0C] scale-110'
-                : 'text-[#8C766E] hover:text-[#E07B0C]'
-            }`}
-          />
+          <Heart className={`h-6 w-6 drop-shadow ${wishlisted ? 'fill-[#E9A93A] text-[#E9A93A]' : ''}`} />
         </button>
+      </div>
 
-        {/* Featured Product Image */}
-        {featuredImage ? (
-          <Image
-            src={featuredImage}
-            alt={name}
-            fill
-            className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-          />
-        ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#FAF6F0]">
-            <span className="text-stone-400 text-xs font-medium">No Image</span>
+      <div className="flex flex-1 flex-col gap-1.5 p-2.5 pt-2 sm:gap-2 sm:p-3 2xl:p-4">
+        <div>
+          <h3 className="line-clamp-2 text-base font-bold 2xl:text-lg leading-tight text-[#1E120D]">
+            <Link href={`/product/${slug}`}>{name}</Link>
+          </h3>
+          {product.type && <p className="text-sm text-[#5A433B]">({product.type})</p>}
+        </div>
+
+        {/* Phones: pack size dropdown and price share one row */}
+        {variant && (
+          <div className="flex items-center gap-1.5 sm:hidden">
+            <div className="relative w-16 shrink-0">
+              <select
+                aria-label={`Pack size for ${name}`}
+                value={variant.id}
+                onChange={(e) => setVariantIndex(product.variants.findIndex((v) => v.id === e.target.value))}
+                className="h-11 w-full cursor-pointer appearance-none truncate rounded-xl border border-[#E6D3C0] bg-white pl-1.5 pr-4 font-semibold text-[#1E120D]"
+              >
+                {product.variants.map((v) => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E5951]" />
+            </div>
+            <div className="min-w-0 flex-1 leading-tight">
+              <span className="block text-base font-extrabold leading-tight text-[#1E120D]">₹{variant.price}</span>
+              {/* One line only: on very narrow cards the percentage drops out instead of being cut */}
+              {discount > 0 && (
+                <span className="flex h-4 flex-wrap gap-x-[3px] overflow-hidden text-[0.75rem] leading-4">
+                  <span className="text-[#7A6458] line-through">₹{variant.originalPrice}</span>
+                  <span className="font-bold text-[#2F7D1B]">-{discount}%</span>
+                </span>
+              )}
+            </div>
           </div>
         )}
 
-        {/* Subtle Vignette on Hover */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
-      </div>
+        {product.variants.length > 0 && (
+          <div className="hidden gap-1.5 sm:flex" role="group" aria-label="Pack size">
+            {product.variants.map((v, i) => (
+              <button
+                key={v.id}
+                type="button"
+                aria-pressed={i === variantIndex}
+                onClick={() => setVariantIndex(i)}
+                className={`min-h-11 min-w-0 lg:min-h-8 flex-1 cursor-pointer whitespace-nowrap rounded-full border px-1 text-xs font-semibold sm:text-sm transition-colors ${
+                  i === variantIndex ? 'border-[#1E120D] bg-[#1E120D] text-white' : 'border-[#E6D3C0] text-[#1E120D] hover:border-[#9A5F08]'
+                }`}
+              >
+                {v.name}
+              </button>
+            ))}
+          </div>
+        )}
 
-      {/* Content Container */}
-      <div
-        className={`flex flex-col flex-1 ${
-          compact ? 'p-2 sm:p-2.5 pt-0.5 sm:pt-1' : 'p-2.5 sm:p-4 pt-0.5 sm:pt-1.5'
-        }`}
-      >
-        {/* Rating / New Badge */}
-        <div className={`flex items-center gap-1 mb-0.5 sm:mb-1 ${compact ? 'min-h-[16px]' : 'min-h-[18px] sm:min-h-[22px]'}`}>
-          {hasReviews ? (
-            <>
-              <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200/80 text-[10px] font-bold">
-                <Star className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
-                <span>{rating!.toFixed(1)}</span>
-              </span>
-              <span className="text-[10px] text-[#8C766E]">({reviewCount})</span>
-            </>
-          ) : (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EAF3EC] text-[#144D29] border border-[#CFE4D4] text-[9.5px] font-bold">
-              <Leaf className="w-2.5 h-2.5 text-[#4E8D42]" />
-              <span>Natural</span>
+        {variant && (
+          <div className="hidden flex-wrap items-center gap-x-2 sm:flex">
+            <span className="text-base font-extrabold leading-tight text-[#1E120D] sm:text-xl">₹{variant.price}</span>
+            {discount > 0 && (
+              <>
+                <span className="text-sm text-[#7A6458] line-through">₹{variant.originalPrice}</span>
+                <span className="whitespace-nowrap text-xs font-bold text-[#2F7D1B] sm:ml-auto">{discount}% OFF</span>
+              </>
+            )}
+          </div>
+        )}
+
+        {product.reviewCount > 0 && (
+          <p className="flex items-center gap-1.5 text-sm text-[#4A352B]">
+            <Star className="h-4 w-4 fill-[#F5A623] text-[#F5A623]" />
+            <strong>{product.rating.toFixed(1)}</strong>
+            <span>
+              ({product.reviewCount} {product.reviewCount === 1 ? 'Review' : 'Reviews'})
             </span>
-          )}
-        </div>
-
-        {/* Product Title */}
-        <h3
-          className={`font-serif ${
-            compact ? 'text-xs sm:text-[13.5px]' : 'text-[13px] sm:text-base lg:text-[17px]'
-          } font-bold text-[#14361F] group-hover:text-[#E07B0C] transition-colors line-clamp-2 sm:line-clamp-1 leading-snug mb-1.5 sm:mb-0`}
-        >
-          {name}
-        </h3>
-
-        {/* Short Description: a single line, cut with "…" when longer; hidden on phones (title only) */}
-        {shortDescription && (
-          <p
-            title={shortDescription}
-            className={`hidden sm:block mt-1 mb-2 truncate text-[#6E5951] leading-relaxed ${
-              compact ? 'text-[11px] sm:text-xs' : 'text-xs'
-            }`}
-          >
-            {shortDescription}
           </p>
         )}
 
-        {/* Card Footer: price, then Add-to-cart + Buy Now */}
-        <div className={`mt-auto ${compact ? 'pt-2 sm:pt-2.5' : 'pt-2 sm:pt-3.5'} border-t border-dashed border-[#EBDFCC]`}>
-          <div className="flex flex-col">
-            <span className="text-[8.5px] sm:text-[9.5px] text-[#8C766E] uppercase tracking-wider font-semibold">
-              {compact ? 'Price' : 'Starting from'}
-            </span>
-            <div className="flex items-baseline gap-1">
-              <span
-                className={`${
-                  compact ? 'text-sm sm:text-base' : 'text-[15px] sm:text-lg lg:text-xl'
-                } font-extrabold text-[#E07B0C]`}
-              >
-                {minPrice !== null ? `₹${minPrice}` : 'Check'}
-              </span>
-              {hasDiscount && (
-                <span className="text-[10px] sm:text-xs text-stone-400 line-through">
-                  ₹{originalPrice}
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className={`flex items-center gap-1.5 sm:gap-2 ${compact ? 'mt-2' : 'mt-1.5 sm:mt-3'}`}>
-            {/* Add to cart (icon button) */}
-            <div className="relative shrink-0">
-              {/* Animated floating pop-up badge on success */}
-              {addedSuccess === id && (
-                <span className="absolute -top-7 left-0 bg-[#14361F] text-[#FAF7F2] border border-[#E07B0C]/40 text-[9px] font-bold py-0.5 px-2 rounded-full shadow-lg animate-bounce pointer-events-none whitespace-nowrap z-30 flex items-center gap-1">
-                  ✓ Added!
-                </span>
-              )}
-
-              {addedSuccess === id && (
-                <span className="absolute inset-0 rounded-full bg-emerald-500/40 animate-ping pointer-events-none" />
-              )}
-
-              <button
-                type="button"
-                onClick={handleAddToCart}
-                disabled={!variantId || addingToCart === id || buyingNow}
-                aria-label={`Add ${name} to cart`}
-                title="Add to cart"
-                className={`relative z-20 flex ${
-                  compact ? 'h-8 w-8' : 'h-8 w-8 sm:h-10 sm:w-10'
-                } items-center justify-center rounded-full border-2 transition-all duration-300 cursor-pointer active:scale-90 disabled:opacity-60 disabled:cursor-not-allowed ${
-                  addedSuccess === id
-                    ? 'bg-emerald-600 border-emerald-600 text-white'
-                    : 'border-[#144D29] text-[#144D29] bg-white hover:bg-[#144D29] hover:text-white'
-                }`}
-              >
-                {addingToCart === id ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : addedSuccess === id ? (
-                  <Check className="w-4 h-4 animate-in zoom-in-50 duration-200" />
-                ) : (
-                  <ShoppingCart className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-
-            {/* Buy Now */}
-            <button
-              type="button"
-              onClick={handleBuyNow}
-              disabled={!variantId || buyingNow || addingToCart === id}
-              aria-label={`Buy ${name} now`}
-              className={`relative z-20 flex flex-1 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#E07B0C] to-[#F09819] font-bold text-white shadow-md shadow-[#E07B0C]/25 transition-all duration-300 cursor-pointer hover:shadow-lg hover:shadow-[#E07B0C]/35 hover:brightness-105 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed ${
-                compact ? 'h-8 text-[11px]' : 'h-8 text-xs sm:h-10 sm:text-sm'
-              }`}
-            >
-              {buyingNow ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Zap className="w-3.5 h-3.5 fill-white" />
-              )}
-              <span>Buy Now</span>
-            </button>
-          </div>
+        <div className="mt-auto flex gap-2">
+          <button
+            type="button"
+            onClick={() => addPack(false)}
+            disabled={soldOut || busy}
+            aria-label={`Add ${name} to cart`}
+            title="Add to Cart"
+            className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-colors disabled:cursor-default disabled:opacity-60 ${
+              status === 'added' ? 'border-[#2F7D1B] bg-[#2F7D1B] text-white' : 'border-[#1E120D] text-[#1E120D] hover:bg-[#FDF6EF]'
+            }`}
+          >
+            {status === 'adding' ? <Loader2 className="h-5 w-5 animate-spin" /> : status === 'added' ? <Check className="tick-pop h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => addPack(true)}
+            disabled={soldOut || busy}
+            className="flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#1E120D] px-2 text-sm font-bold text-white transition-colors hover:bg-[#4A2C1D] disabled:cursor-default disabled:opacity-60"
+          >
+            {status === 'buying' && <Loader2 className="h-4 w-4 animate-spin" />}
+            {soldOut ? 'Sold Out' : 'Buy Now'}
+          </button>
         </div>
+        <span className="sr-only" role="status">
+          {status === 'added' ? `${name} added to cart` : ''}
+        </span>
+        {error && (
+          <p role="alert" className="text-sm font-medium text-rose-700">
+            {error}
+          </p>
+        )}
       </div>
-    </Link>
+    </article>
   )
 }

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Plus, Trash2, Edit2, Check, X, Loader2 } from 'lucide-react'
+import { Plus, Trash2, Edit2, Loader2 } from 'lucide-react'
 import { createProductVariant, updateProductVariant, deleteProductVariant } from '@/actions/products'
 import { defaultParcelFor } from '@/lib/shippingDefaults'
 

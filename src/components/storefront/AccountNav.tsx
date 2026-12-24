@@ -33,13 +33,13 @@ export function AccountNav() {
             href={link.href}
             className={`flex items-center gap-2 sm:gap-3 px-3.5 sm:px-4 lg:px-6 py-2 sm:py-2.5 lg:py-4 text-xs sm:text-sm font-bold whitespace-nowrap rounded-[5px] lg:rounded-none transition-all shrink-0 ${
               isActive
-                ? 'bg-[#E07B0C] lg:bg-[#FDF9F3] text-white lg:text-[#E07B0C] shadow-xs lg:shadow-none lg:border-l-4 lg:border-l-[#E07B0C] lg:pl-5'
-                : 'text-[#5A433B] hover:bg-[#FAF3EB] hover:text-[#E07B0C] lg:border-l-4 lg:border-l-transparent lg:pl-5'
+                ? 'bg-[#9A5F08] lg:bg-[#FDF6EF] text-white lg:text-[#9A5F08] shadow-xs lg:shadow-none lg:border-l-4 lg:border-l-[#9A5F08] lg:pl-5'
+                : 'text-[#5A433B] hover:bg-[#FAF3EB] hover:text-[#9A5F08] lg:border-l-4 lg:border-l-transparent lg:pl-5'
             }`}
           >
             <Icon
               className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors ${
-                isActive ? 'text-white lg:text-[#E07B0C]' : 'text-[#8C7567]'
+                isActive ? 'text-white lg:text-[#9A5F08]' : 'text-[#6E5951]'
               }`}
             />
             <span>{link.name}</span>

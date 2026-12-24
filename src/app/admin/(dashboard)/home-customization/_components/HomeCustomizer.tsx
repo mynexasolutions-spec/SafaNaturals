@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from 'react'
 import Link from 'next/link'
-import { ArrowDown, ArrowRight, ArrowUp, Check, ExternalLink, Eye, EyeOff, Loader2, Save } from 'lucide-react'
+import { Check, ExternalLink, Eye, EyeOff, Loader2, Save } from 'lucide-react'
 import { saveHomeSection } from '@/actions/admin/homeContent'
 import type { HeroLinkOptions } from '@/actions/admin/hero'
 import { HOME_DEFAULTS, type HomeContent, type HomeSectionKey } from '@/lib/homeContent'
@@ -62,7 +62,7 @@ function LayoutEditor({ value, onChange }: { value: HomeContent['layout']; onCha
 
             <div className="flex shrink-0 items-center">
               <button type="button" onClick={() => move(index, -1)} disabled={index === 0} className={iconButton} aria-label="Move up">
-                <ArrowUp className="h-4 w-4" />
+                <span className="text-xs font-bold">Up</span>
               </button>
               <button
                 type="button"
@@ -71,7 +71,7 @@ function LayoutEditor({ value, onChange }: { value: HomeContent['layout']; onCha
                 className={iconButton}
                 aria-label="Move down"
               >
-                <ArrowDown className="h-4 w-4" />
+                <span className="text-xs font-bold">Down</span>
               </button>
             </div>
           </div>
@@ -93,7 +93,6 @@ function HeroPanel() {
         className="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-600"
       >
         Open Hero Slides
-        <ArrowRight className="h-4 w-4" />
       </Link>
     </div>
   )
@@ -181,7 +180,6 @@ export function HomeCustomizer({ initial, linkOptions }: { initial: HomeContent;
               <span>{active.note.text}</span>
               <Link href={active.note.href} className="inline-flex items-center gap-1 font-bold underline underline-offset-2">
                 {active.note.linkText}
-                <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           )}

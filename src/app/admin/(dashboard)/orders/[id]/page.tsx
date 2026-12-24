@@ -2,7 +2,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { ArrowLeft, User, MapPin, Package, CreditCard, ExternalLink } from 'lucide-react'
+import { User, MapPin, Package, CreditCard, ExternalLink } from 'lucide-react'
 import { OrderStatusManager } from '../_components/OrderStatusManager'
 import { DeleteOrderButton } from '../_components/DeleteOrderButton'
 import { ShipmentPanel } from '../_components/ShipmentPanel'
@@ -72,9 +72,9 @@ export default async function AdminOrderDetailsPage({
         <div className="flex flex-1 items-start sm:items-center gap-3 sm:gap-4 min-w-0">
           <Link 
             href="/admin/orders"
-            className="p-2 bg-white border border-stone-200 text-stone-600 rounded-xl hover:bg-stone-50 transition-colors shrink-0"
+            className="px-3 py-2 bg-white border border-stone-200 text-stone-600 rounded-xl hover:bg-stone-50 transition-colors shrink-0"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <span className="text-sm font-semibold">Back</span>
           </Link>
           <div>
             <div className="flex items-center gap-3 flex-wrap">

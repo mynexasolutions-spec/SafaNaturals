@@ -38,8 +38,8 @@ export function HeroSlideList({
   const [newSlide, setNewSlide] = useState({
     image_url: '',
     image_mobile_url: null as string | null,
-    title: 'Pure Spice. Real Taste. Trusted Every Time.',
-    subtitle: "HS AgroFoods brings the richness of India's finest spices to your kitchen. Pure, natural & full of flavor.",
+    title: "Nature's Superfoods | for a Healthier You",
+    subtitle: "Pure, nutrient-rich seeds for daily nutrition, energy and long-term wellness.",
     button_text: 'Shop Now',
     button_link: '/shop',
   })
@@ -191,7 +191,7 @@ export function HeroSlideList({
                   rows={2}
                   value={newSlide.subtitle}
                   onChange={(e) => setNewSlide(prev => ({ ...prev, subtitle: e.target.value }))}
-                  placeholder="e.g. Handpicked Salem & Alleppey turmeric roots..."
+                  placeholder="e.g. Premium edible seeds, packed with natural goodness..."
                   className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 resize-none"
                 />
               </div>
@@ -348,7 +348,7 @@ export function HeroSlideList({
                         rows={2}
                         value={slide.subtitle || ''}
                         onChange={(e) => updateSlideField(slide.id, 'subtitle', e.target.value)}
-                        placeholder="e.g. Handpicked Salem & Alleppey turmeric roots..."
+                        placeholder="e.g. Premium edible seeds, packed with natural goodness..."
                         className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-700 resize-none"
                       />
                     </div>
@@ -371,7 +371,7 @@ export function HeroSlideList({
                             type="text"
                             value={slide.button_link || ''}
                             onChange={(e) => updateSlideField(slide.id, 'button_link', e.target.value)}
-                            placeholder="/shop or /product/turmeric-powder"
+                            placeholder="/shop or /product/pumpkin-seeds"
                             className="w-full pl-3 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-900"
                           />
                           {slide.button_link && (

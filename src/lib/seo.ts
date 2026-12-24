@@ -1,24 +1,29 @@
 import type { Metadata } from 'next'
 
-/** Public address of the website. Set NEXT_PUBLIC_SITE_URL in the environment; the production domain is the fallback. */
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') || 'https://www.hsagrofoods.com')
-export const SITE_NAME = 'HS AgroFoods'
+/** Public address of the website. Set NEXT_PUBLIC_SITE_URL in the environment; on Vercel the project domain is the fallback. */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
+export const SITE_NAME = 'SAFA Naturals'
 
 export const CONTACT = {
-  phone: '+91 94931 84110',
-  email: 'Hs.foodofficial@gmail.com',
-  street: '4-11-92/3/A, M.M. Pahadi, Attapur',
-  city: 'Hyderabad',
-  region: 'Telangana',
-  postalCode: '500048',
+  phone: '+91 70004 34523',
+  whatsapp: '917000434523',
+  email: 'safanaturals.in@gmail.com',
+  city: 'Jirapur',
+  district: 'Rajgarh',
+  region: 'Madhya Pradesh',
+  postalCode: '465691',
   country: 'IN',
 }
 
-export const SOCIAL_LINKS = [
-  'https://www.instagram.com/hs_agro_foods',
-  'https://youtube.com/@hsagrofoods',
-  'https://www.facebook.com/share/1A5kcJC8iR/',
-]
+export const CONTACT_ADDRESS = `${CONTACT.city} ${CONTACT.postalCode} (${CONTACT.district}), ${CONTACT.region}, India`
+
+/**
+ * Social media pages. The icons in the footer and on the Contact page appear as soon as a link is added here, e.g.
+ * { name: 'Instagram', href: 'https://www.instagram.com/your-page' }
+ */
+export const SOCIAL_LINKS: { name: 'Instagram' | 'Facebook' | 'YouTube'; href: string }[] = []
 
 /** Turns a path ("/shop") or an image URL into a full https address. */
 export function absoluteUrl(pathOrUrl?: string | null): string {
@@ -44,15 +49,13 @@ export function organizationJsonLd(): Json {
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl('/images/logo.png'),
-    image: absoluteUrl('/images/logo.png'),
-    description:
-      'HS AgroFoods sells 100% pure cold-ground Indian spices and natural low-temperature dehydrated vegetable and fruit powders, shipped across India from Hyderabad.',
+    logo: absoluteUrl('/images/safa/icon.png'),
+    image: absoluteUrl('/images/safa/icon.png'),
+    description: 'SAFA Naturals sells premium edible seeds, including pumpkin, chia and sunflower seeds, delivered across India.',
     email: CONTACT.email,
     telephone: CONTACT.phone,
     address: {
       '@type': 'PostalAddress',
-      streetAddress: CONTACT.street,
       addressLocality: CONTACT.city,
       addressRegion: CONTACT.region,
       postalCode: CONTACT.postalCode,
@@ -67,7 +70,7 @@ export function organizationJsonLd(): Json {
         areaServed: 'IN',
       },
     ],
-    sameAs: SOCIAL_LINKS,
+    sameAs: SOCIAL_LINKS.map((social) => social.href),
   }
 }
 
@@ -174,9 +177,9 @@ export function productJsonLd(product: ProductLd): Json {
   return ld
 }
 
-/** Removes a trailing "| HS AgroFoods" from a title, because the site-wide title template adds it again. */
+/** Removes a trailing "| SAFA Naturals" from a title, because the site-wide title template adds it again. */
 export function stripBrand(title?: string | null): string {
-  return (title || '').replace(/\s*[|\-–—]\s*HS\s*Agro\s*Foods\s*$/i, '').trim()
+  return (title || '').replace(/\s*[|\-–—]\s*SAFA\s*Naturals\s*$/i, '').trim()
 }
 
 /** Trims text to a search-result friendly length without cutting a word in half. */

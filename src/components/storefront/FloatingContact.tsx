@@ -1,10 +1,10 @@
 'use client'
 
 export function FloatingContact() {
-  const waNumber = '919493184110'
+  const waNumber = '917000434523'
 
   return (
-    <div className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-30 flex flex-col gap-3">
+    <div data-floating className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-30 flex flex-col gap-3">
       {/* WhatsApp Icon - Visible everywhere */}
       <a
         href={`https://wa.me/${waNumber}`}

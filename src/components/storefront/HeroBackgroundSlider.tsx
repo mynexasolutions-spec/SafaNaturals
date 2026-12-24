@@ -3,17 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Leaf,
-  ShieldCheck,
-  Sparkles,
-  Award,
-  Play,
-  Pause,
-} from 'lucide-react'
+import { Leaf, ShieldCheck, FlaskConical, LayoutGrid, Sprout, Play, Pause, ChevronLeft, ChevronRight } from 'lucide-react'
 import { getDesktopSlideUrl, getMobileSlideUrl } from '@/lib/imageUtils'
 import { DEFAULT_BANNER_VISIBILITY, getHeroOverlays } from '@/lib/heroBanner'
 
@@ -37,11 +27,17 @@ export type GlobalHeroText = {
   button_link: string
 }
 
-function normalizeBrandText(text: string): string {
-  return text
-    .replace(/jaandaar\s*masal[ae]?/gi, 'HS AgroFoods')
-    .replace(/jaandaar/gi, 'HS AgroFoods')
-}
+const DEFAULT_TITLE = "Nature's Superfoods | for a Healthier You"
+
+const FEATURES = [
+  { label: '100% Natural', Icon: Leaf },
+  { label: 'No Preservatives', Icon: FlaskConical },
+  { label: 'Nutrient Rich', Icon: Sprout },
+  { label: 'Premium Quality', Icon: ShieldCheck },
+]
+
+const CHEVRON =
+  'absolute top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/50 text-white transition-colors hover:bg-[#E9A93A] hover:text-[#1E120D] lg:flex'
 
 export function HeroBackgroundSlider({
   slides,
@@ -63,16 +59,15 @@ export function HeroBackgroundSlider({
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
   const [isPaused, setIsPaused] = useState(false)
-  const [progress, setProgress] = useState(0)
   const indexRef = useRef(0)
   const progressRef = useRef(0)
+  const buttonRef = useRef<HTMLSpanElement>(null)
 
   // Touch gesture support for mobile devices
-  const touchStartXRef = useRef<number | null>(null)
-  const touchEndXRef = useRef<number | null>(null)
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null)
 
   const slideCount = slides.length
-  const SLIDE_DURATION = 5500 // 5.5 seconds per slide
+  const SLIDE_DURATION = 5000 // 5 seconds per slide
 
   const goTo = useCallback((target: number, dir: 'next' | 'prev') => {
     if (target === indexRef.current) return
@@ -81,7 +76,6 @@ export function HeroBackgroundSlider({
     indexRef.current = target
     setCurrentIndex(target)
     progressRef.current = 0
-    setProgress(0)
   }, [])
 
   const nextSlide = useCallback(() => {
@@ -94,11 +88,6 @@ export function HeroBackgroundSlider({
     goTo((indexRef.current - 1 + slideCount) % slideCount, 'prev')
   }, [slideCount, goTo])
 
-  const goToSlide = useCallback(
-    (index: number) => goTo(index, index > indexRef.current ? 'next' : 'prev'),
-    [goTo]
-  )
-
   // Auto-advance with smooth progress bar
   useEffect(() => {
     if (slideCount <= 1 || isPaused) return
@@ -110,55 +99,59 @@ export function HeroBackgroundSlider({
       progressRef.current += increment
       if (progressRef.current >= 100) {
         nextSlide()
-      } else {
-        setProgress(progressRef.current)
       }
     }, stepMs)
 
     return () => clearInterval(timer)
   }, [slideCount, isPaused, nextSlide, SLIDE_DURATION])
 
+  // The main button comes in last, after the new slide's heading and text
+  useEffect(() => {
+    if (leavingIndex === null || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    buttonRef.current?.animate(
+      [
+        { opacity: 0, transform: 'translateY(16px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: 600, delay: 550, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' }
+    )
+  }, [currentIndex, leavingIndex])
+
   // Touch / Swipe handler
   const handleTouchStart = (e: React.TouchEvent) => {
-    touchEndXRef.current = null
-    touchStartXRef.current = e.targetTouches[0].clientX
+    touchStartRef.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null
   }
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    touchEndXRef.current = e.targetTouches[0].clientX
-  }
-
-  const handleTouchEnd = () => {
-    if (!touchStartXRef.current || !touchEndXRef.current) return
-    const distance = touchStartXRef.current - touchEndXRef.current
-    const minSwipeDistance = 45
-    if (distance > minSwipeDistance) {
-      nextSlide()
-    } else if (distance < -minSwipeDistance) {
-      prevSlide()
-    }
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStartRef.current
+    touchStartRef.current = null
+    if (!start) return
+    const dx = e.changedTouches[0].clientX - start.x
+    const dy = e.changedTouches[0].clientY - start.y
+    // A mostly vertical movement is the visitor scrolling the page
+    if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy)) return
+    if (dx < 0) nextSlide()
+    else prevSlide()
   }
 
   if (slideCount === 0) return null
 
   const currentSlide = slides[currentIndex] || slides[0]
 
-  const rawTitle =
-    textMode === 'per_slide'
-      ? currentSlide.title || globalText?.title || 'Pure Spices & Natural Dehydrated Powders.'
-      : globalText?.title || currentSlide.title || 'Pure Spices & Natural Dehydrated Powders.'
-
-  const rawSubtitle =
-    textMode === 'per_slide'
-      ? currentSlide.subtitle ||
-        globalText?.subtitle ||
-        "HS AgroFoods brings India's finest cold-ground spices and nutrient-rich dehydrated vegetable & fruit powders straight to your kitchen."
-      : globalText?.subtitle ||
-        currentSlide.subtitle ||
-        "HS AgroFoods brings India's finest cold-ground spices and nutrient-rich dehydrated vegetable & fruit powders straight to your kitchen."
-
-  const title = normalizeBrandText(rawTitle)
-  const subtitle = normalizeBrandText(rawSubtitle)
+  // "Nature's Superfoods | for a Healthier You": the part after the bar is shown in gold italics
+  const textOf = (slide: HeroSlideItem) => {
+    const perSlide = textMode === 'per_slide'
+    const title = (perSlide ? slide.title || globalText?.title : globalText?.title || slide.title) || DEFAULT_TITLE
+    const [main, accent] = title.split('|').map((part) => part.trim())
+    return {
+      tag: slide.tag || 'Premium Edible Seeds',
+      main,
+      accent,
+      subtitle: (perSlide ? slide.subtitle || globalText?.subtitle : globalText?.subtitle || slide.subtitle) || '',
+    }
+  }
+  const { main: titleMain, accent: titleAccent } = textOf(currentSlide)
+  const plainTitle = [titleMain, titleAccent].filter(Boolean).join(' ')
 
   const buttonText =
     textMode === 'per_slide'
@@ -175,289 +168,157 @@ export function HeroBackgroundSlider({
 
   const overlays = getHeroOverlays(bannerVisibility)
 
-  const slideTag =
-    currentSlide.tag || '✦ Single-Origin Indian Spices & Superfoods'
-
   return (
     <section
-      aria-label="HS AgroFoods Corporate Hero Carousel"
-      className="relative overflow-hidden aspect-[4/5] md:aspect-[16/7] md:min-h-[440px] lg:min-h-[480px] lg:max-h-[900px] flex flex-col justify-between select-none bg-[#160A04]"
-      onMouseEnter={() => setIsPaused(false)}
-      onMouseLeave={() => setIsPaused(false)}
+      aria-label="Featured"
+      className={`relative touch-pan-y touch-pinch-zoom overflow-hidden bg-[#FDF6EF] ${showText ? '' : 'aspect-[4/5] md:aspect-[16/7]'}`}
       onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
     >
-      {/* 🖼️ BACKGROUND IMAGES SLIDER (each banner slides in from the right, no zoom) */}
-      <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
+      {/* Dark backdrop. It stops 2px early so no dark hairline shows under the cream wave */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0.5 top-0 bg-[#0E0705]" />
+
+      {/* Slide images: portrait on phones (text sits below the subject), landscape from tablet up */}
+      <div className={`absolute inset-x-0 top-0 overflow-hidden md:bottom-0.5 md:aspect-auto ${showText ? 'aspect-[4/5]' : 'bottom-0.5'}`}>
         {slides.map((slide, index) => {
           const isActive = index === currentIndex
           const isLeaving = !isActive && index === leavingIndex
-          const motion = isActive
-            ? leavingIndex === null
-              ? ''
-              : `hero-slide-in-${direction}`
-            : isLeaving
-              ? `hero-slide-out-${direction}`
-              : ''
-          const mobileUrl = getMobileSlideUrl(slide.image_url, slide.image_mobile_url)
+          const motion = isActive ? (leavingIndex === null ? '' : `hero-slide-in-${direction}`) : isLeaving ? `hero-slide-out-${direction}` : ''
 
           return (
             <div
               key={slide.id || index}
               aria-hidden={!isActive}
-              className={`absolute inset-0 w-full h-full ${motion} ${
-                isActive ? 'z-10' : isLeaving ? 'z-[9] pointer-events-none' : 'invisible z-0 pointer-events-none'
-              }`}
+              style={isPaused ? ({ '--hero-zoom-state': 'paused' } as React.CSSProperties) : undefined}
+              className={`absolute inset-0 ${isActive || isLeaving ? 'hero-zoom' : ''} ${motion} ${isActive ? 'z-10' : isLeaving ? 'pointer-events-none z-[9]' : 'pointer-events-none invisible z-0'}`}
             >
-              {/* 📱 Mobile Portrait 4:5 Slide Image */}
-              <div className="relative w-full h-full block md:hidden">
-                <Image
-                  src={mobileUrl}
-                  alt={slide.title || 'HS AgroFoods'}
-                  fill
-                  priority={index === 0}
-                  sizes="100vw"
-                  className="object-cover object-center"
-                />
-              </div>
-
-              {/* 💻 Desktop Landscape 16:7 Slide Image */}
-              <div className="relative w-full h-full hidden md:block">
-                <Image
-                  src={getDesktopSlideUrl(slide.image_url)}
-                  alt={slide.title || 'HS AgroFoods'}
-                  fill
-                  priority={index === 0}
-                  sizes="100vw"
-                  className={`object-cover ${showText ? 'object-center lg:object-right' : 'object-center'}`}
-                />
-              </div>
+              <Image
+                src={getMobileSlideUrl(slide.image_url, slide.image_mobile_url)}
+                alt=""
+                fill
+                priority={index === 0} loading={index === 0 ? undefined : 'eager'}
+                sizes="(max-width: 767px) 100vw, 1px"
+                className="object-cover object-top md:hidden"
+              />
+              <Image
+                src={getDesktopSlideUrl(slide.image_url)}
+                alt=""
+                fill
+                priority={index === 0} loading={index === 0 ? undefined : 'eager'}
+                sizes="(max-width: 767px) 1px, 100vw"
+                className="hidden object-cover object-[100%_38%] md:block"
+              />
             </div>
           )
         })}
-
-        {/* Dark overlays exist only to keep the text readable. In image-only mode the banner is shown untouched. */}
         {showText && (
-          <div className="absolute inset-0 z-10 pointer-events-none">
-            {/* Mobile bottom-to-top gradient scrim for crisp text readability */}
+          <div className="pointer-events-none absolute inset-0 z-10">
             <div className="absolute inset-0 md:hidden" style={{ backgroundImage: overlays.mobile }} />
-
-            {/* Desktop cinematic left-to-right gradient for corporate banner typography */}
-            <div className="hidden md:block absolute inset-0" style={{ backgroundImage: overlays.desktop }} />
-
-            {/* Compact bottom vignette to blend softly into the next section */}
-            <div className="absolute inset-x-0 bottom-0 h-16 lg:h-10 bg-gradient-to-t from-[#140A05] via-[#140A05]/80 to-transparent" />
-
-            {/* Subtle top edge shadow for smooth navbar integration */}
-            <div className="absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/50 to-transparent" />
+            <div className="absolute inset-0 hidden md:block" style={{ backgroundImage: overlays.desktop }} />
           </div>
         )}
       </div>
 
       {showText ? (
-        // Corporate content grid: headline, badges, CTAs and trust badges
-        <div className="relative z-20 mx-auto max-w-[1350px] px-4 sm:px-6 lg:px-8 w-full pt-10 sm:pt-14 lg:pt-12 pb-5 sm:pb-6 lg:pb-4 lg:flex-1 lg:flex lg:items-center">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center w-full">
-          
-            {/* 🏷️ LEFT CONTENT: CORPORATE HEADLINE, BADGES & CTAs */}
-            <div className="lg:col-span-9 xl:col-span-8 space-y-4 sm:space-y-6 lg:space-y-5 text-left">
-            
-              {/* Live Status Corporate Pill Badge */}
-              <div
-                key={`tag-${currentIndex}`}
-                className="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-semibold text-amber-300 shadow-md animate-in fade-in slide-in-from-top-2 duration-500"
-              >
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                <span className="truncate max-w-[280px] sm:max-w-md drop-shadow-xs">
-                  {slideTag}
-                </span>
-              </div>
-
-              {/* Authoritative Corporate Headline */}
-              <div
-                key={`title-${currentIndex}`}
-                className="transition-all duration-500 animate-in fade-in slide-in-from-bottom-2"
-              >
-                <h1 className="font-serif text-3xl sm:text-5xl lg:text-[48px] xl:text-[56px] font-extrabold tracking-tight text-white leading-[1.12] drop-shadow-[0_4px_12px_rgba(0,0,0,0.85)]">
-                  {title}
-                </h1>
-              </div>
-
-              {/* Subtitle with High Readability */}
-              <div
-                key={`sub-${currentIndex}`}
-                className="transition-all duration-500 animate-in fade-in slide-in-from-bottom-3"
-              >
-                <p className="text-sm sm:text-base lg:text-base text-stone-200/95 max-w-xl leading-relaxed font-normal sm:font-medium drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-                  {subtitle}
-                </p>
-              </div>
-
-              {/* Dual CTA Action Cluster */}
-              <div
-                key={`cta-${currentIndex}`}
-                className="flex flex-wrap items-center gap-3 sm:gap-4 pt-1 transition-all duration-500 animate-in fade-in slide-in-from-bottom-4"
-              >
-                <Link
-                  href={buttonLink}
-                  className="inline-flex items-center justify-center gap-2.5 rounded-[5px] bg-gradient-to-r from-[#F09819] via-[#E07B0C] to-[#C96B06] hover:from-[#E07B0C] hover:to-[#B45309] text-white px-4 py-4 text-sm sm:text-base font-bold shadow-xl shadow-amber-950/40 hover:shadow-amber-500/30 transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer group"
-                >
-                  <span>{buttonText}</span>
-                  <ArrowRight className="h-4 w-4 group-hover:translate-x-1 transition-transform text-white" />
-                </Link>
-
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center justify-center gap-2 rounded-[5px] bg-white/10 hover:bg-white/20 text-white backdrop-blur-md border border-white/25 hover:border-white/40 px-4 py-4 text-sm sm:text-base font-semibold shadow-md hover:shadow-lg transition-all transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-                >
-                  <span>Corporate &amp; Bulk Orders</span>
-                </Link>
-              </div>
-
-              {/* 4 Corporate Trust Micro-Badges */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-5 pt-4 border-t border-white/20">
-                <div className="flex items-center gap-2">
-                  <div className="p-1 rounded-full bg-white/15 text-emerald-300 backdrop-blur-xs border border-white/20 shadow-xs shrink-0">
-                    <Leaf className="w-3.5 h-3.5" />
+        <div className={`relative z-20 container-main ${slideCount > 1 ? 'pb-24' : 'pb-14'} pt-[76vw] md:flex md:min-h-[clamp(480px,43vw,1100px)] md:items-center md:pb-24 md:pt-8`}>
+          <div className="md:w-[54%] lg:w-1/2">
+            {/* Every slide's text shares one grid cell, so the hero keeps the same height on all slides */}
+            <div className="grid">
+              {slides.map((slide, index) => {
+                const text = textOf(slide)
+                const isActive = index === currentIndex
+                const Heading = isActive ? 'h1' : 'div'
+                return (
+                  <div key={slide.id || index} aria-hidden={!isActive} className={`[grid-area:1/1] ${isActive ? 'hero-text' : 'invisible'}`}>
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#F2C56B] sm:text-sm">{text.tag}</p>
+                    <Heading className="mt-2 font-serif text-[clamp(2.5rem,1.7rem+3vw,6rem)] font-bold leading-[1.04] text-white">
+                      <span className="block max-w-[11ch]">{text.main}</span>
+                      {text.accent && <span className="block text-[0.82em] italic text-[#F2C56B]">{text.accent}</span>}
+                    </Heading>
+                    {text.subtitle && (
+                      <p className="text-base mt-4 max-w-[46ch] leading-relaxed text-[#F3E9DF] md:max-w-[28ch] lg:text-lg xl:max-w-[34ch]">{text.subtitle}</p>
+                    )}
                   </div>
-                  <span className="text-xs sm:text-sm font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                    100% Farm-Direct
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="p-1 rounded-full bg-white/15 text-amber-300 backdrop-blur-xs border border-white/20 shadow-xs shrink-0">
-                    <Sparkles className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                    Cryo-Ground &lt;40°C
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="p-1 rounded-full bg-white/15 text-blue-300 backdrop-blur-xs border border-white/20 shadow-xs shrink-0">
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                    NABL Lab Tested
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <div className="p-1 rounded-full bg-white/15 text-amber-300 backdrop-blur-xs border border-white/20 shadow-xs shrink-0">
-                    <Award className="w-3.5 h-3.5" />
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.8)]">
-                    Export Grade Purity
-                  </span>
-                </div>
-              </div>
-
+                )
+              })}
             </div>
-
+            <div className="mt-6 flex flex-wrap gap-3 sm:gap-4">
+              <span ref={buttonRef} className="hero-button inline-flex">
+              <Link
+                href={buttonLink}
+                className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#E9A93A] px-6 text-base font-bold text-[#1E120D] transition-colors hover:bg-[#F2C56B] sm:px-8"
+              >
+                {buttonText}
+              </Link>
+              </span>
+              <Link
+                href="/#shop-by-category"
+                className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/70 px-5 text-base font-semibold text-white transition-colors hover:bg-white hover:text-[#1E120D] sm:px-7"
+              >
+                <LayoutGrid className="h-5 w-5" />
+                Our Range
+              </Link>
+            </div>
+            <ul className="mt-7 grid grid-cols-4 gap-2 sm:flex sm:gap-[clamp(0.75rem,1.4vw,2rem)]">
+              {FEATURES.map(({ label, Icon }) => (
+                <li key={label} className="flex flex-col items-center gap-1.5 text-center text-xs font-medium leading-tight text-white sm:flex-row sm:text-left sm:text-sm">
+                  <Icon className="h-6 w-6 shrink-0 text-[#F2C56B] sm:h-7 sm:w-7" strokeWidth={1.5} />
+                  <span className="sm:max-w-[11ch]">{label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       ) : (
-        // Image-only hero: keep the controls pinned to the bottom and the headline available to screen readers/SEO
-        <div className="relative z-20 flex-1">
-          <h1 className="sr-only">{title}</h1>
-        </div>
+        <h1 className="sr-only">{plainTitle}</h1>
       )}
 
       {!showText && imageLink && (
         <Link
           href={imageLink}
-          aria-label={`Open: ${title}`}
-          className="absolute inset-0 z-20 cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-amber-400"
+          aria-label={`Open: ${plainTitle}`}
+          className="absolute inset-0 z-20 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#E9A93A]"
         />
       )}
 
-      {/* 🔘 MODERN CORPORATE SLIDE CONTROL BAR */}
+      {/* Cream wave that leads into the page */}
+      <svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 -bottom-px z-20 h-8 w-full md:h-[72px]">
+        <path d="M0 90 C240 90 420 70 700 44 C960 20 1180 4 1440 30 L1440 90 Z" fill="#FDF6EF" />
+      </svg>
+
       {slideCount > 1 && (
-        <div className="relative z-30 mx-auto max-w-[1350px] px-4 sm:px-6 lg:px-8 pb-3 sm:pb-3.5 w-full">
-          <div className="flex flex-col md:flex-row items-center justify-between md:justify-end gap-2 pt-2 border-t border-white/10">
-            
-            {/* Slide Navigation + Counter + Controls */}
-            <div className="flex items-center justify-between sm:justify-end gap-2.5 w-full sm:w-auto">
-              
-              {/* Slide Counter (e.g. 01 / 07) */}
-              <div className={`flex items-center gap-1.5 text-xs font-mono font-bold text-white/90 ${showText ? 'bg-white/10' : 'bg-black/45'} backdrop-blur-md px-2.5 py-0.5 rounded-full border border-white/15`}>
-                <span className="text-amber-400">
-                  {String(currentIndex + 1).padStart(2, '0')}
-                </span>
-                <span className="text-white/40">/</span>
-                <span>{String(slideCount).padStart(2, '0')}</span>
-              </div>
+        <>
+          {/* Chevrons on laptops and up. Phones and tablets swipe. */}
+          <button type="button" onClick={prevSlide} aria-label="Previous slide" className={`${CHEVRON} left-3 2xl:left-6`}>
+            <ChevronLeft className="h-6 w-6" />
+          </button>
+          <button type="button" onClick={nextSlide} aria-label="Next slide" className={`${CHEVRON} right-3 2xl:right-6`}>
+            <ChevronRight className="h-6 w-6" />
+          </button>
 
-              {/* Minimalist Slide Dots (Mobile Only) */}
-              <div className="flex sm:hidden items-center gap-1.5">
-                {slides.map((_, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => goToSlide(i)}
-                    className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                      i === currentIndex ? 'w-5 bg-amber-400' : 'w-1.5 bg-white/30'
-                    }`}
-                    aria-label={`Go to slide ${i + 1}`}
-                  />
-                ))}
-              </div>
-
-              {/* Action Arrows + Play/Pause Toggle */}
-              <div className={`flex items-center gap-1 ${showText ? 'bg-white/10' : 'bg-black/45'} backdrop-blur-md px-1.5 py-0.5 rounded-full border border-white/15`}>
-                {/* Pause / Play Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setIsPaused((prev) => !prev)}
-                  aria-label={isPaused ? 'Resume autoplay' : 'Pause autoplay'}
-                  className="p-1 rounded-full text-white/80 hover:text-amber-400 transition-colors cursor-pointer"
-                  title={isPaused ? 'Resume autoplay' : 'Pause autoplay'}
-                >
-                  {isPaused ? <Play className="w-3 h-3 fill-current" /> : <Pause className="w-3 h-3" />}
-                </button>
-
-                <div className="w-[1px] h-3 bg-white/20" />
-
-                {/* Prev Arrow */}
-                <button
-                  type="button"
-                  onClick={prevSlide}
-                  aria-label="Previous Slide"
-                  className="p-1 rounded-full text-white/80 hover:text-amber-400 transition-colors cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-
-                {/* Next Arrow */}
-                <button
-                  type="button"
-                  onClick={nextSlide}
-                  aria-label="Next Slide"
-                  className="p-1 rounded-full text-white/80 hover:text-amber-400 transition-colors cursor-pointer"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-            </div>
-
+          <div className="absolute inset-x-0 bottom-9 z-30 flex items-center justify-center md:bottom-12">
+            {slides.map((slide, index) => (
+              <button
+                key={slide.id || index}
+                type="button"
+                onClick={() => goTo(index, index > currentIndex ? 'next' : 'prev')}
+                aria-label={`Show slide ${index + 1} of ${slideCount}`}
+                aria-current={index === currentIndex}
+                className="flex h-11 min-w-8 cursor-pointer items-center justify-center"
+              >
+                <span className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex ? 'w-7 bg-[#E9A93A]' : 'w-2 bg-white/60'}`} />
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setIsPaused((prev) => !prev)}
+              aria-label={isPaused ? 'Resume autoplay' : 'Pause autoplay'}
+              className="flex h-11 w-11 cursor-pointer items-center justify-center text-white/80 hover:text-white"
+            >
+              {isPaused ? <Play className="h-4 w-4 fill-current" /> : <Pause className="h-4 w-4 fill-current" />}
+            </button>
           </div>
-        </div>
-      )}
-
-      {/* ⏱️ LINEAR PROGRESS BAR AT BOTTOM */}
-      {slideCount > 1 && (
-        <div className="absolute bottom-0 inset-x-0 z-30 h-1 bg-white/10 overflow-hidden">
-          <div
-            className="h-full bg-gradient-to-r from-amber-400 via-orange-400 to-amber-300 transition-all duration-75 ease-linear"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
+        </>
       )}
     </section>
   )
