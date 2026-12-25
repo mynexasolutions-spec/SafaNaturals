@@ -14,7 +14,7 @@ export function BestsellersSection({ products, content = HOME_DEFAULTS.bestselle
           <div className="flex items-center justify-center gap-4">
             <GoldRule />
             <h2 className="font-serif text-4xl font-bold italic leading-tight text-forest sm:text-5xl">
-              {content.titleFirst} <span className="text-gold-text">{content.titleHighlight}</span>
+              {content.titleFirst} <span className="text-gold-shine">{content.titleHighlight}</span>
             </h2>
             <GoldRule flip />
           </div>

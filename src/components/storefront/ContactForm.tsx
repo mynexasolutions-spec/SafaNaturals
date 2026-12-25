@@ -34,8 +34,8 @@ export function ContactForm() {
   if (success) {
     return (
       <div className="bg-white rounded-[5px] shadow-md border border-line p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[420px] animate-in fade-in zoom-in-95 duration-300">
-        <div className="w-14 h-14 rounded-[5px] bg-tint border border-gold/40 flex items-center justify-center text-gold-text mb-4 shadow-2xs">
-          <CheckCircle2 className="w-7 h-7 text-gold-text" />
+        <div className="w-14 h-14 rounded-[5px] bg-tint border border-gold/40 flex items-center justify-center text-gold-rich mb-4 shadow-2xs">
+          <CheckCircle2 className="w-7 h-7 text-gold-rich" />
         </div>
         <h3 className="font-serif text-2xl font-bold text-forest mb-2">{tx('Message Sent Successfully!')}</h3>
         <p className="text-base text-body max-w-md leading-relaxed">

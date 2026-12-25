@@ -51,8 +51,8 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 sm:pb-6 border-b border-line">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[5px] bg-tint text-gold-text border border-gold-line flex items-center justify-center shrink-0">
-            <MapPin className="w-5 h-5 text-gold-text" />
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-[5px] bg-tint text-gold-rich border border-gold-line flex items-center justify-center shrink-0">
+            <MapPin className="w-5 h-5 text-gold-rich" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -85,7 +85,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
       {addresses.length === 0 ? (
         <div className="text-center py-12 sm:py-16 px-4 bg-page/60 rounded-[5px] border-2 border-dashed border-line">
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[5px] bg-white border border-line text-stone-600 flex items-center justify-center mx-auto mb-3 shadow-xs">
-            <MapPin className="w-7 h-7 sm:w-8 sm:h-8 text-gold-text/70" />
+            <MapPin className="w-7 h-7 sm:w-8 sm:h-8 text-gold-rich" />
           </div>
           <h3 className="font-serif text-base sm:text-xl font-bold text-forest">
             {tx('No Addresses Saved Yet')}
@@ -119,7 +119,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
                 {/* Default Badge */}
                 {address.is_default && (
                   <div className="absolute top-3.5 right-3.5 flex items-center gap-1 bg-forest text-tint text-xs font-bold px-2 py-0.5 rounded-[5px] shadow-2xs">
-                    <CheckCircle className="w-3 h-3 text-gold-text" />
+                    <CheckCircle className="w-3 h-3 text-gold-rich" />
                     <span>{tx('DEFAULT')}</span>
                   </div>
                 )}

@@ -36,7 +36,7 @@ export async function Footer() {
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.2fr_0.8fr_1.3fr_1fr]">
           <div className="col-span-2 flex flex-col items-center text-center lg:col-span-1 lg:-translate-x-[var(--logo-shift)] lg:items-start lg:text-left">
             <Link href="/" aria-label={`${brand.siteName} home`}>
-              <Image src={brand.logoOnDarkImage} alt={brand.siteName} width={960} height={234} sizes="260px" className="h-auto w-[260px]" />
+              <Image src={brand.logoOnDarkImage} alt={brand.siteName} width={960} height={234} sizes="(max-width: 1024px) 184px, 16vw" className="h-auto w-[var(--logo-width-small)]" />
             </Link>
             <p className="text-base mt-4 max-w-[24ch] lg:mx-0 leading-relaxed text-on-dark">{footer.paragraph}</p>
             {social.length > 0 && (

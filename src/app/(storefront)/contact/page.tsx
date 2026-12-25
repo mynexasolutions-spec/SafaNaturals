@@ -29,7 +29,7 @@ export default async function ContactPage() {
               {channels.map(({ Icon, title, text, href }) => {
                 const body = (
                   <>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold-text">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold-rich">
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0">

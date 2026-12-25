@@ -139,9 +139,9 @@ export default async function CheckoutSuccessPage({
             <div className="bg-white border border-line rounded-[5px] p-4 mb-6 text-left">
               <div className="flex items-center gap-2 mb-3">
                 {payment.isCod ? (
-                  <Banknote className="w-4 h-4 text-gold-text" />
+                  <Banknote className="w-4 h-4 text-gold-rich" />
                 ) : (
-                  <CreditCard className="w-4 h-4 text-gold-text" />
+                  <CreditCard className="w-4 h-4 text-gold-rich" />
                 )}
                 <span className="text-xs font-bold text-muted uppercase tracking-widest">{tx('Payment details')}</span>
               </div>

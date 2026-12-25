@@ -234,7 +234,7 @@ export default function WishlistPage() {
 
           {/* Main Serif Headline */}
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-forest leading-[1.2]">
-            {tx('Your Kitchen')} <span className="text-gold-text">{tx('Wishlist')}</span>
+            {tx('Your Kitchen')} <span className="text-gold-shine">{tx('Wishlist')}</span>
           </h1>
 
           {/* Subheading */}
@@ -249,7 +249,7 @@ export default function WishlistPage() {
               <span>{tx('100% Natural')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-gold-text" />
+              <FlaskConical className="w-3.5 h-3.5 text-gold-rich" />
               <span>{tx('Zero Preservatives')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -257,7 +257,7 @@ export default function WishlistPage() {
               <span>{tx('Premium Quality')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Truck className="w-3.5 h-3.5 text-gold-text" />
+              <Truck className="w-3.5 h-3.5 text-gold-rich" />
               <span>{tx('All-India Delivery')}</span>
             </span>
           </div>
@@ -290,8 +290,8 @@ export default function WishlistPage() {
         ) : wishlistItems.length === 0 ? (
           /* ── Modern Empty Wishlist Card ── */
           <div className="text-center py-12 sm:py-16 px-6 bg-white rounded-[5px] border border-line shadow-xs max-w-xl mx-auto space-y-5">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-tint border border-gold-line flex items-center justify-center text-gold-text mx-auto shadow-2xs">
-              <Heart className="w-8 h-8 sm:w-10 sm:h-10 text-gold-text stroke-[1.5]" />
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-tint border border-gold-line flex items-center justify-center text-gold-rich mx-auto shadow-2xs">
+              <Heart className="w-8 h-8 sm:w-10 sm:h-10 text-gold-rich stroke-[1.5]" />
             </div>
 
             <div className="space-y-2">

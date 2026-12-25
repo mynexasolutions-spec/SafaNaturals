@@ -41,7 +41,7 @@ export function AccountNav() {
           >
             <Icon
               className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 transition-colors ${
-                isActive ? 'text-white lg:text-gold-text' : 'text-muted'
+                isActive ? 'text-white lg:text-gold-rich' : 'text-muted'
               }`}
             />
             <span>{tx(link.name)}</span>

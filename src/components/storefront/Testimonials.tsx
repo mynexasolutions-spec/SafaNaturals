@@ -93,7 +93,7 @@ export function Testimonials() {
               disabled={!canScrollLeft}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollLeft 
-                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-rich shadow-sm' 
                   : 'bg-stone-50 text-stone-300 cursor-not-allowed'
               }`}
               aria-label="Previous reviews"
@@ -105,7 +105,7 @@ export function Testimonials() {
               disabled={!canScrollRight}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollRight 
-                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-rich shadow-sm' 
                   : 'bg-stone-50 text-stone-300 cursor-not-allowed'
               }`}
               aria-label="Next reviews"
@@ -139,7 +139,7 @@ export function Testimonials() {
                 <div>
                   <div className="flex gap-1 mb-6">
                     {[...Array(review.rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-leaf text-gold-text" />
+                      <Star key={i} className="w-5 h-5 fill-leaf text-gold-rich" />
                     ))}
                   </div>
                   <p className="text-stone-700 text-lg leading-relaxed mb-8">
@@ -169,7 +169,7 @@ export function Testimonials() {
             disabled={!canScrollLeft}
             className={`p-3 rounded-full border border-stone-200 transition-all ${
               canScrollLeft 
-                ? 'bg-white text-stone-900 active:bg-gold-soft active:border-gold-line active:text-gold-text shadow-sm' 
+                ? 'bg-white text-stone-900 active:bg-gold-soft active:border-gold-line active:text-gold-rich shadow-sm' 
                 : 'bg-stone-50 text-stone-300 cursor-not-allowed'
             }`}
           >
@@ -180,7 +180,7 @@ export function Testimonials() {
             disabled={!canScrollRight}
             className={`p-3 rounded-full border border-stone-200 transition-all ${
               canScrollRight 
-                ? 'bg-white text-stone-900 active:bg-gold-soft active:border-gold-line active:text-gold-text shadow-sm' 
+                ? 'bg-white text-stone-900 active:bg-gold-soft active:border-gold-line active:text-gold-rich shadow-sm' 
                 : 'bg-stone-50 text-stone-300 cursor-not-allowed'
             }`}
           >

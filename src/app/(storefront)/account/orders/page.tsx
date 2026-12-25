@@ -143,7 +143,7 @@ export default async function AccountOrdersPage({
 
       {!orders || orders.length === 0 ? (
         <div className="text-center py-12 sm:py-16 px-4 bg-white rounded-[5px] border border-line shadow-xs">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[5px] bg-page border border-line text-gold-text flex items-center justify-center mx-auto mb-4">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[5px] bg-page border border-line text-gold-rich flex items-center justify-center mx-auto mb-4">
             <Package className="w-7 h-7 sm:w-8 sm:h-8 opacity-60" />
           </div>
           <h3 className="font-serif text-base sm:text-xl font-bold text-forest">{tx('No Orders Placed Yet')}</h3>
@@ -159,7 +159,7 @@ export default async function AccountOrdersPage({
         </div>
       ) : visibleOrders.length === 0 ? (
         <div className="text-center py-10 sm:py-14 px-4 bg-white rounded-[5px] border border-line shadow-xs">
-          <div className="w-12 h-12 rounded-[5px] bg-page border border-line text-gold-text flex items-center justify-center mx-auto mb-3">
+          <div className="w-12 h-12 rounded-[5px] bg-page border border-line text-gold-rich flex items-center justify-center mx-auto mb-3">
             <Package className="w-6 h-6 opacity-60" />
           </div>
           <h3 className="font-serif text-base sm:text-lg font-bold text-forest">{tx('No orders match your filters')}</h3>
@@ -241,7 +241,7 @@ export default async function AccountOrdersPage({
                   <div className="p-3.5 sm:p-5 lg:p-6 bg-white border-b border-line/80">
                     <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
                       <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-forest flex items-center gap-1.5 sm:gap-2">
-                        <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-text" />
+                        <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-rich" />
                         <span>{tx('Live Delivery Tracker')}</span>
                       </h4>
                       <span className="text-xs font-semibold text-gold-text text-right truncate">
@@ -387,7 +387,7 @@ export default async function AccountOrdersPage({
                     {/* Shipping Address Box */}
                     <div className="p-3.5 sm:p-4 rounded-[5px] bg-page border border-line">
                       <div className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-muted mb-1.5 sm:mb-2">
-                        <MapPin className="w-3.5 h-3.5 text-gold-text" />
+                        <MapPin className="w-3.5 h-3.5 text-gold-rich" />
                         <span>{tx('Delivery Destination')}</span>
                       </div>
                       {shippingAddr ? (

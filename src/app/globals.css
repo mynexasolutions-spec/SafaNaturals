@@ -12,7 +12,8 @@
   --color-gold: #F3BC24;
   --color-gold-light: #F8D25C;
   --color-gold-deep: #C9920F;
-  --color-gold-text: #855D00;
+  --color-gold-rich: #B07F0A; /* golden icons and large prices on light backgrounds */
+  --color-gold-text: #855D00; /* small golden text and links: dark enough to read */
   --color-gold-soft: #FBF0CF;
   --color-gold-line: #EFD98F;
   --color-page: #FAFAF2;
@@ -50,6 +51,13 @@
   --container-pad: clamp(1rem, 3vw, 3rem);
   /* How far the header and footer logos sit to the left of the content edge on laptops and up */
   --logo-shift: clamp(1rem, 2vw, 2.5rem);
+  /* Header logo width. The side menu, footer and sign-in logos are always 80% of it. */
+  --logo-width: min(calc(100vw - 11.5rem), 230px);
+  --logo-width-small: calc(var(--logo-width) * 0.8);
+}
+
+@media (min-width: 1024px) {
+  :root { --logo-width: clamp(165px, 17.5vw, 380px); }
 }
 
 @media (min-width: 640px) {
@@ -62,6 +70,21 @@
 
 @media (min-width: 2560px) {
   :root { --container-max: 2200px; }
+}
+
+/* Golden heading words, shaded like the logo. Large text on light backgrounds only. */
+@utility text-gold-shine {
+  color: var(--color-gold-rich);
+  background-image: linear-gradient(100deg, #A87400 0%, #BD8500 50%, #A87400 100%);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding-inline-end: 0.06em;
+
+  @media (forced-colors: active) {
+    -webkit-text-fill-color: currentColor;
+  }
 }
 
 @utility container-main {

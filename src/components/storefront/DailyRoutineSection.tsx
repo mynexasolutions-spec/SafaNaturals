@@ -11,7 +11,7 @@ export function DailyRoutineSection({ content = HOME_DEFAULTS.routine }: { conte
           <Eyebrow>{content.badge}</Eyebrow>
           <h2 className="mt-3 font-serif text-4xl font-bold leading-[1.08] text-forest">
             {content.titleFirst}
-            <span className="block italic text-gold-text">{content.titleHighlight}</span>
+            <span className="block italic text-gold-shine">{content.titleHighlight}</span>
           </h2>
           <p className="text-base mt-3 max-w-md leading-relaxed text-body">{content.paragraph}</p>
           <Link

@@ -306,8 +306,8 @@ function LoginForm() {
             alt={brand.siteName}
             width={960}
             height={234}
-            sizes="240px"
-            className="mx-auto h-auto w-[clamp(190px,50vw,240px)]"
+            sizes="(max-width: 1024px) 184px, 16vw"
+            className="mx-auto h-auto w-[var(--logo-width-small)]"
             priority
           />
         </Link>

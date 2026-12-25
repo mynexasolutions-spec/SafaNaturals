@@ -85,7 +85,7 @@ export function HomeFaqSection({
               <h2 className="font-serif text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                 {content.titleLine1} <br className="hidden sm:block" />
                 {content.titleLine2}{' '}
-                <span className="relative inline-block text-gold-text">
+                <span className="relative inline-block text-gold-shine">
                   {content.titleHighlight}
                   <svg
                     viewBox="0 0 120 10"
@@ -112,7 +112,7 @@ export function HomeFaqSection({
                     key={`${label}-${index}`}
                     className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/80 px-3 py-1.5 text-xs font-bold text-forest-soft shadow-sm backdrop-blur-sm"
                   >
-                    <Icon className="h-3.5 w-3.5 text-gold-text" />
+                    <Icon className="h-3.5 w-3.5 text-gold-rich" />
                     {label}
                   </span>
                   )
@@ -186,7 +186,7 @@ export function HomeFaqSection({
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
                         isOpen
                           ? 'bg-leaf text-white'
-                          : 'bg-leaf-soft text-forest-soft group-hover:bg-gold-soft group-hover:text-gold-text'
+                          : 'bg-leaf-soft text-forest-soft group-hover:bg-gold-soft group-hover:text-gold-rich'
                       }`}
                     >
                       <Icon className="h-5 w-5" />

@@ -208,7 +208,7 @@ export function ProductTabsSection({
             <div className="lg:col-span-7 space-y-4">
               <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
                 {tx('The Story of')}{" "}
-                <span className="text-gold-text">{productName}</span>
+                <span className="text-gold-shine">{productName}</span>
               </h3>
 
               <div className="text-base text-body leading-relaxed space-y-3 whitespace-pre-wrap font-normal">

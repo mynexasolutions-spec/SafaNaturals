@@ -528,7 +528,7 @@ export function CheckoutClient({
                     </label>
                     {isVerifyingPincode && (
                       <span className="text-xs text-gold-text flex items-center gap-1 font-semibold">
-                        <Loader2 className="w-3 h-3 animate-spin text-gold-text" />
+                        <Loader2 className="w-3 h-3 animate-spin text-gold-rich" />
                         {tx('Verifying Postal Area...')}
                       </span>
                     )}
@@ -689,7 +689,7 @@ export function CheckoutClient({
                 <div className="ml-3 min-w-0 flex-1 sm:ml-4">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <div className="flex items-center gap-2">
-                      <Truck className="w-5 h-5 shrink-0 text-gold-text" />
+                      <Truck className="w-5 h-5 shrink-0 text-gold-rich" />
                       <span className="font-bold text-forest text-base">
                         {tx('Cash on Delivery (COD)')}
                       </span>
@@ -761,7 +761,7 @@ export function CheckoutClient({
           {/* Free Shipping Alert Bar */}
           {!isFreeShipping ? (
             <div className="p-3 bg-surface rounded-[5px] border border-leaf/30 text-xs text-gold-text flex items-center gap-2 font-medium">
-              <Sparkles className="w-4 h-4 text-gold-text shrink-0" />
+              <Sparkles className="w-4 h-4 text-gold-rich shrink-0" />
               <span>
                 {tx('Add')} <strong>₹{amountNeededForFreeShipping}</strong> {tx('more to qualify for')} <strong>{tx('FREE Delivery')}</strong>!
               </span>
@@ -892,7 +892,7 @@ export function CheckoutClient({
               <span>{tx('Pure seeds, no preservatives')}</span>
             </div>
             <div className="flex items-center gap-2">
-              <Truck className="w-4 h-4 text-gold-text shrink-0" />
+              <Truck className="w-4 h-4 text-gold-rich shrink-0" />
               <span>{tx('Cash on Delivery Available Across India')}</span>
             </div>
             <div className="flex items-center gap-2">

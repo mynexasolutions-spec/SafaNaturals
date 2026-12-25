@@ -95,7 +95,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
               disabled={!canScrollLeft}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollLeft 
-                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-rich shadow-sm' 
                   : 'bg-stone-100 text-stone-300 cursor-not-allowed opacity-50'
               }`}
               aria-label="Previous products"
@@ -107,7 +107,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
               disabled={!canScrollRight}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollRight 
-                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-rich shadow-sm' 
                   : 'bg-stone-100 text-stone-300 cursor-not-allowed opacity-50'
               }`}
               aria-label="Next products"
@@ -165,7 +165,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
                     <div className="flex items-center gap-1 mb-2 sm:mb-3 min-h-[20px]">
                       {product.review_count > 0 && product.average_rating > 0 ? (
                         <>
-                          <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-leaf text-gold-text" />
+                          <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-leaf text-gold-rich" />
                           <span className="text-xs sm:text-sm font-medium text-stone-700">{product.average_rating.toFixed(1)}</span>
                           <span className="text-[10px] sm:text-sm text-stone-400 hidden sm:inline">({product.review_count})</span>
                         </>

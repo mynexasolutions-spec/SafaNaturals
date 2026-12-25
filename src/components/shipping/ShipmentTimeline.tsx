@@ -111,7 +111,7 @@ export default function ShipmentTimeline({ tracking }: { tracking: ShipmentTrack
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {tracking.expectedDeliveryDate && !delivered && (
               <div className="flex items-center gap-3 rounded-xl bg-gold-soft/70 px-3.5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-gold-text shadow-xs">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-gold-rich shadow-xs">
                   <Calendar className="h-4.5 w-4.5" />
                 </span>
                 <div className="min-w-0">

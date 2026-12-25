@@ -256,7 +256,7 @@ export function Navbar({
         <nav aria-label="Main" className="container-main grid h-[var(--header-height)] grid-cols-[1fr_auto_1fr] items-center lg:grid-cols-[auto_1fr_auto]">
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text cursor-pointer lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-rich cursor-pointer lg:hidden"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
             aria-expanded={mobileMenuOpen}
@@ -265,7 +265,7 @@ export function Navbar({
           </button>
 
           <Link href="/" onClick={handleHomeClick} aria-label={`${brand.siteName} home`} className="-translate-x-3 lg:-translate-x-[var(--logo-shift)]">
-            <Image src={brand.logoImage} alt={brand.siteName} width={960} height={234} sizes="(max-width: 1024px) 230px, 20vw" priority className="h-auto w-[min(calc(100vw-11.5rem),230px)] lg:w-[clamp(165px,17.5vw,380px)]" />
+            <Image src={brand.logoImage} alt={brand.siteName} width={960} height={234} sizes="(max-width: 1024px) 230px, 20vw" priority className="h-auto w-[var(--logo-width)]" />
           </Link>
 
           <ul className="hidden items-center justify-center gap-1 lg:flex xl:gap-2">
@@ -334,19 +334,19 @@ export function Navbar({
                 setMobileSearchOpen(true)
                 setShowSuggestions(true)
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-rich cursor-pointer"
               aria-label="Search"
             >
               <Search className="h-6 w-6" />
             </button>
-            <Link href="/wishlist" aria-label={`Wishlist, ${wishlistCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text relative !hidden lg:!flex">
+            <Link href="/wishlist" aria-label={`Wishlist, ${wishlistCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-rich relative !hidden lg:!flex">
               <Heart className="h-6 w-6" />
               {wishlistCount > 0 && <CountBadge count={wishlistCount} />}
             </Link>
-            <Link href={isLoggedIn ? '/account' : '/login'} aria-label={isLoggedIn ? 'My account' : 'Sign in'} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text !hidden lg:!flex">
+            <Link href={isLoggedIn ? '/account' : '/login'} aria-label={isLoggedIn ? 'My account' : 'Sign in'} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-rich !hidden lg:!flex">
               <User className="h-6 w-6" />
             </Link>
-            <Link href="/cart" aria-label={`Cart, ${itemCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text relative">
+            <Link href="/cart" aria-label={`Cart, ${itemCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-rich relative">
               <ShoppingCart className="h-6 w-6" />
               <CountBadge count={itemCount} />
             </Link>
@@ -378,7 +378,7 @@ export function Navbar({
               >
                 <button
                   type="submit"
-                  className="absolute left-2.5 p-1 text-gold-text hover:text-forest-soft cursor-pointer"
+                  className="absolute left-2.5 p-1 text-gold-rich hover:text-forest-soft cursor-pointer"
                   title="Search"
                 >
                   <Search className="w-4 h-4" />
@@ -393,7 +393,7 @@ export function Navbar({
                   className="w-full pl-9 pr-9 py-2.5 rounded-[5px] bg-white border border-line text-base text-forest placeholder-muted focus:outline-none focus:ring-2 focus:ring-leaf/25"
                 />
                 {isSearching ? (
-                  <Loader2 className="w-4 h-4 text-gold-text animate-spin absolute right-3 pointer-events-none" />
+                  <Loader2 className="w-4 h-4 text-gold-rich animate-spin absolute right-3 pointer-events-none" />
                 ) : desktopSearchQuery && (
                   <button
                     type="button"
@@ -480,14 +480,14 @@ export function Navbar({
             <div className="relative shrink-0 border-b border-line bg-gradient-to-b from-white to-page px-5 pb-4 pt-5">
               <div className="flex items-center justify-between">
                 <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex flex-col">
-                  <Image src={brand.logoImage} alt={brand.siteName} width={960} height={234} sizes="190px" className="h-auto w-[190px]" />
+                  <Image src={brand.logoImage} alt={brand.siteName} width={960} height={234} sizes="(max-width: 1024px) 184px, 16vw" className="h-auto w-[var(--logo-width-small)]" />
                   <span className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                     {tx('Premium Edible Seeds')}
                   </span>
                 </Link>
                 <button
                   type="button"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-forest shadow-sm transition-all hover:text-gold-text active:scale-90"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-forest shadow-sm transition-all hover:text-gold-rich active:scale-90"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close menu"
                 >
@@ -765,7 +765,7 @@ function CountBadge({ count }: { count: number }) {
 }
 
 const NAV_TONES = {
-  orange: 'bg-gold-soft text-gold-text',
+  orange: 'bg-gold-soft text-gold-rich',
   green: 'bg-leaf-soft text-forest-soft',
   rose: 'bg-rose-50 text-rose-500',
 } as const

@@ -465,7 +465,7 @@ export function CartItemsList({
                 </span>
                 <span className="text-xs text-muted">{tx('Inclusive of all GST & taxes')}</span>
               </div>
-              <span className="text-2xl sm:text-3xl font-extrabold text-gold-text">
+              <span className="text-2xl sm:text-3xl font-extrabold text-gold-rich">
                 ₹{total.toFixed(2)}
               </span>
             </div>
@@ -482,19 +482,19 @@ export function CartItemsList({
           {/* 4 Trust Badges in Cart */}
           <div className="pt-3 border-t border-line grid grid-cols-2 gap-2 text-xs text-body">
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
-              <Lock className="w-4 h-4 text-gold-text shrink-0" />
+              <Lock className="w-4 h-4 text-gold-rich shrink-0" />
               <span className="font-semibold leading-tight">{tx('100% Secure Payment')}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
-              <ShieldCheck className="w-4 h-4 text-gold-text shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-gold-rich shrink-0" />
               <span className="font-semibold leading-tight">{tx('Premium Quality')}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
-              <Truck className="w-4 h-4 text-gold-text shrink-0" />
+              <Truck className="w-4 h-4 text-gold-rich shrink-0" />
               <span className="font-semibold leading-tight">{tx('Pan-India Dispatch')}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
-              <RotateCcw className="w-4 h-4 text-gold-text shrink-0" />
+              <RotateCcw className="w-4 h-4 text-gold-rich shrink-0" />
               <span className="font-semibold leading-tight">{tx('Resealable Pouch')}</span>
             </div>
           </div>

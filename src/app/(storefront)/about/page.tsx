@@ -18,7 +18,7 @@ export default async function AboutPage() {
       <section className="pb-14">
         <div className="container-box">
           <h2 data-reveal="up" className="text-center font-serif text-3xl font-bold text-forest sm:text-5xl">
-            {page.stepsTitleFirst} <span className="italic text-gold-text">{page.stepsTitleHighlight}</span>
+            {page.stepsTitleFirst} <span className="italic text-gold-shine">{page.stepsTitleHighlight}</span>
           </h2>
           <ol data-reveal="each" className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {page.steps.map((step, i) => {

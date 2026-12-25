@@ -54,7 +54,7 @@ function CategoryRow({
       >
         <span
           className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors ${
-            active ? 'bg-white/20 text-white' : 'bg-tint text-gold-text group-hover:bg-white'
+            active ? 'bg-white/20 text-white' : 'bg-tint text-gold-rich group-hover:bg-white'
           }`}
         >
           <Icon className="h-[18px] w-[18px]" />
@@ -144,7 +144,7 @@ export function ShopSidebar({
             <button
               type="button"
               onClick={handleClearSearch}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-gold-text"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-gold-rich"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -221,7 +221,7 @@ export function ShopSidebar({
       {/* 3. Trust & Purity Assurance Widget (Desktop) */}
       <div className="hidden xl:block bg-white rounded-[5px] border border-line p-4 shadow-xs space-y-3.5">
         <div className="flex items-center gap-1.5 text-forest font-serif font-bold text-xs uppercase tracking-wider border-b border-line pb-2">
-          <ShieldCheck className="w-4 h-4 text-gold-text" />
+          <ShieldCheck className="w-4 h-4 text-gold-rich" />
           <span>{tx('Our Purity Guarantee')}</span>
         </div>
 

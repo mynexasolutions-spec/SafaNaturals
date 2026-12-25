@@ -152,7 +152,7 @@ export function AddressForm({
         {/* Modal Header */}
         <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-tint border-b border-line">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[5px] bg-white border border-line text-gold-text flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[5px] bg-white border border-line text-gold-rich flex items-center justify-center shadow-2xs">
               <MapPin className="w-4 h-4" />
             </div>
             <div>

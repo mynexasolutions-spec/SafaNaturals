@@ -300,7 +300,7 @@ export function ReelsSection({
               <span>{content.badge}</span>
             </div>
             <h2 className="mt-3 font-serif text-forest text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">
-              {content.titleFirst} <span className="text-gold-text">{content.titleHighlight}</span>
+              {content.titleFirst} <span className="text-gold-shine">{content.titleHighlight}</span>
             </h2>
             <p className="text-base mx-auto mt-2 max-w-md font-medium leading-relaxed text-body sm:mx-0 ">
               {content.subtitle}

@@ -265,11 +265,11 @@ export default async function ShopPage({
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-forest leading-[1.2]">
             {currentCategoryName ? (
               <>
-                {tx('Shop')} <span className="text-gold-text">{currentCategoryName}</span>
+                {tx('Shop')} <span className="text-gold-shine">{currentCategoryName}</span>
               </>
             ) : (
               <>
-                {shopPage.titleFirst} <span className="text-gold-text">{shopPage.titleHighlight}</span>
+                {shopPage.titleFirst} <span className="text-gold-shine">{shopPage.titleHighlight}</span>
               </>
             )}
           </h1>
@@ -285,7 +285,7 @@ export default async function ShopPage({
               const Icon = resolveHomeIcon(badge.icon, Leaf)
               return (
                 <span key={i} className="inline-flex items-center gap-1.5">
-                  <Icon className={`w-3.5 h-3.5 ${i % 2 ? 'text-gold-text' : 'text-forest-soft'}`} />
+                  <Icon className={`w-3.5 h-3.5 ${i % 2 ? 'text-gold-rich' : 'text-forest-soft'}`} />
                   <span>{badge.label}</span>
                 </span>
               )
@@ -309,7 +309,7 @@ export default async function ShopPage({
                   className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-leaf/50 px-2.5 py-1 text-xs font-semibold text-leaf hover:bg-tint transition-colors shadow-2xs"
                 >
                   <span>{tx('Category:')} {currentCategoryName || categoryFilter}</span>
-                  <X className="w-3.5 h-3.5 text-gold-text" />
+                  <X className="w-3.5 h-3.5 text-gold-rich" />
                 </Link>
               )}
               {searchQuery && (
@@ -318,7 +318,7 @@ export default async function ShopPage({
                   className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-leaf/50 px-2.5 py-1 text-xs font-semibold text-leaf hover:bg-tint transition-colors shadow-2xs"
                 >
                   <span>{tx('Search: “')}{searchQuery}&rdquo;</span>
-                  <X className="w-3.5 h-3.5 text-gold-text" />
+                  <X className="w-3.5 h-3.5 text-gold-rich" />
                 </Link>
               )}
               <Link
@@ -345,7 +345,7 @@ export default async function ShopPage({
           <div className="flex-1 w-full">
             {cardProducts.length === 0 ? (
               <div className="text-center py-16 px-6 bg-white rounded-[5px] border border-line shadow-xs space-y-4">
-                <div className="w-14 h-14 rounded-[5px] bg-tint border border-gold/40 flex items-center justify-center text-gold-text mx-auto shadow-2xs">
+                <div className="w-14 h-14 rounded-[5px] bg-tint border border-gold/40 flex items-center justify-center text-gold-rich mx-auto shadow-2xs">
                   <Sparkles className="w-6 h-6" />
                 </div>
                 <h3 className="font-serif text-xl font-bold text-forest">{tx('No products found')}</h3>

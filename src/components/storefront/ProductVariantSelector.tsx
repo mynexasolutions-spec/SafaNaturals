@@ -126,7 +126,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
       {/* ── Price & Savings Bar (Exact Reference Image Styling) ── */}
       <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[5px] bg-surface border border-line shadow-xs">
         <div className="flex items-center gap-2.5">
-          <span className="text-3xl sm:text-4xl font-extrabold text-gold-text">
+          <span className="text-3xl sm:text-4xl font-extrabold text-gold-rich">
             ₹{selectedVariant?.price}
           </span>
           {hasDiscount && (
@@ -234,7 +234,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             aria-pressed={wishlisted}
             className="inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[5px] border border-line bg-white px-3 text-base font-bold text-forest shadow-xs transition-colors hover:border-leaf/50 hover:bg-tint"
           >
-            <Heart className={`h-5 w-5 ${wishlisted ? 'fill-leaf text-gold-text' : ''}`} />
+            <Heart className={`h-5 w-5 ${wishlisted ? 'fill-leaf text-gold-rich' : ''}`} />
             {wishlisted ? tx('In Wishlist') : tx('Add to Wishlist')}
           </button>
 
@@ -251,7 +251,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             }`}
           >
             {isAdding ? (
-              <Loader2 className="w-4 h-4 animate-spin text-gold-text" />
+              <Loader2 className="w-4 h-4 animate-spin text-gold-rich" />
             ) : addedSuccess ? (
               <>
                 <Check className="tick-pop w-4 h-4" />
@@ -312,7 +312,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
           const Icon = resolveHomeIcon(item.icon, Leaf)
           return (
             <div key={i} className="flex items-center gap-2.5">
-              <Icon className="w-5 h-5 text-gold-text shrink-0" />
+              <Icon className="w-5 h-5 text-gold-rich shrink-0" />
               <div className="text-left leading-tight">
                 <p className="text-xs font-bold text-forest">{item.title}</p>
                 <p className="text-xs text-muted">{item.subtitle.replace('{free shipping}', shipping.ordersAbove)}</p>

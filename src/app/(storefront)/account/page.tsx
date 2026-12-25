@@ -66,7 +66,7 @@ export default async function AccountProfilePage() {
             href="/account/orders"
             className="p-3 sm:p-4 rounded-[5px] bg-page border border-line hover:border-leaf/40 transition-colors group"
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 text-gold-text mb-1">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-gold-rich mb-1">
               <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="text-xs font-bold uppercase tracking-wider text-muted truncate">{tx('Orders')}</span>
             </div>
@@ -79,7 +79,7 @@ export default async function AccountProfilePage() {
             href="/account/addresses"
             className="p-3 sm:p-4 rounded-[5px] bg-page border border-line hover:border-leaf/40 transition-colors group"
           >
-            <div className="flex items-center gap-1.5 sm:gap-2 text-gold-text mb-1">
+            <div className="flex items-center gap-1.5 sm:gap-2 text-gold-rich mb-1">
               <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="text-xs font-bold uppercase tracking-wider text-muted truncate">{tx('Addresses')}</span>
             </div>
@@ -89,8 +89,8 @@ export default async function AccountProfilePage() {
           </Link>
 
           <div className="col-span-2 sm:col-span-1 p-3 sm:p-4 rounded-[5px] bg-page border border-line">
-            <div className="flex items-center gap-1.5 sm:gap-2 text-gold-text mb-1">
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold shrink-0" />
+            <div className="flex items-center gap-1.5 sm:gap-2 text-gold-rich mb-1">
+              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-rich shrink-0" />
               <span className="text-xs font-bold uppercase tracking-wider text-muted">{tx('Security')}</span>
             </div>
             <p className="text-sm sm:text-base lg:text-lg font-bold text-emerald-800 mt-1 sm:mt-2 flex items-center gap-1">
@@ -107,7 +107,7 @@ export default async function AccountProfilePage() {
         {/* Left Column: Edit Profile Form (7 cols) */}
         <div className="lg:col-span-7 bg-white rounded-[5px] border border-line p-4 sm:p-6 lg:p-8 shadow-xs">
           <div className="flex items-center gap-2 mb-4 sm:mb-6 border-b border-line pb-3 sm:pb-4">
-            <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-gold-text" />
+            <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-gold-rich" />
             <h2 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-forest">
               {tx('Edit Profile Information')}
             </h2>
@@ -127,7 +127,7 @@ export default async function AccountProfilePage() {
           <div className="bg-white rounded-[5px] border border-line p-4 sm:p-5 lg:p-6 shadow-xs">
             <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4 border-b border-line pb-2.5 sm:pb-3">
               <div className="flex items-center gap-2">
-                <MapPin className="w-4 h-4 text-gold-text" />
+                <MapPin className="w-4 h-4 text-gold-rich" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-forest">
                   {tx('Default Delivery Address')}
                 </h3>
@@ -172,7 +172,7 @@ export default async function AccountProfilePage() {
                 className="flex items-center justify-between py-2.5 text-forest hover:text-gold-text font-semibold transition-colors"
               >
                 <div className="flex items-center gap-2.5">
-                  <Package className="w-4 h-4 text-gold" />
+                  <Package className="w-4 h-4 text-gold-rich" />
                   <span>{tx('Track Package Delivery')}</span>
                 </div>
               </Link>
@@ -182,7 +182,7 @@ export default async function AccountProfilePage() {
                 className="flex items-center justify-between py-2.5 text-forest hover:text-gold-text font-semibold transition-colors"
               >
                 <div className="flex items-center gap-2.5">
-                  <Store className="w-4 h-4 text-gold" />
+                  <Store className="w-4 h-4 text-gold-rich" />
                   <span>{tx('Browse Seeds')}</span>
                 </div>
               </Link>

@@ -27,7 +27,7 @@ export const SITE_DEFAULTS = {
     pinCode: '465691',
     workingHours: 'Monday to Saturday, 9 AM to 7 PM',
     instagramLink: 'https://www.instagram.com/safanaturals_/',
-    facebookLink: '',
+    facebookLink: 'https://www.facebook.com/profile.php?id=61597778528618',
     youtubeLink: '',
   },
 
