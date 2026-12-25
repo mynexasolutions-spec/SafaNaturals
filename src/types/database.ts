@@ -1,4 +1,4 @@
-// Database type definitions for SAFA Naturals
+// Database type definitions for SAFA NATURALS
 // These types mirror the Supabase database schema
 
 export type UserRole = 'customer' | 'admin'

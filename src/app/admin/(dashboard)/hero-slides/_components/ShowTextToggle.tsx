@@ -31,7 +31,7 @@ export function ShowTextToggle({ initialShowText }: { initialShowText: boolean }
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-4 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-text">
             <Type className="h-4 w-4" />
           </span>
           <div>

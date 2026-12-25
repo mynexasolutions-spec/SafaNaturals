@@ -81,7 +81,7 @@ export default function ProductInfoEditor({
         <button
           type="button"
           onClick={addItem}
-          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-medium text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+          className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 text-xs font-medium text-gold-text hover:bg-gold-soft rounded-lg transition-colors"
         >
           <Plus className="w-3.5 h-3.5" />
           Add Row
@@ -111,15 +111,15 @@ export default function ProductInfoEditor({
               value={item.label}
               onChange={(e) => updateItem(index, 'label', e.target.value)}
               placeholder="Label (e.g. Brand)"
-              className="w-full min-w-0 px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all"
+              className="w-full min-w-0 px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all"
             />
             <input
               type="text"
               maxLength={1000}
               value={item.value}
               onChange={(e) => updateItem(index, 'value', e.target.value)}
-              placeholder="Value (e.g. SAFA Naturals)"
-              className="w-full min-w-0 px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all"
+              placeholder="Value (e.g. SAFA NATURALS)"
+              className="w-full min-w-0 px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all"
             />
             </div>
             <button

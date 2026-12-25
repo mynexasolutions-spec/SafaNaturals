@@ -78,58 +78,58 @@ export default async function CheckoutSuccessPage({
   }
 
   return (
-    <div className="bg-[#FDF6EF] py-16 sm:py-24 min-h-screen flex items-center justify-center relative overflow-x-clip">
+    <div className="bg-page py-16 sm:py-24 min-h-screen flex items-center justify-center relative overflow-x-clip">
       {/* ── Ambient Background Lighting Gradients ── */}
       <div
         className="absolute inset-0 pointer-events-none select-none z-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 50% 10%, rgba(240, 152, 25, 0.08) 0%, transparent 45%),
-            radial-gradient(circle at 92% 15%, rgba(224, 123, 12, 0.06) 0%, transparent 35%),
-            radial-gradient(circle at 8% 85%, rgba(30,18,13, 0.06) 0%, transparent 40%)
+            radial-gradient(circle at 50% 10%, rgba(243,188,36, 0.08) 0%, transparent 45%),
+            radial-gradient(circle at 92% 15%, rgba(243,188,36, 0.06) 0%, transparent 35%),
+            radial-gradient(circle at 8% 85%, rgba(11,61,11, 0.06) 0%, transparent 40%)
           `,
         }}
       />
 
       <div className="max-w-xl w-full mx-auto px-4 sm:px-6 relative z-10">
-        <div className="bg-white rounded-[5px] border border-[#EDE4D9] p-7 sm:p-10 text-center shadow-[0_4px_24px_rgba(30,18,13,0.05)]">
+        <div className="bg-white rounded-[5px] border border-line p-7 sm:p-10 text-center shadow-[0_4px_24px_rgba(11,61,11,0.05)]">
           
           {/* Brand Logo & Success Badge */}
           <div className="relative mx-auto w-20 h-20 mb-6 flex items-center justify-center">
-            <div className="w-20 h-20 rounded-[5px] overflow-hidden border border-[#EDE4D9] bg-[#FDF6EF] shadow-xs flex items-center justify-center">
+            <div className="w-20 h-20 rounded-[5px] overflow-hidden border border-line bg-page shadow-xs flex items-center justify-center">
               <Image
-                src="/images/safa/icon.png"
-                alt="SAFA Naturals Logo"
+                src="/images/safa/leaf-icon.png"
+                alt="SAFA NATURALS Logo"
                 width={64}
                 height={64}
                 className="object-contain p-1"
               />
             </div>
-            <div className="absolute -bottom-2 -right-2 w-7 h-7 rounded-[5px] bg-[#3A2015] text-white flex items-center justify-center shadow-md ring-2 ring-white">
+            <div className="absolute -bottom-2 -right-2 w-7 h-7 rounded-[5px] bg-forest-soft text-white flex items-center justify-center shadow-md ring-2 ring-white">
               <Check className="w-4 h-4 text-white" />
             </div>
           </div>
 
           {/* Success Pill Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EBF3ED] border border-[#CFE3D3] text-[#3A2015] text-xs font-bold uppercase tracking-wider mb-3">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#3A2015]" />
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-bold uppercase tracking-wider mb-3">
+            <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
             <span>ORDER PLACED SUCCESSFULLY</span>
           </div>
 
-          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-[#1E120D] mb-2">
+          <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-forest mb-2">
             Thank You for Your Order!
           </h1>
           
-          <p className="text-base text-[#615147] mb-6 leading-relaxed max-w-md mx-auto">
+          <p className="text-base text-muted mb-6 leading-relaxed max-w-md mx-auto">
             Your order has been received and is being prepared with utmost hygiene and care.
           </p>
 
           {orderNumber && (
-            <div className="bg-[#FDF6EF] border border-[#EDE4D9] rounded-[5px] p-4 mb-6 flex flex-col items-center justify-center">
-              <span className="text-xs font-bold text-[#7A6458] uppercase tracking-widest mb-1">
+            <div className="bg-page border border-line rounded-[5px] p-4 mb-6 flex flex-col items-center justify-center">
+              <span className="text-xs font-bold text-muted uppercase tracking-widest mb-1">
                 Order Reference Number
               </span>
-              <span className="text-xl sm:text-2xl font-mono font-extrabold text-[#1E120D] tracking-wider">
+              <span className="text-xl sm:text-2xl font-mono font-extrabold text-forest tracking-wider">
                 {orderNumber}
               </span>
             </div>
@@ -137,26 +137,26 @@ export default async function CheckoutSuccessPage({
 
           {/* Payment details */}
           {payment && (
-            <div className="bg-white border border-[#EDE4D9] rounded-[5px] p-4 mb-6 text-left">
+            <div className="bg-white border border-line rounded-[5px] p-4 mb-6 text-left">
               <div className="flex items-center gap-2 mb-3">
                 {payment.isCod ? (
-                  <Banknote className="w-4 h-4 text-[#9A5F08]" />
+                  <Banknote className="w-4 h-4 text-gold-text" />
                 ) : (
-                  <CreditCard className="w-4 h-4 text-[#9A5F08]" />
+                  <CreditCard className="w-4 h-4 text-gold-text" />
                 )}
-                <span className="text-xs font-bold text-[#7A6458] uppercase tracking-widest">Payment details</span>
+                <span className="text-xs font-bold text-muted uppercase tracking-widest">Payment details</span>
               </div>
 
               <dl className="space-y-2.5 text-xs sm:text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-[#6E5951]">Status</dt>
+                  <dt className="text-muted">Status</dt>
                   <dd>
                     {payment.isCod ? (
                       <span className="inline-flex px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
                         Pay on delivery
                       </span>
                     ) : payment.paid ? (
-                      <span className="inline-flex px-2 py-0.5 rounded-full bg-[#EBF3ED] border border-[#CFE3D3] text-[#3A2015] text-xs font-bold">
+                      <span className="inline-flex px-2 py-0.5 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-bold">
                         Paid
                       </span>
                     ) : (
@@ -168,21 +168,21 @@ export default async function CheckoutSuccessPage({
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-[#6E5951]">{payment.isCod ? 'Amount to pay' : 'Amount'}</dt>
-                  <dd className="font-extrabold text-[#9A5F08]">₹{payment.total.toLocaleString('en-IN')}</dd>
+                  <dt className="text-muted">{payment.isCod ? 'Amount to pay' : 'Amount'}</dt>
+                  <dd className="font-extrabold text-gold-text">₹{payment.total.toLocaleString('en-IN')}</dd>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-[#6E5951]">Method</dt>
-                  <dd className="font-semibold text-[#1E120D] text-right">
+                  <dt className="text-muted">Method</dt>
+                  <dd className="font-semibold text-forest text-right">
                     {payment.isCod ? 'Cash on Delivery' : payment.method ? `${payment.method} (Razorpay)` : 'Online (Razorpay)'}
                   </dd>
                 </div>
 
                 {payment.paidAt && (
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="text-[#6E5951]">Paid on</dt>
-                    <dd className="font-semibold text-[#1E120D] text-right">
+                    <dt className="text-muted">Paid on</dt>
+                    <dd className="font-semibold text-forest text-right">
                       {new Date(payment.paidAt).toLocaleString('en-IN', {
                         day: 'numeric',
                         month: 'short',
@@ -196,7 +196,7 @@ export default async function CheckoutSuccessPage({
 
                 {payment.paymentId && (
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-[#6E5951] shrink-0">Payment ID</dt>
+                    <dt className="text-muted shrink-0">Payment ID</dt>
                     <dd className="text-right min-w-0">
                       <CopyText value={payment.paymentId} />
                     </dd>
@@ -207,9 +207,9 @@ export default async function CheckoutSuccessPage({
           )}
 
           {/* Delivery Note */}
-          <div className="p-3.5 bg-[#EBF3ED] border border-[#CFE3D3] rounded-[5px] mb-8 flex items-center gap-3 text-left">
-            <Truck className="w-5 h-5 text-[#3A2015] shrink-0" />
-            <p className="text-base text-[#3A2015] leading-relaxed">
+          <div className="p-3.5 bg-leaf-soft border border-leaf-line rounded-[5px] mb-8 flex items-center gap-3 text-left">
+            <Truck className="w-5 h-5 text-forest-soft shrink-0" />
+            <p className="text-base text-forest-soft leading-relaxed">
               <strong>Doorstep Delivery:</strong> Your freshly packed seeds will be dispatched soon. Expected delivery is within 2 to 5 business days.
             </p>
           </div>
@@ -218,16 +218,16 @@ export default async function CheckoutSuccessPage({
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link 
               href="/shop"
-              className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-[#9A5F08] hover:bg-[#8F5806] text-white font-bold text-xs sm:text-sm rounded-[5px] shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-leaf hover:bg-forest text-white font-bold text-xs sm:text-sm rounded-[5px] shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
             >
               <span>Continue Shopping</span>
             </Link>
 
             <Link 
               href="/account/orders"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-[#1E120D] font-bold text-xs sm:text-sm rounded-[5px] border border-[#EDE4D9] hover:border-[#1E120D]/40 hover:bg-[#FDF6EF] transition-all"
+              className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-forest font-bold text-xs sm:text-sm rounded-[5px] border border-line hover:border-forest/40 hover:bg-page transition-all"
             >
-              <Package className="w-4 h-4 text-[#1E120D]" />
+              <Package className="w-4 h-4 text-forest" />
               <span>View My Orders</span>
             </Link>
           </div>

@@ -51,7 +51,7 @@ export default function AdminSidebar() {
       {mobileOpen && (
         <div
           onClick={() => setMobileOpen(false)}
-          className="fixed inset-0 bg-[#1E120D]/40 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
+          className="fixed inset-0 bg-forest/40 backdrop-blur-xs z-40 lg:hidden transition-opacity duration-300"
           aria-hidden="true"
         />
       )}
@@ -59,7 +59,7 @@ export default function AdminSidebar() {
       {/* Sidebar Aside (Clean modern warm aesthetic, zero pitch black) */}
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-[#EDE4D9] transition-all duration-300 ease-in-out shrink-0 shadow-xs
+          fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-line transition-all duration-300 ease-in-out shrink-0 shadow-xs
           lg:static lg:translate-x-0
           ${mobileOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}
           ${collapsed ? 'lg:w-[72px]' : 'lg:w-64'}
@@ -67,12 +67,12 @@ export default function AdminSidebar() {
         `}
       >
         {/* Brand Header */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[#EDE4D9] shrink-0 bg-[#FDF6EF]/60">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-line shrink-0 bg-page/60">
           <div className="flex items-center gap-2.5 overflow-hidden">
-            <div className="relative w-9 h-9 rounded-[5px] overflow-hidden border border-[#EDE4D9] shrink-0 shadow-2xs bg-[#FDF6EF] flex items-center justify-center p-0.5">
+            <div className="relative w-9 h-9 rounded-[5px] overflow-hidden border border-line shrink-0 shadow-2xs bg-page flex items-center justify-center p-0.5">
               <Image
-                src="/images/safa/icon.png"
-                alt="SAFA Naturals Logo"
+                src="/images/safa/leaf-icon.png"
+                alt="SAFA NATURALS Logo"
                 fill
                 className="object-contain p-0.5"
                 sizes="36px"
@@ -80,10 +80,10 @@ export default function AdminSidebar() {
             </div>
             {(!collapsed || mobileOpen) && (
               <div className="overflow-hidden">
-                <p className="font-serif text-[#1E120D] font-bold text-sm leading-tight truncate">
-                  SAFA Naturals
+                <p className="font-serif text-forest font-bold text-sm leading-tight truncate">
+                  SAFA NATURALS
                 </p>
-                <p className="text-[#A9690A] text-[11px] font-semibold tracking-wider uppercase truncate">
+                <p className="text-gold-text text-[11px] font-semibold tracking-wider uppercase truncate">
                   Admin Panel
                 </p>
               </div>
@@ -93,7 +93,7 @@ export default function AdminSidebar() {
           {/* Mobile Close Button */}
           <button
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden p-1.5 text-[#7A6458] hover:text-[#1E120D] rounded-[5px] hover:bg-[#FDF6EF] transition-colors"
+            className="lg:hidden p-1.5 text-muted hover:text-forest rounded-[5px] hover:bg-page transition-colors"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -117,15 +117,15 @@ export default function AdminSidebar() {
                 title={collapsed && !mobileOpen ? item.label : undefined}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-[5px] text-xs sm:text-sm font-semibold transition-all duration-200 group ${
                   isActive
-                    ? 'bg-[#FFF8F2] text-[#A9690A] border-l-4 border-[#A9690A] shadow-2xs'
-                    : 'text-[#615147] hover:text-[#1E120D] hover:bg-[#FDF6EF]'
+                    ? 'bg-surface text-leaf border-l-4 border-leaf shadow-2xs'
+                    : 'text-muted hover:text-forest hover:bg-page'
                 }`}
               >
                 <Icon
                   className={`w-4.5 h-4.5 shrink-0 ${
                     isActive
-                      ? 'text-[#A9690A]'
-                      : 'text-[#8C766E] group-hover:text-[#1E120D]'
+                      ? 'text-gold-text'
+                      : 'text-muted group-hover:text-forest'
                   }`}
                 />
                 {(!collapsed || mobileOpen) && <span className="truncate">{item.label}</span>}
@@ -135,10 +135,10 @@ export default function AdminSidebar() {
         </nav>
 
         {/* Desktop Collapse Toggle */}
-        <div className="hidden lg:block p-3 border-t border-[#EDE4D9] bg-[#FDF6EF]/40">
+        <div className="hidden lg:block p-3 border-t border-line bg-page/40">
           <button
             onClick={() => setCollapsed((prev) => !prev)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[5px] text-[#7A6458] hover:text-[#1E120D] hover:bg-[#FDF6EF] border border-transparent hover:border-[#EDE4D9] transition-all duration-200 text-xs font-semibold"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-[5px] text-muted hover:text-forest hover:bg-page border border-transparent hover:border-line transition-all duration-200 text-xs font-semibold"
           >
             {collapsed ? (
               <span>Open</span>

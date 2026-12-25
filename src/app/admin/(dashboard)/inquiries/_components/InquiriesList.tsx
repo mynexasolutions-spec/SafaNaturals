@@ -68,13 +68,13 @@ export function InquiriesList({ initialInquiries }: { initialInquiries: any[] })
           <div 
             key={inquiry.id} 
             className={`bg-white rounded-2xl border transition-all overflow-hidden ${
-              isUnread ? 'border-orange-200 shadow-sm' : 'border-stone-200'
+              isUnread ? 'border-gold-line shadow-sm' : 'border-stone-200'
             }`}
           >
             {/* Header Row */}
             <div 
               className={`flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 cursor-pointer hover:bg-stone-50 transition-colors ${
-                isUnread ? 'bg-orange-50/30' : ''
+                isUnread ? 'bg-gold-soft/30' : ''
               }`}
               onClick={() => {
                 setExpandedId(isExpanded ? null : inquiry.id)
@@ -82,7 +82,7 @@ export function InquiriesList({ initialInquiries }: { initialInquiries: any[] })
               }}
             >
               <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                <div className={`shrink-0 p-2 rounded-full ${isUnread ? 'bg-orange-100 text-orange-600' : 'bg-stone-100 text-stone-400'}`}>
+                <div className={`shrink-0 p-2 rounded-full ${isUnread ? 'bg-gold-soft text-gold-text' : 'bg-stone-100 text-stone-400'}`}>
                   {isUnread ? <MessageSquare className="w-5 h-5 fill-current" /> : <Mail className="w-5 h-5" />}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -91,7 +91,7 @@ export function InquiriesList({ initialInquiries }: { initialInquiries: any[] })
                       {inquiry.name || `${inquiry.first_name || ''} ${inquiry.last_name || ''}`.trim() || 'Anonymous Customer'}
                     </p>
                     {isUnread && (
-                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-[10px] font-bold uppercase tracking-wider">
+                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-gold-soft text-gold-text text-[10px] font-bold uppercase tracking-wider">
                         New
                       </span>
                     )}
@@ -198,12 +198,12 @@ export function InquiriesList({ initialInquiries }: { initialInquiries: any[] })
 
               <div className="space-y-4 overflow-y-auto p-4 sm:p-5">
                 <div className="space-y-2 text-sm">
-                  <a href={`mailto:${viewing.email}`} className="flex items-center gap-2 break-all font-medium text-stone-800 hover:text-orange-600">
+                  <a href={`mailto:${viewing.email}`} className="flex items-center gap-2 break-all font-medium text-stone-800 hover:text-gold-text">
                     <Mail className="h-4 w-4 shrink-0 text-stone-400" />
                     {viewing.email}
                   </a>
                   {viewing.phone && (
-                    <a href={`tel:${viewing.phone}`} className="flex items-center gap-2 font-medium text-stone-800 hover:text-orange-600">
+                    <a href={`tel:${viewing.phone}`} className="flex items-center gap-2 font-medium text-stone-800 hover:text-gold-text">
                       <Phone className="h-4 w-4 shrink-0 text-stone-400" />
                       {viewing.phone}
                     </a>

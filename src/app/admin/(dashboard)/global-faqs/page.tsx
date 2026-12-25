@@ -2,7 +2,7 @@ import { getGlobalFaqs, getGlobalFaqUsage } from '@/actions/global_faqs'
 import { GlobalFaqsEditor } from '@/components/admin/GlobalFaqsEditor'
 
 export const metadata = {
-  title: 'Global FAQs | SAFA Naturals Admin',
+  title: 'Global FAQs | SAFA NATURALS Admin',
 }
 
 export const dynamic = 'force-dynamic'

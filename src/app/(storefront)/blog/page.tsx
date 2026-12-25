@@ -23,9 +23,9 @@ export default function BlogPage() {
                   <Image src={post.image} alt="" fill sizes="(max-width: 640px) 100vw, 380px" className="object-cover object-[center_30%] transition-transform duration-700 group-hover:scale-105" />
                 </span>
                 <span className="block p-6">
-                  <span className="text-sm font-semibold text-[#8F5806]">{post.readTime}</span>
-                  <span className="mt-1.5 block font-serif text-2xl font-bold leading-tight text-[#1E120D]">{post.title}</span>
-                  <span className="mt-2 block leading-relaxed text-[#4A352B]">{post.excerpt}</span>
+                  <span className="text-sm font-semibold text-gold-text">{post.readTime}</span>
+                  <span className="mt-1.5 block font-serif text-2xl font-bold leading-tight text-forest">{post.title}</span>
+                  <span className="mt-2 block leading-relaxed text-body">{post.excerpt}</span>
                 </span>
               </Link>
             </li>

@@ -15,6 +15,7 @@ import {
   Sprout,
 } from "lucide-react";
 import { submitReview } from "@/actions/reviews";
+import { CONTACT } from "@/lib/seo";
 
 type ProductTabsSectionProps = {
   productId: string;
@@ -134,10 +135,10 @@ export function ProductTabsSection({
   return (
     <div
       id="reviews"
-      className="mt-10 sm:mt-16 bg-white rounded-[5px] border border-[#EDE4D9] shadow-sm overflow-hidden scroll-mt-[calc(var(--header-height)+1rem)]"
+      className="mt-10 sm:mt-16 bg-white rounded-[5px] border border-line shadow-sm overflow-hidden scroll-mt-[calc(var(--header-height)+1rem)]"
     >
       {/* ─── Tab Navigation Bar (Exact Reference Image Pill Styling) ─── */}
-      <div className="border-b border-[#EDE4D9] bg-[#FDF6EF] px-3 sm:px-6">
+      <div className="border-b border-line bg-page px-3 sm:px-6">
         <div className="flex items-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-2.5 sm:py-3.5">
           {/* About & Origin */}
           <button
@@ -145,8 +146,8 @@ export function ProductTabsSection({
             onClick={() => setActiveTab("about")}
             className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-[5px] text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "about"
-                ? "bg-[#9A5F08] text-white shadow-xs"
-                : "text-[#6E5951] hover:text-[#1E120D] hover:bg-white/80"
+                ? "bg-leaf text-white shadow-xs"
+                : "text-muted hover:text-forest hover:bg-white/80"
             }`}
           >
             <Leaf className="w-4 h-4 fill-current/20" />
@@ -159,8 +160,8 @@ export function ProductTabsSection({
             onClick={() => setActiveTab("specs")}
             className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-[5px] text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "specs"
-                ? "bg-[#9A5F08] text-white shadow-xs"
-                : "text-[#6E5951] hover:text-[#1E120D] hover:bg-white/80"
+                ? "bg-leaf text-white shadow-xs"
+                : "text-muted hover:text-forest hover:bg-white/80"
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -173,8 +174,8 @@ export function ProductTabsSection({
             onClick={() => setActiveTab("faqs")}
             className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-[5px] text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "faqs"
-                ? "bg-[#9A5F08] text-white shadow-xs"
-                : "text-[#6E5951] hover:text-[#1E120D] hover:bg-white/80"
+                ? "bg-leaf text-white shadow-xs"
+                : "text-muted hover:text-forest hover:bg-white/80"
             }`}
           >
             <HelpCircle className="w-4 h-4" />
@@ -187,8 +188,8 @@ export function ProductTabsSection({
             onClick={() => setActiveTab("reviews")}
             className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-[5px] text-xs sm:text-sm font-bold whitespace-nowrap transition-all cursor-pointer ${
               activeTab === "reviews"
-                ? "bg-[#9A5F08] text-white shadow-xs"
-                : "text-[#6E5951] hover:text-[#1E120D] hover:bg-white/80"
+                ? "bg-leaf text-white shadow-xs"
+                : "text-muted hover:text-forest hover:bg-white/80"
             }`}
           >
             <Star className="w-4 h-4 fill-current/20" />
@@ -203,24 +204,24 @@ export function ProductTabsSection({
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Product Story & Pure Tradition Callout */}
             <div className="lg:col-span-7 space-y-4">
-              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-[#1E120D]">
+              <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
                 The Story of{" "}
-                <span className="text-[#9A5F08]">{productName}</span>
+                <span className="text-gold-text">{productName}</span>
               </h3>
 
-              <div className="text-base text-[#5A433B] leading-relaxed space-y-3 whitespace-pre-wrap font-normal">
+              <div className="text-base text-body leading-relaxed space-y-3 whitespace-pre-wrap font-normal">
                 {description ||
                   shortDescription ||
-                  `${productName} from SAFA Naturals, with nothing added.`}
+                  `${productName} from SAFA NATURALS, with nothing added.`}
               </div>
 
               {/* Pure Tradition Highlight Callout Banner */}
-              <div className="p-4 sm:p-5 rounded-[5px] bg-[#FFF8F2] border border-[#E9A93A]/35 text-[#8A5A12] text-xs sm:text-sm font-medium flex items-start gap-3.5 mt-5 shadow-2xs">
-                <div className="w-8 h-8 rounded-full bg-[#EAF5ED] text-[#5B7A1F] flex items-center justify-center shrink-0 mt-0.5">
-                  <Leaf className="w-4 h-4 fill-[#5B7A1F]/20" />
+              <div className="p-4 sm:p-5 rounded-[5px] bg-surface border border-gold/35 text-gold-text text-xs sm:text-sm font-medium flex items-start gap-3.5 mt-5 shadow-2xs">
+                <div className="w-8 h-8 rounded-full bg-leaf-soft text-leaf flex items-center justify-center shrink-0 mt-0.5">
+                  <Leaf className="w-4 h-4 fill-leaf/20" />
                 </div>
-                <p className="text-base leading-relaxed text-[#6B4B28]">
-                  <strong className="text-[#9A5F08] font-extrabold">
+                <p className="text-base leading-relaxed text-gold-text">
+                  <strong className="text-gold-text font-extrabold">
                     Good to know:
                   </strong>{" "}
                   Seeds are a natural product, so colour and size can vary a little
@@ -232,53 +233,53 @@ export function ProductTabsSection({
             {/* Right Column: 4 Content-Driven Icon Cards */}
             <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 sm:gap-3">
               {/* Card 1: Hygienically Packed */}
-              <div className="bg-[#FDF6EF] rounded-[5px] border border-[#EDE4D9] p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-[#9A5F08]/40 hover:bg-white transition-all">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-[#FFF4E6] border border-[#9A5F08]/25 flex items-center justify-center text-[#9A5F08] mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
+              <div className="bg-page rounded-[5px] border border-line p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-leaf/40 hover:bg-white transition-all">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-gold-soft border border-leaf/25 flex items-center justify-center text-leaf mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
                   <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <span className="block text-xs font-bold text-[#1E120D] leading-tight">
+                <span className="block text-xs font-bold text-forest leading-tight">
                   Hygienically Packed
                 </span>
-                <span className="block text-xs text-[#7A6458] mt-1 leading-tight">
+                <span className="block text-xs text-muted mt-1 leading-tight">
                   Sealed &amp; Resealable
                 </span>
               </div>
 
               {/* Card 2: 100% Pure */}
-              <div className="bg-[#FDF6EF] rounded-[5px] border border-[#EDE4D9] p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-[#5B7A1F]/40 hover:bg-white transition-all">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-[#EAF5ED] border border-[#5B7A1F]/25 flex items-center justify-center text-[#5B7A1F] mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
-                  <Leaf className="w-5 h-5 sm:w-6 sm:h-6 fill-[#5B7A1F]/20" />
+              <div className="bg-page rounded-[5px] border border-line p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-leaf/40 hover:bg-white transition-all">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-leaf-soft border border-leaf/25 flex items-center justify-center text-leaf mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
+                  <Leaf className="w-5 h-5 sm:w-6 sm:h-6 fill-leaf/20" />
                 </div>
-                <span className="block text-xs font-bold text-[#1E120D] leading-tight">
+                <span className="block text-xs font-bold text-forest leading-tight">
                   100% Pure
                 </span>
-                <span className="block text-xs text-[#7A6458] mt-1 leading-tight">
+                <span className="block text-xs text-muted mt-1 leading-tight">
                   Zero Artificial Colors
                 </span>
               </div>
 
               {/* Card 3: Farm Origin */}
-              <div className="bg-[#FDF6EF] rounded-[5px] border border-[#EDE4D9] p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-[#9A5F08]/40 hover:bg-white transition-all">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-[#FAF3EB] border border-[#9A5F08]/25 flex items-center justify-center text-[#9A5F08] mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
+              <div className="bg-page rounded-[5px] border border-line p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-leaf/40 hover:bg-white transition-all">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-tint border border-leaf/25 flex items-center justify-center text-leaf mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
                   <Sprout className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <span className="block text-xs font-bold text-[#1E120D] leading-tight">
+                <span className="block text-xs font-bold text-forest leading-tight">
                   Farm Origin
                 </span>
-                <span className="block text-xs text-[#7A6458] mt-1 leading-tight">
+                <span className="block text-xs text-muted mt-1 leading-tight">
                   Trusted Farms
                 </span>
               </div>
 
               {/* Card 4: Premium Grade */}
-              <div className="bg-[#FDF6EF] rounded-[5px] border border-[#EDE4D9] p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-[#9A5F08]/40 hover:bg-white transition-all">
-                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-[#FAF3E8] border border-[#9A5F08]/25 flex items-center justify-center text-[#9A5F08] mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
+              <div className="bg-page rounded-[5px] border border-line p-3 sm:p-3.5 text-center flex flex-col items-center justify-center shadow-2xs group hover:shadow-xs hover:border-leaf/40 hover:bg-white transition-all">
+                <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-[5px] bg-tint border border-leaf/25 flex items-center justify-center text-leaf mb-2 sm:mb-2.5 shadow-2xs group-hover:scale-110 transition-transform duration-300">
                   <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
-                <span className="block text-xs font-bold text-[#1E120D] leading-tight">
+                <span className="block text-xs font-bold text-forest leading-tight">
                   Premium Grade
                 </span>
-                <span className="block text-xs text-[#7A6458] mt-1 leading-tight">
+                <span className="block text-xs text-muted mt-1 leading-tight">
                   Clean, Whole Seeds
                 </span>
               </div>
@@ -291,26 +292,26 @@ export function ProductTabsSection({
       {activeTab === "specs" && (
         <div className="p-6 sm:p-8 lg:p-10 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
-            <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#1E120D]">
+            <h3 className="font-serif text-xl sm:text-2xl font-bold text-forest">
               Product Specifications &amp; Quality
             </h3>
-            <span className="text-xs text-[#9A5F08] font-semibold bg-[#FAF3EB] px-3 py-1 rounded-[5px] border border-[#E9A93A]/30">
+            <span className="text-xs text-gold-text font-semibold bg-tint px-3 py-1 rounded-[5px] border border-gold/30">
               Product Details
             </span>
           </div>
 
-          <div className="overflow-hidden bg-white border border-[#EDE4D9] rounded-[5px] shadow-xs">
-            <table className="min-w-full divide-y divide-[#EDE4D9]">
-              <tbody className="divide-y divide-[#EDE4D9]">
+          <div className="overflow-hidden bg-white border border-line rounded-[5px] shadow-xs">
+            <table className="min-w-full divide-y divide-line">
+              <tbody className="divide-y divide-line">
                 {displaySpecs.map((spec, index) => (
                   <tr
                     key={spec.label || index}
-                    className={index % 2 === 0 ? "bg-white" : "bg-[#FDF6EF]"}
+                    className={index % 2 === 0 ? "bg-white" : "bg-page"}
                   >
-                    <td className="py-3.5 pl-4 sm:pl-6 pr-3 text-xs sm:text-sm font-bold text-[#1E120D] w-2/5 sm:w-1/3 border-r border-[#EDE4D9]">
+                    <td className="py-3.5 pl-4 sm:pl-6 pr-3 text-xs sm:text-sm font-bold text-forest w-2/5 sm:w-1/3 border-r border-line">
                       {spec.label}
                     </td>
-                    <td className="px-4 sm:px-6 py-3.5 text-xs sm:text-sm text-[#5A433B] font-medium whitespace-pre-wrap">
+                    <td className="px-4 sm:px-6 py-3.5 text-xs sm:text-sm text-body font-medium whitespace-pre-wrap">
                       {spec.value}
                     </td>
                   </tr>
@@ -326,10 +327,10 @@ export function ProductTabsSection({
         <div className="p-6 sm:p-8 lg:p-10 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#1E120D]">
+              <h3 className="font-serif text-xl sm:text-2xl font-bold text-forest">
                 Frequently Asked Questions
               </h3>
-              <p className="text-xs sm:text-sm text-[#6E5951] mt-0.5">
+              <p className="text-xs sm:text-sm text-muted mt-0.5">
                 Everything you need to know about this product, how to use it
                 shelf life, and storage.
               </p>
@@ -343,23 +344,23 @@ export function ProductTabsSection({
                 return (
                   <div
                     key={faq.id}
-                    className="border border-[#EDE4D9] rounded-[5px] overflow-hidden bg-white shadow-xs transition-all"
+                    className="border border-line rounded-[5px] overflow-hidden bg-white shadow-xs transition-all"
                   >
                     <button
                       type="button"
                       onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
                       className="w-full flex items-center justify-between p-4 sm:p-5 text-left group cursor-pointer"
                     >
-                      <span className="text-sm sm:text-base font-bold text-[#1E120D] group-hover:text-[#9A5F08] transition-colors pr-4">
+                      <span className="text-sm sm:text-base font-bold text-forest group-hover:text-gold-text transition-colors pr-4">
                         {faq.question}
                       </span>
-                      <span aria-hidden="true" className="shrink-0 text-xl leading-none text-[#9A5F08]">
+                      <span aria-hidden="true" className="shrink-0 text-xl leading-none text-gold-text">
                         {isOpen ? "−" : "+"}
                       </span>
                     </button>
 
                     {isOpen && (
-                      <div className="text-base px-4 pb-5 sm:px-5 sm:pb-6 text-[#5A433B] leading-relaxed border-t border-[#EDE4D9]/60 pt-3 whitespace-pre-line bg-[#FDF6EF]/60">
+                      <div className="text-base px-4 pb-5 sm:px-5 sm:pb-6 text-body leading-relaxed border-t border-line/60 pt-3 whitespace-pre-line bg-page/60">
                         {faq.answer}
                       </div>
                     )}
@@ -368,18 +369,18 @@ export function ProductTabsSection({
               })}
             </div>
           ) : (
-            <div className="p-6 rounded-2xl bg-[#FDF6EF] border border-[#EDE4D9] text-center space-y-3">
-              <Package className="w-8 h-8 text-[#6E5951] mx-auto" />
-              <p className="text-sm font-semibold text-[#1E120D]">
+            <div className="p-6 rounded-2xl bg-page border border-line text-center space-y-3">
+              <Package className="w-8 h-8 text-muted mx-auto" />
+              <p className="text-sm font-semibold text-forest">
                 Have questions about {productName}?
               </p>
-              <p className="text-xs text-[#6E5951] max-w-md mx-auto">
+              <p className="text-xs text-muted max-w-md mx-auto">
                 Speak directly with our team on WhatsApp for
                 cooking tips, bulk supply, or doorstep delivery queries.
               </p>
               <a
-                href={`https://wa.me/919540048786?text=${encodeURIComponent(
-                  `Hi SAFA Naturals, I have a query about ${productName}`,
+                href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
+                  `Hi SAFA NATURALS, I have a query about ${productName}`,
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -397,10 +398,10 @@ export function ProductTabsSection({
       {activeTab === "reviews" && (
         <div className="p-6 sm:p-8 lg:p-10 space-y-8 animate-in fade-in duration-200">
           {/* Rating Summary Header */}
-          <div className="p-5 sm:p-6 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="p-5 sm:p-6 rounded-[5px] bg-page border border-line flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-4 text-center sm:text-left">
-              <div className="w-16 h-16 rounded-[5px] bg-white border border-[#EDE4D9] flex flex-col items-center justify-center shadow-xs">
-                <span className="text-2xl font-black text-[#9A5F08]">
+              <div className="w-16 h-16 rounded-[5px] bg-white border border-line flex flex-col items-center justify-center shadow-xs">
+                <span className="text-2xl font-black text-gold-text">
                   {reviews.length > 0 ? calculatedRating.toFixed(1) : "5.0"}
                 </span>
                 <span className="text-xs font-bold text-amber-600 flex items-center tracking-widest">
@@ -410,10 +411,10 @@ export function ProductTabsSection({
                 </span>
               </div>
               <div>
-                <h4 className="font-serif text-lg font-bold text-[#1E120D]">
+                <h4 className="font-serif text-lg font-bold text-forest">
                   Customer Reviews &amp; Ratings
                 </h4>
-                <p className="text-xs text-[#6E5951] mt-0.5">
+                <p className="text-xs text-muted mt-0.5">
                   {reviews.length > 0
                     ? `Based on ${reviews.length} verified customer ${
                         reviews.length === 1 ? "review" : "reviews"
@@ -426,7 +427,7 @@ export function ProductTabsSection({
             <button
               type="button"
               onClick={() => setWriteReviewOpen(!writeReviewOpen)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[5px] bg-[#9A5F08] text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-[#8F5806] transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[5px] bg-leaf text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-forest transition-all cursor-pointer"
             >
               <Star className="w-4 h-4 fill-white" />
               <span>
@@ -437,8 +438,8 @@ export function ProductTabsSection({
 
           {/* Write Review Form */}
           {writeReviewOpen && (
-            <div className="p-6 rounded-[5px] bg-white border-2 border-[#9A5F08]/40 shadow-sm animate-in fade-in duration-200">
-              <h4 className="font-serif text-lg font-bold text-[#1E120D] mb-4">
+            <div className="p-6 rounded-[5px] bg-white border-2 border-leaf/40 shadow-sm animate-in fade-in duration-200">
+              <h4 className="font-serif text-lg font-bold text-forest mb-4">
                 Share Your Experience with {productName}
               </h4>
 
@@ -459,7 +460,7 @@ export function ProductTabsSection({
 
                   {/* Star Rating Selector */}
                   <div>
-                    <label className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
                       Your Rating
                     </label>
                     <div className="flex items-center gap-1.5">
@@ -481,7 +482,7 @@ export function ProductTabsSection({
                           />
                         </button>
                       ))}
-                      <span className="text-xs font-bold text-[#9A5F08] ml-2">
+                      <span className="text-xs font-bold text-gold-text ml-2">
                         {reviewRating} out of 5 Stars
                       </span>
                     </div>
@@ -489,7 +490,7 @@ export function ProductTabsSection({
 
                   {/* Review Textarea */}
                   <div>
-                    <label className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider mb-1.5">
+                    <label className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
                       Your Review
                     </label>
                     <textarea
@@ -497,14 +498,14 @@ export function ProductTabsSection({
                       rows={4}
                       required
                       placeholder={`Tell us about the taste, freshness and packing of ${productName}...`}
-                      className="w-full bg-[#FDF6EF] border border-[#EDE4D9] rounded-[5px] p-3 text-xs sm:text-sm text-[#1E120D] placeholder-[#6E5951] focus:outline-none focus:border-[#9A5F08] focus:bg-white transition-all"
+                      className="w-full bg-page border border-line rounded-[5px] p-3 text-xs sm:text-sm text-forest placeholder-muted focus:outline-none focus:border-leaf focus:bg-white transition-all"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={isSubmittingReview}
-                    className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[5px] bg-[#1E120D] text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-[#9A5F08] transition-all disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[5px] bg-forest text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-leaf transition-all disabled:opacity-50 cursor-pointer"
                   >
                     {isSubmittingReview ? "Submitting..." : "Submit Review"}
                   </button>
@@ -519,18 +520,18 @@ export function ProductTabsSection({
               {reviews.map((review) => (
                 <div
                   key={review.id}
-                  className="p-5 rounded-2xl bg-[#FDF6EF] border border-[#EDE4D9] space-y-2.5"
+                  className="p-5 rounded-2xl bg-page border border-line space-y-2.5"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-full bg-[#9A5F08]/15 text-[#9A5F08] font-bold text-xs flex items-center justify-center">
+                      <div className="w-8 h-8 rounded-full bg-leaf/15 text-leaf font-bold text-xs flex items-center justify-center">
                         {(review.user?.full_name || "V")[0].toUpperCase()}
                       </div>
-                      <span className="text-xs sm:text-sm font-bold text-[#1E120D]">
+                      <span className="text-xs sm:text-sm font-bold text-forest">
                         {review.user?.full_name || "Verified Customer"}
                       </span>
                     </div>
-                    <span className="text-xs text-[#6E5951]">
+                    <span className="text-xs text-muted">
                       {new Date(review.created_at).toLocaleDateString()}
                     </span>
                   </div>
@@ -541,14 +542,14 @@ export function ProductTabsSection({
                     )}
                   </div>
 
-                  <p className="text-base text-[#5A433B] leading-relaxed">
+                  <p className="text-base text-body leading-relaxed">
                     {review.review_text}
                   </p>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="text-center py-8 text-[#6E5951] text-xs sm:text-sm">
+            <div className="text-center py-8 text-muted text-xs sm:text-sm">
               No reviews yet. Be the first to try this product and write a
               review!
             </div>

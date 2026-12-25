@@ -64,7 +64,7 @@ export function AnnouncementForm({
               onChange={(e) => setIsActive(e.target.checked)}
               disabled={isPending}
             />
-            <div className="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-orange-500"></div>
+            <div className="w-11 h-6 bg-stone-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-stone-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-leaf"></div>
           </label>
         </div>
 
@@ -82,7 +82,7 @@ export function AnnouncementForm({
               onChange={(e) => setMessage(e.target.value)}
               placeholder="e.g., Free Shipping on all orders over ₹500!"
               disabled={isPending}
-              className="w-full pl-12 pr-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all placeholder:text-stone-400"
+              className="w-full pl-12 pr-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all placeholder:text-stone-400"
             />
           </div>
           <p className="text-xs text-stone-500 mt-2">Keep it short and engaging for the best results.</p>

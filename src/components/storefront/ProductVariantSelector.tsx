@@ -133,9 +133,9 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
     <div className="space-y-4 mt-2">
       
       {/* ── Price & Savings Bar (Exact Reference Image Styling) ── */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[5px] bg-[#FFFDF9] border border-[#EDE4D9] shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 sm:p-4 rounded-[5px] bg-surface border border-line shadow-xs">
         <div className="flex items-center gap-2.5">
-          <span className="text-3xl sm:text-4xl font-extrabold text-[#9A5F08]">
+          <span className="text-3xl sm:text-4xl font-extrabold text-gold-text">
             ₹{selectedVariant?.price}
           </span>
           {hasDiscount && (
@@ -144,13 +144,13 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             </span>
           )}
           {hasDiscount && (
-            <span className="inline-flex items-center px-2.5 py-1 rounded-[5px] bg-[#FDF0E6] border border-[#E9A93A]/40 text-xs font-bold text-[#9A5F08] uppercase tracking-wide">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-[5px] bg-gold-soft border border-gold/40 text-xs font-bold text-gold-text uppercase tracking-wide">
               SAVE ₹{discountSavings} ({discountPercent}% OFF)
             </span>
           )}
         </div>
 
-        <span className="text-xs text-[#6E5951] font-medium">
+        <span className="text-xs text-muted font-medium">
           Inclusive of all taxes
         </span>
       </div>
@@ -159,10 +159,10 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
       {activeVariants.length > 0 && (
         <div className="space-y-4 pt-2.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-extrabold uppercase tracking-wider text-[#1E120D]">
+            <span className="font-extrabold uppercase tracking-wider text-forest">
               SELECT PACK SIZE
             </span>
-            <span className="font-bold text-[#9A5F08]">
+            <span className="font-bold text-gold-text">
               Selected: {selectedVariant?.variant_name}
             </span>
           </div>
@@ -177,24 +177,24 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
                   type="button"
                   className={`py-3 px-3 rounded-[5px] border text-center transition-all duration-200 cursor-pointer relative shadow-xs active:scale-[0.98] ${
                     isSelected
-                      ? 'border-2 border-[#9A5F08] bg-[#FFF8F2] ring-2 ring-[#9A5F08]/15'
-                      : 'border-[#EDE4D9] bg-white hover:border-[#9A5F08]/50 hover:bg-[#FDF6EF] text-[#1E120D]'
+                      ? 'border-2 border-leaf bg-surface ring-2 ring-leaf/15'
+                      : 'border-line bg-white hover:border-leaf/50 hover:bg-page text-forest'
                   }`}
                 >
                   <p
                     className={`text-xs sm:text-sm font-bold truncate ${
-                      isSelected ? 'text-[#1E120D]' : 'text-[#1E120D]'
+                      isSelected ? 'text-forest' : 'text-forest'
                     }`}
                   >
                     {variant.variant_name}
                   </p>
-                  <p className="text-base font-semibold text-[#6E5951] mt-[6px]">
+                  <p className="text-base font-semibold text-muted mt-[6px]">
                     ₹{variant.price}
                   </p>
 
                   {/* Top-Right Circular Checkmark Badge */}
                   {isSelected && (
-                    <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#9A5F08] text-white flex items-center justify-center shadow-xs">
+                    <div className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-leaf text-white flex items-center justify-center shadow-xs">
                       <Check className="w-2.5 h-2.5 stroke-[3]" />
                     </div>
                   )}
@@ -210,16 +210,16 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
         <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
           
           {/* Quantity Stepper */}
-          <div className="flex items-center border border-[#EDE4D9] rounded-[5px] bg-white h-12 px-1 shrink-0 shadow-xs">
+          <div className="flex items-center border border-line rounded-[5px] bg-white h-12 px-1 shrink-0 shadow-xs">
             <button
               onClick={() => setQuantity(Math.max(1, quantity - 1))}
               type="button"
-              className="w-11 h-11 flex items-center justify-center text-[#5A433B] hover:text-[#9A5F08] transition-colors rounded-full cursor-pointer font-bold text-base active:scale-90"
+              className="w-11 h-11 flex items-center justify-center text-body hover:text-gold-text transition-colors rounded-full cursor-pointer font-bold text-base active:scale-90"
               aria-label="Decrease quantity"
             >
               −
             </button>
-            <span className="w-8 text-center font-extrabold text-sm text-[#1E120D]">
+            <span className="w-8 text-center font-extrabold text-sm text-forest">
               {quantity}
             </span>
             <button
@@ -227,7 +227,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
                 setQuantity(Math.min(selectedVariant?.stock_quantity || 1, quantity + 1))
               }
               type="button"
-              className="w-11 h-11 flex items-center justify-center text-[#5A433B] hover:text-[#9A5F08] transition-colors rounded-[5px] cursor-pointer font-bold text-base active:scale-90"
+              className="w-11 h-11 flex items-center justify-center text-body hover:text-gold-text transition-colors rounded-[5px] cursor-pointer font-bold text-base active:scale-90"
               aria-label="Increase quantity"
             >
               +
@@ -238,14 +238,14 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             type="button"
             onClick={() => setWishlisted(toggleWishlistProduct(productId, slug))}
             aria-pressed={wishlisted}
-            className="inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[5px] border border-[#EDE4D9] bg-white px-3 text-base font-bold text-[#1E120D] shadow-xs transition-colors hover:border-[#9A5F08]/50 hover:bg-[#FAF3EB]"
+            className="inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[5px] border border-line bg-white px-3 text-base font-bold text-forest shadow-xs transition-colors hover:border-leaf/50 hover:bg-tint"
           >
-            <Heart className={`h-5 w-5 ${wishlisted ? 'fill-[#9A5F08] text-[#9A5F08]' : ''}`} />
+            <Heart className={`h-5 w-5 ${wishlisted ? 'fill-leaf text-gold-text' : ''}`} />
             {wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
           </button>
 
           {/* Add to Cart + Buy Now: a fixed bar above the bottom menu on phones and tablets */}
-          <div data-buy-bar className="fixed inset-x-0 bottom-[calc(65px+env(safe-area-inset-bottom))] z-30 flex gap-2.5 border-t border-[#EDE4D9] bg-[#FFF8F1] px-4 py-2.5 lg:static lg:z-auto lg:w-full lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0">
+          <div data-buy-bar className="fixed inset-x-0 bottom-[calc(65px+env(safe-area-inset-bottom))] z-30 flex gap-2.5 border-t border-line bg-surface px-4 py-2.5 lg:static lg:z-auto lg:w-full lg:gap-3 lg:border-0 lg:bg-transparent lg:p-0">
           <button
             onClick={handleAddToCart}
             type="button"
@@ -253,11 +253,11 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             className={`flex-1 whitespace-nowrap font-bold rounded-[5px] h-12 px-3 text-base transition-all duration-200 inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs border-2 active:scale-[0.98] ${
               addedSuccess
                 ? 'bg-emerald-600 border-emerald-600 text-white shadow-emerald-900/20'
-                : 'bg-white border-[#9A5F08] text-[#9A5F08] hover:bg-[#FAF3EB]'
+                : 'bg-white border-leaf text-leaf hover:bg-tint'
             }`}
           >
             {isAdding ? (
-              <Loader2 className="w-4 h-4 animate-spin text-[#9A5F08]" />
+              <Loader2 className="w-4 h-4 animate-spin text-gold-text" />
             ) : addedSuccess ? (
               <>
                 <Check className="tick-pop w-4 h-4" />
@@ -276,7 +276,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             onClick={handleBuyNow}
             type="button"
             disabled={isAdding || isBuying || addedSuccess}
-            className="flex-1 whitespace-nowrap font-bold rounded-[5px] h-12 px-3 text-base bg-gradient-to-r from-[#9A5F08] to-[#8F5806] text-white hover:opacity-95 shadow-md shadow-[#9A5F08]/25 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
+            className="flex-1 whitespace-nowrap font-bold rounded-[5px] h-12 px-3 text-base bg-gradient-to-r from-leaf to-forest text-white hover:opacity-95 shadow-md shadow-leaf/25 active:scale-[0.98] transition-all inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             {isBuying ? (
               <Loader2 className="w-4 h-4 animate-spin text-white" />
@@ -297,45 +297,45 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
         {BENEFITS.map(({ icon: Icon, title, text }) => (
           <li
             key={text}
-            className="flex min-w-0 items-center gap-2.5 rounded-[5px] border border-[#EDE4D9] bg-white/60 p-2.5 sm:flex-col sm:gap-1.5 sm:px-1.5 sm:py-3 sm:text-center"
+            className="flex min-w-0 items-center gap-2.5 rounded-[5px] border border-line bg-white/60 p-2.5 sm:flex-col sm:gap-1.5 sm:px-1.5 sm:py-3 sm:text-center"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#EAF5ED] text-[#5B7A1F]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-leaf">
               <Icon className="h-4 w-4" />
             </span>
             <span className="min-w-0 text-sm leading-tight">
-              <strong className="block text-[#1E120D]">{title}</strong>
-              <span className="text-[#6E5951]">{text}</span>
+              <strong className="block text-forest">{title}</strong>
+              <span className="text-muted">{text}</span>
             </span>
           </li>
         ))}
       </ul>
 
       {/* ── 3 Trust Highlights below Action Buttons (Exact Reference Image) ── */}
-      <div className="grid grid-cols-1 gap-3 border-t border-[#EDE4D9] pt-4 sm:grid-cols-3 sm:justify-items-center">
+      <div className="grid grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-3 sm:justify-items-center">
         {/* 1. Free Shipping */}
         <div className="flex items-center gap-2.5">
-          <Truck className="w-5 h-5 text-[#9A5F08] shrink-0" />
+          <Truck className="w-5 h-5 text-gold-text shrink-0" />
           <div className="text-left leading-tight">
-            <p className="text-xs font-bold text-[#1E120D]">Free Shipping</p>
-            <p className="text-xs text-[#6E5951]">{shipping.ordersAbove}</p>
+            <p className="text-xs font-bold text-forest">Free Shipping</p>
+            <p className="text-xs text-muted">{shipping.ordersAbove}</p>
           </div>
         </div>
 
         {/* 2. Secure Packaging */}
         <div className="flex items-center gap-2.5">
-          <Package className="w-5 h-5 text-[#9A5F08] shrink-0" />
+          <Package className="w-5 h-5 text-gold-text shrink-0" />
           <div className="text-left leading-tight">
-            <p className="text-xs font-bold text-[#1E120D]">Secure Packaging</p>
-            <p className="text-xs text-[#6E5951]">Keep seeds fresh</p>
+            <p className="text-xs font-bold text-forest">Secure Packaging</p>
+            <p className="text-xs text-muted">Keep seeds fresh</p>
           </div>
         </div>
 
         {/* 3. Damage Protection */}
         <div className="flex items-center gap-2.5">
-          <RotateCcw className="w-5 h-5 text-[#9A5F08] shrink-0" />
+          <RotateCcw className="w-5 h-5 text-gold-text shrink-0" />
           <div className="text-left leading-tight">
-            <p className="text-xs font-bold text-[#1E120D]">Damage Protection</p>
-            <p className="text-xs text-[#6E5951]">Claim within 48 hours</p>
+            <p className="text-xs font-bold text-forest">Damage Protection</p>
+            <p className="text-xs text-muted">Claim within 48 hours</p>
           </div>
         </div>
       </div>

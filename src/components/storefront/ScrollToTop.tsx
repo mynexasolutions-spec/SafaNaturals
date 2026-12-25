@@ -54,7 +54,7 @@ export function ScrollToTop() {
         type="button"
         title="Scroll to top"
         aria-label="Scroll to top"
-        className="relative group w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-[#1E120D] hover:bg-[#9A5F08] text-white shadow-lg shadow-[#1E120D]/30 hover:shadow-xl hover:shadow-[#9A5F08]/40 flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer"
+        className="relative group w-11 h-11 lg:w-12 lg:h-12 rounded-full bg-forest hover:bg-leaf text-white shadow-lg shadow-forest/30 hover:shadow-xl hover:shadow-leaf/40 flex items-center justify-center transition-all duration-300 active:scale-95 cursor-pointer"
       >
         {/* Modern Circular SVG Progress Ring */}
         <svg
@@ -76,7 +76,7 @@ export function ScrollToTop() {
             cy="24"
             r="20"
             fill="none"
-            stroke="#9A5F08"
+            stroke="var(--color-leaf)"
             strokeWidth="2.8"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}

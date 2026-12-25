@@ -159,9 +159,9 @@ export function CartItemsList({
       <section className="lg:col-span-7 space-y-5">
         
         {/* ── Free Delivery Progress Banner ── */}
-        <div className="bg-white rounded-[5px] p-4 sm:p-5 border border-[#EDE4D9] shadow-2xs">
+        <div className="bg-white rounded-[5px] p-4 sm:p-5 border border-line shadow-2xs">
           <div className="flex items-center justify-between gap-2 mb-2.5">
-            <span className="text-xs sm:text-sm font-bold text-[#1E120D]">
+            <span className="text-xs sm:text-sm font-bold text-forest">
               {isFreeShipping ? (
                 <span className="text-emerald-700 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-emerald-600 fill-emerald-600/30" />
@@ -169,18 +169,18 @@ export function CartItemsList({
                 </span>
               ) : (
                 <span>
-                  Add <strong className="text-[#9A5F08]">₹{remainingForFreeShipping.toFixed(0)}</strong> more to unlock <strong>FREE Delivery!</strong>
+                  Add <strong className="text-gold-text">₹{remainingForFreeShipping.toFixed(0)}</strong> more to unlock <strong>FREE Delivery!</strong>
                 </span>
               )}
             </span>
-            <span className="text-xs font-bold text-[#7A6458]">
+            <span className="text-xs font-bold text-muted">
               {progressPercent}%
             </span>
           </div>
 
-          <div className="w-full bg-[#FAF3EB] rounded-[5px] h-2.5 overflow-hidden border border-[#EDE4D9]/80">
+          <div className="w-full bg-tint rounded-[5px] h-2.5 overflow-hidden border border-line/80">
             <div 
-              className="bg-gradient-to-r from-[#F2C56B] to-[#E9A93A] h-full rounded-[5px] transition-all duration-500 ease-out" 
+              className="bg-gradient-to-r from-gold-light to-gold h-full rounded-[5px] transition-all duration-500 ease-out" 
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -199,13 +199,13 @@ export function CartItemsList({
             return (
               <div 
                 key={item.id} 
-                className={`bg-white rounded-[5px] border border-[#EDE4D9] hover:border-[#9A5F08]/40 p-3.5 sm:p-4 shadow-2xs hover:shadow-xs transition-all flex gap-3.5 sm:gap-5 items-center relative ${
+                className={`bg-white rounded-[5px] border border-line hover:border-leaf/40 p-3.5 sm:p-4 shadow-2xs hover:shadow-xs transition-all flex gap-3.5 sm:gap-5 items-center relative ${
                   isLoading ? 'opacity-60 pointer-events-none' : ''
                 }`}
               >
                 {/* Product Thumbnail */}
                 <Link href={`/product/${product.slug}`} className="shrink-0 group">
-                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[5px] overflow-hidden bg-[#FDF6EF] relative border border-[#EDE4D9] group-hover:scale-105 transition-transform duration-300">
+                  <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-[5px] overflow-hidden bg-page relative border border-line group-hover:scale-105 transition-transform duration-300">
                     {product.featured_image_url ? (
                       <Image
                         src={product.featured_image_url}
@@ -215,7 +215,7 @@ export function CartItemsList({
                         className="object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center text-stone-600 bg-[#FDF6EF]">
+                      <div className="w-full h-full flex items-center justify-center text-stone-600 bg-page">
                         <ShoppingBag className="w-6 h-6 opacity-40" />
                       </div>
                     )}
@@ -227,13 +227,13 @@ export function CartItemsList({
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <Link href={`/product/${product.slug}`}>
-                        <h3 className="font-serif text-sm sm:text-base font-bold text-[#1E120D] truncate hover:text-[#9A5F08] transition-colors leading-snug">
+                        <h3 className="font-serif text-sm sm:text-base font-bold text-forest truncate hover:text-gold-text transition-colors leading-snug">
                           {product.name}
                         </h3>
                       </Link>
 
                       <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-1">
-                        <span className="px-2 py-0.5 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] text-xs font-bold text-[#7A6458] shrink-0">
+                        <span className="px-2 py-0.5 rounded-[5px] bg-page border border-line text-xs font-bold text-muted shrink-0">
                           {variant.variant_name}
                         </span>
                         <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1 shrink-0">
@@ -257,21 +257,21 @@ export function CartItemsList({
                   </div>
 
                   {/* Pricing and Stepper Row */}
-                  <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 pt-2.5 border-t border-[#F0E6DA]">
+                  <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 pt-2.5 border-t border-line">
                     
                     {/* Quantity Pill Stepper */}
-                    <div className="inline-flex items-center rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] p-0.5 shadow-2xs">
+                    <div className="inline-flex items-center rounded-[5px] bg-page border border-line p-0.5 shadow-2xs">
                       <button
                         type="button"
                         onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
                         disabled={isLoading}
                         aria-label="Decrease quantity"
-                        className="w-10 h-11 lg:w-8 lg:h-8 flex items-center justify-center rounded-[4px] bg-white text-[#1E120D] hover:bg-[#9A5F08] hover:text-white transition-colors disabled:opacity-40 shadow-xs cursor-pointer active:scale-95"
+                        className="w-10 h-11 lg:w-8 lg:h-8 flex items-center justify-center rounded-[4px] bg-white text-forest hover:bg-leaf hover:text-white transition-colors disabled:opacity-40 shadow-xs cursor-pointer active:scale-95"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
                       
-                      <span className="w-7 sm:w-10 text-center font-extrabold text-[#1E120D] text-sm">
+                      <span className="w-7 sm:w-10 text-center font-extrabold text-forest text-sm">
                         {item.quantity}
                       </span>
                       
@@ -280,7 +280,7 @@ export function CartItemsList({
                         onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
                         disabled={isLoading || item.quantity >= variant.stock_quantity}
                         aria-label="Increase quantity"
-                        className="w-10 h-11 lg:w-8 lg:h-8 flex items-center justify-center rounded-[4px] bg-white text-[#1E120D] hover:bg-[#9A5F08] hover:text-white transition-colors disabled:opacity-40 shadow-xs cursor-pointer active:scale-95"
+                        className="w-10 h-11 lg:w-8 lg:h-8 flex items-center justify-center rounded-[4px] bg-white text-forest hover:bg-leaf hover:text-white transition-colors disabled:opacity-40 shadow-xs cursor-pointer active:scale-95"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -289,7 +289,7 @@ export function CartItemsList({
                     {/* Price Calculation */}
                     <div className="text-right">
                       <div className="flex items-baseline justify-end gap-1.5">
-                        <span className="text-base sm:text-lg lg:text-xl font-extrabold text-[#9A5F08]">
+                        <span className="text-base sm:text-lg lg:text-xl font-extrabold text-gold-text">
                           ₹{itemTotal.toFixed(0)}
                         </span>
                         {hasDiscount && (
@@ -299,7 +299,7 @@ export function CartItemsList({
                         )}
                       </div>
                       {item.quantity > 1 && (
-                        <p className="text-xs text-[#7A6458]">
+                        <p className="text-xs text-muted">
                           ₹{variant.price} each
                         </p>
                       )}
@@ -317,7 +317,7 @@ export function CartItemsList({
         <div className="pt-2">
           <Link 
             href="/shop" 
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#9A5F08] hover:text-[#1E120D] transition-colors group"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gold-text hover:text-forest transition-colors group"
           >
             <span>Add more seeds</span>
           </Link>
@@ -326,23 +326,23 @@ export function CartItemsList({
 
       {/* ── Right Column: Order Summary (5 cols, Sticky on Desktop) ── */}
       <section className="mt-8 lg:mt-0 lg:col-span-5 relative">
-        <div className="bg-white rounded-[5px] border border-[#EDE4D9] p-5 sm:p-7 shadow-xs sticky top-[calc(var(--header-height)+1rem)] z-20 space-y-5">
+        <div className="bg-white rounded-[5px] border border-line p-5 sm:p-7 shadow-xs sticky top-[calc(var(--header-height)+1rem)] z-20 space-y-5">
           
           {/* Header */}
-          <div className="border-b border-[#EDE4D9] pb-3.5">
-            <h2 className="font-serif text-lg sm:text-xl font-extrabold text-[#1E120D]">
+          <div className="border-b border-line pb-3.5">
+            <h2 className="font-serif text-lg sm:text-xl font-extrabold text-forest">
               Order Summary
             </h2>
-            <p className="text-xs text-[#7A6458] mt-0.5">
+            <p className="text-xs text-muted mt-0.5">
               Review your cart before secure checkout
             </p>
           </div>
 
           {/* Price Breakdown */}
           <div className="space-y-3 text-xs sm:text-sm">
-            <div className="flex justify-between items-center text-[#5A433B]">
+            <div className="flex justify-between items-center text-body">
               <span>Items Subtotal ({items.reduce((s, i) => s + i.quantity, 0)} packs)</span>
-              <span className="font-bold text-[#1E120D]">₹{subtotal.toFixed(2)}</span>
+              <span className="font-bold text-forest">₹{subtotal.toFixed(2)}</span>
             </div>
 
             {coupon && couponDiscount > 0 && (
@@ -355,30 +355,30 @@ export function CartItemsList({
               </div>
             )}
             
-            <div className="flex justify-between items-center text-[#5A433B]">
+            <div className="flex justify-between items-center text-body">
               <span className="flex items-center gap-1">
                 <span>Delivery Charges</span>
-                <Truck className="w-3.5 h-3.5 text-[#7A6458]" />
+                <Truck className="w-3.5 h-3.5 text-muted" />
               </span>
               {isFreeShipping ? (
-                <span className="px-2 py-0.5 rounded-[5px] bg-[#EBF3ED] border border-[#CFE3D3] text-xs font-extrabold text-[#3A2015] uppercase tracking-wide">
+                <span className="px-2 py-0.5 rounded-[5px] bg-leaf-soft border border-leaf-line text-xs font-extrabold text-forest-soft uppercase tracking-wide">
                   FREE
                 </span>
               ) : (
-                <span className="font-bold text-[#1E120D]">₹{shipping.toFixed(2)}</span>
+                <span className="font-bold text-forest">₹{shipping.toFixed(2)}</span>
               )}
             </div>
 
             {/* Promo Code Box */}
-            <div className="pt-2 border-t border-[#F0E6DA]">
+            <div className="pt-2 border-t border-line">
               {coupon ? (
                 <div
                   className={`flex items-center justify-between gap-2 rounded-[5px] border px-3 py-2 ${
-                    couponBelowMinimum ? 'bg-amber-50 border-amber-200' : 'bg-[#EBF3ED] border-[#CFE3D3]'
+                    couponBelowMinimum ? 'bg-amber-50 border-amber-200' : 'bg-leaf-soft border-leaf-line'
                   }`}
                 >
                   <div className="min-w-0">
-                    <p className={`text-xs font-extrabold ${couponBelowMinimum ? 'text-amber-800' : 'text-[#3A2015]'}`}>
+                    <p className={`text-xs font-extrabold ${couponBelowMinimum ? 'text-amber-800' : 'text-forest-soft'}`}>
                       <Tag className="inline w-3 h-3 mr-1 -mt-0.5" />
                       {coupon.code}
                       <span className="ml-1.5 font-semibold">{describeCouponFull(coupon)}</span>
@@ -394,7 +394,7 @@ export function CartItemsList({
                     onClick={handleRemoveCoupon}
                     disabled={couponPending}
                     aria-label="Remove coupon"
-                    className="shrink-0 rounded p-1 text-[#7A6458] hover:text-rose-600 hover:bg-white/70 transition-colors cursor-pointer disabled:opacity-50"
+                    className="shrink-0 rounded p-1 text-muted hover:text-rose-600 hover:bg-white/70 transition-colors cursor-pointer disabled:opacity-50"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -407,14 +407,14 @@ export function CartItemsList({
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
                       placeholder="Have a coupon code?"
-                      className="w-full rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] py-2 pl-3 pr-8 text-xs text-[#1E120D] placeholder:normal-case placeholder:text-[#6E5951] focus:outline-none focus:ring-1 focus:ring-[#9A5F08] focus:border-[#9A5F08] transition-all uppercase"
+                      className="w-full rounded-[5px] bg-page border border-line py-2 pl-3 pr-8 text-xs text-forest placeholder:normal-case placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf transition-all uppercase"
                     />
-                    <Tag className="w-3.5 h-3.5 text-[#6E5951] absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Tag className="w-3.5 h-3.5 text-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                   </div>
                   <button
                     type="submit"
                     disabled={couponPending}
-                    className="rounded-[5px] bg-[#FAF3EB] hover:bg-[#9A5F08] text-[#9A5F08] hover:text-white border border-[#EDE4D9] hover:border-[#9A5F08] px-3.5 py-2 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-60"
+                    className="rounded-[5px] bg-tint hover:bg-leaf text-leaf hover:text-white border border-line hover:border-leaf px-3.5 py-2 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-60"
                   >
                     {couponPending ? 'Checking...' : 'Apply'}
                   </button>
@@ -423,22 +423,22 @@ export function CartItemsList({
 
               {eligibleOffers.length > 0 && (
                 <div className="mt-2 space-y-1.5">
-                  <p className="text-xs font-semibold text-[#7A6458]">You can use this coupon on your order:</p>
+                  <p className="text-xs font-semibold text-muted">You can use this coupon on your order:</p>
                   {eligibleOffers.map(({ offer, saving }) => (
                     <button
                       key={offer.code}
                       type="button"
                       onClick={() => submitCoupon(offer.code)}
                       disabled={couponPending}
-                      className="w-full flex items-center justify-between gap-2 rounded-[5px] border border-dashed border-[#9A5F08]/60 bg-[#FFF8F0] hover:bg-[#FFF1E2] px-3 py-2 text-left transition-colors cursor-pointer disabled:opacity-60"
+                      className="w-full flex items-center justify-between gap-2 rounded-[5px] border border-dashed border-leaf/60 bg-surface hover:bg-gold-soft px-3 py-2 text-left transition-colors cursor-pointer disabled:opacity-60"
                     >
                       <span className="min-w-0">
-                        <span className="font-mono text-xs font-extrabold tracking-wide text-[#9A5F08]">{offer.code}</span>
-                        <span className="block text-xs text-[#5A433B]">
+                        <span className="font-mono text-xs font-extrabold tracking-wide text-gold-text">{offer.code}</span>
+                        <span className="block text-xs text-body">
                           {describeCouponFull(offer)} · you save ₹{saving}
                         </span>
                       </span>
-                      <span className="shrink-0 text-xs font-bold text-[#9A5F08]">Tap to apply</span>
+                      <span className="shrink-0 text-xs font-bold text-gold-text">Tap to apply</span>
                     </button>
                   ))}
                 </div>
@@ -456,14 +456,14 @@ export function CartItemsList({
             </div>
 
             {/* Grand Total */}
-            <div className="border-t border-[#EDE4D9] pt-4 flex justify-between items-baseline">
+            <div className="border-t border-line pt-4 flex justify-between items-baseline">
               <div>
-                <span className="font-serif text-base sm:text-lg font-extrabold text-[#1E120D] block">
+                <span className="font-serif text-base sm:text-lg font-extrabold text-forest block">
                   Grand Total
                 </span>
-                <span className="text-xs text-[#7A6458]">Inclusive of all GST &amp; taxes</span>
+                <span className="text-xs text-muted">Inclusive of all GST &amp; taxes</span>
               </div>
-              <span className="text-2xl sm:text-3xl font-extrabold text-[#9A5F08]">
+              <span className="text-2xl sm:text-3xl font-extrabold text-gold-text">
                 ₹{total.toFixed(2)}
               </span>
             </div>
@@ -472,27 +472,27 @@ export function CartItemsList({
           {/* Checkout CTA Button */}
           <Link 
             href="/checkout"
-            className="w-full inline-flex items-center justify-center gap-2 py-3.5 sm:py-4 bg-[#9A5F08] hover:bg-[#8F5806] text-white font-bold rounded-[5px] shadow-xs hover:shadow-md transition-all active:scale-95 text-center text-sm sm:text-base cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 py-3.5 sm:py-4 bg-leaf hover:bg-forest text-white font-bold rounded-[5px] shadow-xs hover:shadow-md transition-all active:scale-95 text-center text-sm sm:text-base cursor-pointer"
           >
             <span>Proceed to Checkout</span>
           </Link>
 
           {/* 4 Trust Badges in Cart */}
-          <div className="pt-3 border-t border-[#F0E6DA] grid grid-cols-2 gap-2 text-xs text-[#5A433B]">
-            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9]">
-              <Lock className="w-4 h-4 text-[#9A5F08] shrink-0" />
+          <div className="pt-3 border-t border-line grid grid-cols-2 gap-2 text-xs text-body">
+            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
+              <Lock className="w-4 h-4 text-gold-text shrink-0" />
               <span className="font-semibold leading-tight">100% Secure Payment</span>
             </div>
-            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9]">
-              <ShieldCheck className="w-4 h-4 text-[#9A5F08] shrink-0" />
+            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
+              <ShieldCheck className="w-4 h-4 text-gold-text shrink-0" />
               <span className="font-semibold leading-tight">Premium Quality</span>
             </div>
-            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9]">
-              <Truck className="w-4 h-4 text-[#9A5F08] shrink-0" />
+            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
+              <Truck className="w-4 h-4 text-gold-text shrink-0" />
               <span className="font-semibold leading-tight">Pan-India Dispatch</span>
             </div>
-            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9]">
-              <RotateCcw className="w-4 h-4 text-[#9A5F08] shrink-0" />
+            <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
+              <RotateCcw className="w-4 h-4 text-gold-text shrink-0" />
               <span className="font-semibold leading-tight">Resealable Pouch</span>
             </div>
           </div>

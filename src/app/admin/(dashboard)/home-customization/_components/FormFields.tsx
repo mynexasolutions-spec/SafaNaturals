@@ -24,7 +24,7 @@ export type FormCtx = { section: string; linkOptions: HeroLinkOptions }
 type Rec = Record<string, unknown>
 
 const inputClass =
-  'w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-900'
+  'w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-900'
 
 const LONG_TEXT_KEYS = new Set(['paragraph', 'description', 'subtitle', 'desc', 'detail', 'tag', 'successText', 'emptyText'])
 
@@ -102,9 +102,9 @@ function IconPicker({ value, onChange, compact = false }: { value: string; onCha
         onClick={() => setOpen((o) => !o)}
         aria-label="Choose icon"
         aria-expanded={open}
-        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white p-1.5 pr-2.5 transition-colors hover:border-orange-300"
+        className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-stone-200 bg-white p-1.5 pr-2.5 transition-colors hover:border-gold-line"
       >
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-50 text-orange-600">
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gold-soft text-gold-text">
           {createElement(resolveHomeIcon(value, Sparkles), { className: 'h-4 w-4' })}
         </span>
         {!compact && <span className="text-sm font-semibold text-stone-700">{value ? iconTitle(value) : 'Choose icon'}</span>}
@@ -140,7 +140,7 @@ function IconPicker({ value, onChange, compact = false }: { value: string; onCha
                       close()
                     }}
                     className={`flex h-10 cursor-pointer items-center justify-center rounded-lg transition-colors ${
-                      selected ? 'bg-orange-500 text-white' : 'text-stone-600 hover:bg-orange-50 hover:text-orange-600'
+                      selected ? 'bg-leaf text-white' : 'text-stone-600 hover:bg-gold-soft hover:text-gold-text'
                     }`}
                   >
                     <Icon className="h-5 w-5" />
@@ -283,7 +283,7 @@ function BooleanNode({
 }) {
   return (
     <label className="flex cursor-pointer items-center gap-3 text-sm font-semibold text-stone-700">
-      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-orange-500" />
+      <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-leaf" />
       {fieldLabel(ctx.section, nodeKey)}
     </label>
   )
@@ -383,7 +383,7 @@ function ListNode({
                     type="button"
                     onClick={open}
                     disabled={isUploading}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-orange-500 px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-orange-600 disabled:opacity-60"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-leaf px-3 py-1.5 text-xs font-bold text-white transition-colors hover:bg-leaf disabled:opacity-60"
                   >
                     {isUploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
                     {isUploading ? 'Uploading…' : `Upload ${rule.item.toLowerCase()}s`}
@@ -394,7 +394,7 @@ function ListNode({
             <button
               type="button"
               onClick={() => onChange([...items, blankLike(itemTemplate, nodeKey)])}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-orange-50 px-3 py-1.5 text-xs font-bold text-orange-700 transition-colors hover:bg-orange-100"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-gold-soft px-3 py-1.5 text-xs font-bold text-gold-text transition-colors hover:bg-gold-soft"
             >
               <Plus className="h-3.5 w-3.5" />
               Add {rule.item.toLowerCase()}

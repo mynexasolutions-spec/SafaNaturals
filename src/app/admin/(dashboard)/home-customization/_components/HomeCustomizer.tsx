@@ -43,7 +43,7 @@ function LayoutEditor({ value, onChange }: { value: HomeContent['layout']; onCha
             }`}
           >
             <span className="hidden w-6 shrink-0 text-center text-xs font-bold text-stone-400 sm:block">{index + 1}</span>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gold-soft text-gold-text">
               <Icon className="h-4 w-4" />
             </span>
             <p className="min-w-0 flex-1 text-sm font-bold leading-snug text-stone-800 sm:truncate">{label}</p>
@@ -90,7 +90,7 @@ function HeroPanel() {
       </p>
       <Link
         href="/admin/hero-slides"
-        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-orange-600"
+        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-leaf px-5 py-2.5 text-sm font-bold text-white transition-colors hover:bg-leaf"
       >
         Open Hero Slides
       </Link>
@@ -213,7 +213,7 @@ export function HomeCustomizer({ initial, linkOptions }: { initial: HomeContent;
                 </span>
               )}
               {status.kind === 'error' && <span className="text-red-600">{status.message}</span>}
-              {status.kind === 'idle' && dirty && <span className="text-orange-600">You have unsaved changes.</span>}
+              {status.kind === 'idle' && dirty && <span className="text-gold-text">You have unsaved changes.</span>}
             </div>
 
             <button

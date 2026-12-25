@@ -37,7 +37,7 @@ const FEATURES = [
 ]
 
 const CHEVRON =
-  'absolute top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/50 text-white transition-colors hover:bg-[#E9A93A] hover:text-[#1E120D] lg:flex'
+  'absolute top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/40 bg-black/50 text-white transition-colors hover:bg-gold hover:text-forest lg:flex'
 
 export function HeroBackgroundSlider({
   slides,
@@ -171,12 +171,12 @@ export function HeroBackgroundSlider({
   return (
     <section
       aria-label="Featured"
-      className={`relative touch-pan-y touch-pinch-zoom overflow-hidden bg-[#FDF6EF] ${showText ? '' : 'aspect-[4/5] md:aspect-[16/7]'}`}
+      className={`relative touch-pan-y touch-pinch-zoom overflow-hidden bg-page ${showText ? '' : 'aspect-[4/5] md:aspect-[16/7]'}`}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
       {/* Dark backdrop. It stops 2px early so no dark hairline shows under the cream wave */}
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0.5 top-0 bg-[#0E0705]" />
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0.5 top-0 bg-forest-deep" />
 
       {/* Slide images: portrait on phones (text sits below the subject), landscape from tablet up */}
       <div className={`absolute inset-x-0 top-0 overflow-hidden md:bottom-0.5 md:aspect-auto ${showText ? 'aspect-[4/5]' : 'bottom-0.5'}`}>
@@ -230,13 +230,13 @@ export function HeroBackgroundSlider({
                 const Heading = isActive ? 'h1' : 'div'
                 return (
                   <div key={slide.id || index} aria-hidden={!isActive} className={`[grid-area:1/1] ${isActive ? 'hero-text' : 'invisible'}`}>
-                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#F2C56B] sm:text-sm">{text.tag}</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-gold-light sm:text-sm">{text.tag}</p>
                     <Heading className="mt-2 font-serif text-[clamp(2.5rem,1.7rem+3vw,6rem)] font-bold leading-[1.04] text-white">
                       <span className="block max-w-[11ch]">{text.main}</span>
-                      {text.accent && <span className="block text-[0.82em] italic text-[#F2C56B]">{text.accent}</span>}
+                      {text.accent && <span className="block text-[0.82em] italic text-gold-light">{text.accent}</span>}
                     </Heading>
                     {text.subtitle && (
-                      <p className="text-base mt-4 max-w-[46ch] leading-relaxed text-[#F3E9DF] md:max-w-[28ch] lg:text-lg xl:max-w-[34ch]">{text.subtitle}</p>
+                      <p className="text-base mt-4 max-w-[46ch] leading-relaxed text-on-dark md:max-w-[28ch] lg:text-lg xl:max-w-[34ch]">{text.subtitle}</p>
                     )}
                   </div>
                 )
@@ -246,14 +246,14 @@ export function HeroBackgroundSlider({
               <span ref={buttonRef} className="hero-button inline-flex">
               <Link
                 href={buttonLink}
-                className="inline-flex min-h-12 items-center gap-3 rounded-full bg-[#E9A93A] px-6 text-base font-bold text-[#1E120D] transition-colors hover:bg-[#F2C56B] sm:px-8"
+                className="inline-flex min-h-12 items-center gap-3 rounded-full bg-gold px-6 text-base font-bold text-forest transition-colors hover:bg-gold-light sm:px-8"
               >
                 {buttonText}
               </Link>
               </span>
               <Link
                 href="/#shop-by-category"
-                className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/70 px-5 text-base font-semibold text-white transition-colors hover:bg-white hover:text-[#1E120D] sm:px-7"
+                className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/70 px-5 text-base font-semibold text-white transition-colors hover:bg-white hover:text-forest sm:px-7"
               >
                 <LayoutGrid className="h-5 w-5" />
                 Our Range
@@ -262,7 +262,7 @@ export function HeroBackgroundSlider({
             <ul className="mt-7 grid grid-cols-4 gap-2 sm:flex sm:gap-[clamp(0.75rem,1.4vw,2rem)]">
               {FEATURES.map(({ label, Icon }) => (
                 <li key={label} className="flex flex-col items-center gap-1.5 text-center text-xs font-medium leading-tight text-white sm:flex-row sm:text-left sm:text-sm">
-                  <Icon className="h-6 w-6 shrink-0 text-[#F2C56B] sm:h-7 sm:w-7" strokeWidth={1.5} />
+                  <Icon className="h-6 w-6 shrink-0 text-gold-light sm:h-7 sm:w-7" strokeWidth={1.5} />
                   <span className="sm:max-w-[11ch]">{label}</span>
                 </li>
               ))}
@@ -277,13 +277,13 @@ export function HeroBackgroundSlider({
         <Link
           href={imageLink}
           aria-label={`Open: ${plainTitle}`}
-          className="absolute inset-0 z-20 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[#E9A93A]"
+          className="absolute inset-0 z-20 focus:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-gold"
         />
       )}
 
       {/* Cream wave that leads into the page */}
       <svg viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-x-0 -bottom-px z-20 h-8 w-full md:h-[72px]">
-        <path d="M0 90 C240 90 420 70 700 44 C960 20 1180 4 1440 30 L1440 90 Z" fill="#FDF6EF" />
+        <path d="M0 90 C240 90 420 70 700 44 C960 20 1180 4 1440 30 L1440 90 Z" fill="var(--color-page)" />
       </svg>
 
       {slideCount > 1 && (
@@ -306,7 +306,7 @@ export function HeroBackgroundSlider({
                 aria-current={index === currentIndex}
                 className="flex h-11 min-w-8 cursor-pointer items-center justify-center"
               >
-                <span className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex ? 'w-7 bg-[#E9A93A]' : 'w-2 bg-white/60'}`} />
+                <span className={`h-2 rounded-full transition-all duration-300 ${index === currentIndex ? 'w-7 bg-gold' : 'w-2 bg-white/60'}`} />
               </button>
             ))}
             <button

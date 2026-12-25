@@ -16,7 +16,7 @@ import {
 import type { HeroLinkOption, HeroLinkOptions } from '@/actions/admin/hero'
 
 const fieldClass =
-  'w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-900 disabled:opacity-60'
+  'w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-900 disabled:opacity-60'
 
 type Kind = 'page' | 'category' | 'product'
 
@@ -126,7 +126,7 @@ export function LinkPicker({
 
   const rowClass = (active: boolean) =>
     `flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left text-sm transition-colors ${
-      active ? 'bg-orange-50 text-orange-700' : 'text-stone-700 hover:bg-stone-50 active:bg-stone-100'
+      active ? 'bg-gold-soft text-gold-text' : 'text-stone-700 hover:bg-stone-50 active:bg-stone-100'
     }`
 
   // What the closed button shows
@@ -154,12 +154,12 @@ export function LinkPicker({
           aria-haspopup="listbox"
           aria-expanded={open}
           className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl border bg-white p-2 pr-3 text-left transition-all disabled:cursor-default disabled:opacity-60 ${
-            open ? 'border-orange-400 ring-4 ring-orange-500/10' : 'border-stone-200 hover:border-orange-300'
+            open ? 'border-leaf ring-4 ring-leaf/10' : 'border-stone-200 hover:border-gold-line'
           }`}
         >
           <span
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-              value || custom ? 'bg-orange-50 text-orange-600' : 'bg-stone-100 text-stone-400'
+              value || custom ? 'bg-gold-soft text-gold-text' : 'bg-stone-100 text-stone-400'
             }`}
           >
             <TriggerIcon className="h-4 w-4" />
@@ -224,7 +224,7 @@ export function LinkPicker({
                           onClick={() => choose(item.href)}
                           className={rowClass(active)}
                         >
-                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? 'bg-orange-100 text-orange-600' : meta.chip}`}>
+                          <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${active ? 'bg-gold-soft text-gold-text' : meta.chip}`}>
                             <meta.Icon className="h-4 w-4" />
                           </span>
                           <span className="min-w-0 flex-1">

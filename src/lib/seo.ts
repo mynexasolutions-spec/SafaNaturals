@@ -4,7 +4,7 @@ import type { Metadata } from 'next'
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
-export const SITE_NAME = 'SAFA Naturals'
+export const SITE_NAME = 'SAFA NATURALS'
 
 export const CONTACT = {
   phone: '+91 70004 34523',
@@ -23,7 +23,9 @@ export const CONTACT_ADDRESS = `${CONTACT.city} ${CONTACT.postalCode} (${CONTACT
  * Social media pages. The icons in the footer and on the Contact page appear as soon as a link is added here, e.g.
  * { name: 'Instagram', href: 'https://www.instagram.com/your-page' }
  */
-export const SOCIAL_LINKS: { name: 'Instagram' | 'Facebook' | 'YouTube'; href: string }[] = []
+export const SOCIAL_LINKS: { name: 'Instagram' | 'Facebook' | 'YouTube'; href: string }[] = [
+  { name: 'Instagram', href: 'https://www.instagram.com/safanaturals_/' },
+]
 
 /** Turns a path ("/shop") or an image URL into a full https address. */
 export function absoluteUrl(pathOrUrl?: string | null): string {
@@ -49,9 +51,9 @@ export function organizationJsonLd(): Json {
     '@id': `${SITE_URL}/#organization`,
     name: SITE_NAME,
     url: SITE_URL,
-    logo: absoluteUrl('/images/safa/icon.png'),
-    image: absoluteUrl('/images/safa/icon.png'),
-    description: 'SAFA Naturals sells premium edible seeds, including pumpkin, chia and sunflower seeds, delivered across India.',
+    logo: absoluteUrl('/images/safa/leaf-icon.png'),
+    image: absoluteUrl('/images/safa/leaf-icon.png'),
+    description: 'SAFA NATURALS sells premium edible seeds, including pumpkin, chia and sunflower seeds, delivered across India.',
     email: CONTACT.email,
     telephone: CONTACT.phone,
     address: {
@@ -177,7 +179,7 @@ export function productJsonLd(product: ProductLd): Json {
   return ld
 }
 
-/** Removes a trailing "| SAFA Naturals" from a title, because the site-wide title template adds it again. */
+/** Removes a trailing "| SAFA NATURALS" from a title, because the site-wide title template adds it again. */
 export function stripBrand(title?: string | null): string {
   return (title || '').replace(/\s*[|\-–—]\s*SAFA\s*Naturals\s*$/i, '').trim()
 }

@@ -56,13 +56,13 @@ export function ProductImageGallery({
   }
 
   const chevron =
-    'absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-[#1E120D] opacity-0 shadow-md transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:flex'
+    'absolute top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-white/90 text-forest opacity-0 shadow-md transition-opacity hover:bg-white focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:flex'
 
   return (
     <div className="w-full space-y-3">
       {/* Main photo: a mouse zooms in on hover, a click opens the full-screen gallery */}
       <div
-        className="group relative aspect-square w-full overflow-hidden rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] shadow-sm"
+        className="group relative aspect-square w-full overflow-hidden rounded-[5px] border border-line bg-white shadow-sm"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -85,13 +85,13 @@ export function ProductImageGallery({
               alt={`${productName} - image ${current + 1} of ${count}`}
               fill
               priority={current === 0}
-              className="object-contain transition-transform duration-200 ease-out"
+              className="object-contain p-[5%] transition-transform duration-200 ease-out"
               style={zoomAt ? { transform: 'scale(2)', transformOrigin: `${zoomAt.x}% ${zoomAt.y}%` } : undefined}
               sizes="100vw"
             />
           </button>
         ) : (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#FDF6EF]">
+          <div className="absolute inset-0 flex items-center justify-center bg-page">
             <span className="text-stone-600 font-medium text-sm">No Image Available</span>
           </div>
         )}
@@ -124,10 +124,10 @@ export function ProductImageGallery({
               aria-selected={index === current}
               aria-label={`Show image ${index + 1}`}
               onClick={() => setActive(index)}
-              className={`relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-[5px] overflow-hidden bg-[#FDF6EF] border-2 transition-all cursor-pointer ${
+              className={`relative shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-[5px] overflow-hidden bg-page border-2 transition-all cursor-pointer ${
                 index === current
-                  ? 'border-[#9A5F08] shadow-md'
-                  : 'border-[#EDE4D9] opacity-75 hover:opacity-100 hover:border-[#9A5F08]/50'
+                  ? 'border-leaf shadow-md'
+                  : 'border-line opacity-75 hover:opacity-100 hover:border-leaf/50'
               }`}
             >
               <Image src={url} alt={`${productName} thumbnail ${index + 1}`} fill sizes="80px" className="object-cover" />

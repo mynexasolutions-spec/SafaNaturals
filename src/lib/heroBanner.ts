@@ -1,9 +1,9 @@
 /** Slider value 0-100 that lightens the dark text overlay on the hero. 40 is the standard look. */
 export const DEFAULT_BANNER_VISIBILITY = 40
 
-// Standard overlay opacities (black) at each gradient stop
-const MOBILE_STOPS = [0.6, 0.15, 0]
-const DESKTOP_STOPS = [0.45, 0.15, 0]
+// Standard overlay opacities (the deep green of the theme) at each gradient stop
+const MOBILE_STOPS = [1, 0.15, 0]
+const DESKTOP_STOPS = [0.8, 0.35, 0]
 
 /** 1 = standard darkness, 0 = no overlay, above 1 = darker than standard. */
 function overlayScale(visibility: number) {
@@ -13,7 +13,7 @@ function overlayScale(visibility: number) {
 
 function gradient(direction: 'to top' | 'to right', stops: number[], visibility: number) {
   const scale = overlayScale(visibility)
-  const colors = stops.map((opacity) => `rgba(0, 0, 0, ${Math.min(1, opacity * scale).toFixed(3)})`)
+  const colors = stops.map((opacity) => `rgba(6, 40, 6, ${Math.min(1, opacity * scale).toFixed(3)})`)
   return `linear-gradient(${direction}, ${colors.join(', ')})`
 }
 

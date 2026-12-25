@@ -85,7 +85,7 @@ function couponStatus(c: CouponListItem, now: number) {
 }
 
 const fieldClass =
-  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500'
+  'w-full rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf'
 const labelClass = 'block text-xs font-bold text-stone-700 mb-1'
 
 export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListItem[] }) {
@@ -225,7 +225,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
           <button
             type="button"
             onClick={openNew}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-orange-500/20 hover:from-orange-600 hover:to-orange-700 cursor-pointer sm:w-auto"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-leaf to-leaf px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-leaf/20 hover:from-leaf hover:to-forest cursor-pointer sm:w-auto"
           >
             <Plus className="w-4 h-4" />
             New coupon
@@ -241,10 +241,10 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
 
       {/* Form */}
       {editingId !== null && (
-        <form onSubmit={handleSubmit} className="rounded-2xl border-2 border-orange-200 bg-orange-50/40 p-5 sm:p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="rounded-2xl border-2 border-gold-line bg-gold-soft/40 p-5 sm:p-6 space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base font-bold text-stone-900">
-              <Ticket className="w-4 h-4 text-orange-600" />
+              <Ticket className="w-4 h-4 text-gold-text" />
               {editingId === 'new' ? 'Create coupon' : `Edit ${form.code}`}
             </h2>
             <button
@@ -293,7 +293,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
                     type="button"
                     onClick={() => set('discount_type', t)}
                     className={`rounded-lg px-4 py-1.5 text-sm font-semibold cursor-pointer ${
-                      form.discount_type === t ? 'bg-orange-500 text-white' : 'text-stone-600 hover:text-stone-900'
+                      form.discount_type === t ? 'bg-leaf text-white' : 'text-stone-600 hover:text-stone-900'
                     }`}
                   >
                     {t === 'percent' ? 'Percentage (%)' : 'Flat amount (₹)'}
@@ -389,7 +389,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
               type="checkbox"
               checked={form.is_active}
               onChange={(e) => set('is_active', e.target.checked)}
-              className="h-4 w-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+              className="h-4 w-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
             />
             Active (customers can use it)
           </label>
@@ -399,7 +399,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
               type="checkbox"
               checked={form.is_public}
               onChange={(e) => set('is_public', e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+              className="mt-0.5 h-4 w-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
             />
             <span>
               Suggest this coupon in the cart
@@ -410,7 +410,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
             </span>
           </label>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-orange-100 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-gold-soft pt-4">
             <p className="text-xs text-stone-500">
               {previewDescription ? (
                 <>
@@ -432,7 +432,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
               <button
                 type="submit"
                 disabled={isPending}
-                className="flex-1 sm:flex-none rounded-xl bg-orange-500 px-5 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60 cursor-pointer"
+                className="flex-1 sm:flex-none rounded-xl bg-leaf px-5 py-2 text-sm font-semibold text-white hover:bg-leaf disabled:opacity-60 cursor-pointer"
               >
                 {isPending ? 'Saving...' : editingId === 'new' ? 'Create coupon' : 'Save changes'}
               </button>
@@ -464,7 +464,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
                           type="button"
                           onClick={() => copyCode(c.code)}
                           title="Copy code"
-                          className="text-stone-400 hover:text-orange-600 cursor-pointer"
+                          className="text-stone-400 hover:text-gold-text cursor-pointer"
                         >
                           {copied === c.code ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
                         </button>
@@ -516,7 +516,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
                       <button
                         type="button"
                         onClick={() => openEdit(c)}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-200 py-2 text-sm font-semibold text-stone-700 hover:bg-orange-50 hover:text-orange-600 cursor-pointer"
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-200 py-2 text-sm font-semibold text-stone-700 hover:bg-gold-soft hover:text-gold-text cursor-pointer"
                       >
                         <Pencil className="h-4 w-4" />
                         Edit
@@ -566,7 +566,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
                             type="button"
                             onClick={() => copyCode(c.code)}
                             title="Copy code"
-                            className="text-stone-400 hover:text-orange-600 cursor-pointer"
+                            className="text-stone-400 hover:text-gold-text cursor-pointer"
                           >
                             {copied === c.code ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                           </button>
@@ -610,7 +610,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
                           <button
                             type="button"
                             onClick={() => openEdit(c)}
-                            className="rounded-lg p-2 text-stone-400 hover:bg-orange-50 hover:text-orange-600 cursor-pointer"
+                            className="rounded-lg p-2 text-stone-400 hover:bg-gold-soft hover:text-gold-text cursor-pointer"
                             title="Edit"
                           >
                             <Pencil className="h-4 w-4" />

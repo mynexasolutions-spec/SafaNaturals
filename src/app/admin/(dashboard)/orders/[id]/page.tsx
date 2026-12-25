@@ -84,7 +84,7 @@ export default async function AdminOrderDetailsPage({
                 order.order_status === 'shipped' ? 'bg-blue-50 text-blue-700 border-blue-200' :
                 order.order_status === 'processing' ? 'bg-indigo-50 text-indigo-700 border-indigo-200' :
                 order.order_status === 'cancelled' ? 'bg-red-50 text-red-700 border-red-200' :
-                'bg-orange-50 text-orange-700 border-orange-200'
+                'bg-gold-soft text-gold-text border-gold-line'
               }`}>
                 {order.order_status}
               </span>
@@ -199,7 +199,7 @@ export default async function AdminOrderDetailsPage({
                           href={`/product/${product.slug}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-orange-600 hover:text-orange-700"
+                          className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-gold-text hover:text-gold-text"
                         >
                           <ExternalLink className="h-3 w-3" />
                           View on site
@@ -247,7 +247,7 @@ export default async function AdminOrderDetailsPage({
                                     href={`/product/${product.slug}`}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 font-medium text-orange-600 hover:text-orange-700"
+                                    className="inline-flex items-center gap-1 font-medium text-gold-text hover:text-gold-text"
                                   >
                                     <ExternalLink className="w-3 h-3" />
                                     View on site
@@ -336,7 +336,7 @@ export default async function AdminOrderDetailsPage({
               </div>
               <div className="pt-3 border-t border-stone-200 flex justify-between items-center">
                 <span className="font-bold text-stone-900">Total</span>
-                <span className="text-xl font-bold text-orange-600">₹{order.total_amount}</span>
+                <span className="text-xl font-bold text-gold-text">₹{order.total_amount}</span>
               </div>
             </div>
 
@@ -386,7 +386,7 @@ export default async function AdminOrderDetailsPage({
                     href={`https://dashboard.razorpay.com/app/payments/${encodeURIComponent(order.razorpay_payment_id)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-orange-600 hover:text-orange-700"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-text hover:text-gold-text"
                   >
                     <ExternalLink className="w-3.5 h-3.5" />
                     Open in Razorpay dashboard

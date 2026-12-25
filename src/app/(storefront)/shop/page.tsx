@@ -40,7 +40,7 @@ export async function generateMetadata({
     ? `${categoryName} — Buy Online`
     : 'Shop Premium Edible Seeds Online'
   const description = categoryName
-    ? `Shop ${categoryName} from SAFA Naturals. No preservatives, hygienically packed and delivered across India.`
+    ? `Shop ${categoryName} from SAFA NATURALS. No preservatives, hygienically packed and delivered across India.`
     : 'Explore pumpkin, chia, sunflower and other edible seeds in 250g, 500g and 1kg packs.'
 
   return {
@@ -54,7 +54,7 @@ export async function generateMetadata({
       description,
       url: canonical,
       type: 'website',
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'SAFA Naturals' }],
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'SAFA NATURALS' }],
     },
   }
 }
@@ -206,7 +206,7 @@ export default async function ShopPage({
   }
 
   return (
-    <div className="bg-[#FDF6EF] min-h-screen text-[#1E120D] pb-16 relative overflow-hidden">
+    <div className="bg-page min-h-screen text-forest pb-16 relative overflow-hidden">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: 'Home', path: '/' },
@@ -219,9 +219,9 @@ export default async function ShopPage({
         className="absolute inset-0 pointer-events-none select-none z-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 50% 5%, rgba(240, 152, 25, 0.07) 0%, transparent 45%),
-            radial-gradient(circle at 92% 12%, rgba(224, 123, 12, 0.06) 0%, transparent 35%),
-            radial-gradient(circle at 5% 40%, rgba(30,18,13, 0.05) 0%, transparent 40%),
+            radial-gradient(circle at 50% 5%, rgba(243,188,36, 0.07) 0%, transparent 45%),
+            radial-gradient(circle at 92% 12%, rgba(243,188,36, 0.06) 0%, transparent 35%),
+            radial-gradient(circle at 5% 40%, rgba(11,61,11, 0.05) 0%, transparent 40%),
             radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0%, transparent 70%)
           `,
         }}
@@ -244,54 +244,54 @@ export default async function ShopPage({
         {/* ── Modern Hero Header Banner (Home Page Typography & Style) ── */}
         <div className="text-center space-y-3 max-w-3xl mx-auto mb-8 sm:mb-10">
           {/* Top Pill Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EBF3ED] border border-[#CFE3D3] text-[#3A2015] text-xs font-semibold tracking-wider uppercase shadow-2xs">
-            <Leaf className="w-3.5 h-3.5 text-[#3A2015] fill-[#3A2015]/20" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-semibold tracking-wider uppercase shadow-2xs">
+            <Leaf className="w-3.5 h-3.5 text-forest-soft fill-forest-soft/20" />
             <span>100% PURE &amp; NATURAL • NUTRIENT RICH</span>
           </div>
 
           {/* Main Serif Headline */}
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#1E120D] leading-[1.2]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-forest leading-[1.2]">
             {currentCategoryName ? (
               <>
-                Shop <span className="text-[#9A5F08]">{currentCategoryName}</span>
+                Shop <span className="text-gold-text">{currentCategoryName}</span>
               </>
             ) : (
               <>
-                Our Premium <span className="text-[#9A5F08]">Edible Seeds</span>
+                Our Premium <span className="text-gold-text">Edible Seeds</span>
               </>
             )}
           </h1>
 
           {/* Subheading */}
-          <p className="text-base hidden sm:block text-[#615147] max-w-2xl mx-auto leading-relaxed font-medium">
+          <p className="text-base hidden sm:block text-muted max-w-2xl mx-auto leading-relaxed font-medium">
             Pure pumpkin, chia, sunflower and more, for daily nutrition and easy cooking.
           </p>
 
           {/* 4 Mini Trust Indicators */}
-          <div className="hidden sm:flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-2 text-xs text-[#5A433B] font-semibold">
+          <div className="hidden sm:flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-2 text-xs text-body font-semibold">
             <span className="inline-flex items-center gap-1.5">
-              <Leaf className="w-3.5 h-3.5 text-[#3A2015]" />
+              <Leaf className="w-3.5 h-3.5 text-forest-soft" />
               <span>100% Natural</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-[#9A5F08]" />
+              <FlaskConical className="w-3.5 h-3.5 text-gold-text" />
               <span>Zero Preservatives</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#3A2015]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
               <span>Premium Quality</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Truck className="w-3.5 h-3.5 text-[#9A5F08]" />
+              <Truck className="w-3.5 h-3.5 text-gold-text" />
               <span>All-India Delivery</span>
             </span>
           </div>
         </div>
 
         {/* ── Active Filter & Results Summary Strip ── */}
-        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-[#EDE4D9]">
-          <div className="text-xs sm:text-sm text-[#5A433B]">
-            Showing <strong className="text-[#1E120D] font-extrabold">{totalCount > 0 ? (page - 1) * limit + 1 : 0}–{Math.min(page * limit, totalCount)}</strong> of <strong className="text-[#1E120D] font-extrabold">{totalCount}</strong> {totalCount === 1 ? 'item' : 'items'}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-line">
+          <div className="text-xs sm:text-sm text-body">
+            Showing <strong className="text-forest font-extrabold">{totalCount > 0 ? (page - 1) * limit + 1 : 0}–{Math.min(page * limit, totalCount)}</strong> of <strong className="text-forest font-extrabold">{totalCount}</strong> {totalCount === 1 ? 'item' : 'items'}
             {searchQuery && <span> for &ldquo;<strong>{searchQuery}</strong>&rdquo;</span>}
           </div>
 
@@ -301,24 +301,24 @@ export default async function ShopPage({
               {categoryFilter && (
                 <Link
                   href={`/shop${searchQuery ? `?q=${searchQuery}` : ''}`}
-                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-[#9A5F08]/50 px-2.5 py-1 text-xs font-semibold text-[#9A5F08] hover:bg-[#FAF3EB] transition-colors shadow-2xs"
+                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-leaf/50 px-2.5 py-1 text-xs font-semibold text-leaf hover:bg-tint transition-colors shadow-2xs"
                 >
                   <span>Category: {currentCategoryName || categoryFilter}</span>
-                  <X className="w-3.5 h-3.5 text-[#9A5F08]" />
+                  <X className="w-3.5 h-3.5 text-gold-text" />
                 </Link>
               )}
               {searchQuery && (
                 <Link
                   href={`/shop${categoryFilter ? `?category=${categoryFilter}` : ''}`}
-                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-[#9A5F08]/50 px-2.5 py-1 text-xs font-semibold text-[#9A5F08] hover:bg-[#FAF3EB] transition-colors shadow-2xs"
+                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-leaf/50 px-2.5 py-1 text-xs font-semibold text-leaf hover:bg-tint transition-colors shadow-2xs"
                 >
                   <span>Search: &ldquo;{searchQuery}&rdquo;</span>
-                  <X className="w-3.5 h-3.5 text-[#9A5F08]" />
+                  <X className="w-3.5 h-3.5 text-gold-text" />
                 </Link>
               )}
               <Link
                 href="/shop"
-                className="text-xs font-bold text-[#6E5951] hover:text-[#9A5F08] underline transition-colors ml-1"
+                className="text-xs font-bold text-muted hover:text-gold-text underline transition-colors ml-1"
               >
                 Clear all
               </Link>
@@ -339,18 +339,18 @@ export default async function ShopPage({
           {/* Product Grid Area */}
           <div className="flex-1 w-full">
             {cardProducts.length === 0 ? (
-              <div className="text-center py-16 px-6 bg-white rounded-[5px] border border-[#EDE4D9] shadow-xs space-y-4">
-                <div className="w-14 h-14 rounded-[5px] bg-[#FAF3EB] border border-[#E9A93A]/40 flex items-center justify-center text-[#9A5F08] mx-auto shadow-2xs">
+              <div className="text-center py-16 px-6 bg-white rounded-[5px] border border-line shadow-xs space-y-4">
+                <div className="w-14 h-14 rounded-[5px] bg-tint border border-gold/40 flex items-center justify-center text-gold-text mx-auto shadow-2xs">
                   <Sparkles className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif text-xl font-bold text-[#1E120D]">No products found</h3>
-                <p className="text-xs sm:text-sm text-[#6E5951] max-w-sm mx-auto">
+                <h3 className="font-serif text-xl font-bold text-forest">No products found</h3>
+                <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto">
                   We couldn&apos;t find any products matching your selection. Try adjusting your search or category filter.
                 </p>
                 {(searchQuery || categoryFilter) && (
                   <Link
                     href="/shop"
-                    className="inline-flex items-center justify-center rounded-[5px] bg-[#9A5F08] hover:bg-[#8F5806] px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
+                    className="inline-flex items-center justify-center rounded-[5px] bg-leaf hover:bg-forest px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
                   >
                     View All Products
                   </Link>
@@ -368,11 +368,11 @@ export default async function ShopPage({
 
                 {/* ── Modern & Responsive Pagination Controls ── */}
                 {totalPages > 1 && (
-                  <div className="mt-10 sm:mt-12 pt-6 border-t border-[#EDE4D9] flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <div className="mt-10 sm:mt-12 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
                     {/* Left: Range Summary */}
-                    <p className="text-xs text-[#6E5951] order-2 sm:order-1 font-medium">
-                      Showing <span className="font-bold text-[#1E120D]">{(page - 1) * limit + 1}</span>–<span className="font-bold text-[#1E120D]">{Math.min(page * limit, totalCount)}</span> of{' '}
-                      <span className="font-bold text-[#1E120D]">{totalCount}</span> products
+                    <p className="text-xs text-muted order-2 sm:order-1 font-medium">
+                      Showing <span className="font-bold text-forest">{(page - 1) * limit + 1}</span>–<span className="font-bold text-forest">{Math.min(page * limit, totalCount)}</span> of{' '}
+                      <span className="font-bold text-forest">{totalCount}</span> products
                     </p>
 
                     {/* Right: Modern Responsive Controls */}
@@ -384,14 +384,14 @@ export default async function ShopPage({
                       {page > 1 ? (
                         <Link
                           href={buildPageUrl(page - 1)}
-                          className="inline-flex items-center gap-1 min-h-11 px-4 bg-white border border-[#EDE4D9] rounded-[5px] text-sm font-bold text-[#5A433B] hover:bg-[#FAF3EB] hover:text-[#9A5F08] hover:border-[#9A5F08]/40 transition-all shadow-2xs active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-1 min-h-11 px-4 bg-white border border-line rounded-[5px] text-sm font-bold text-body hover:bg-tint hover:text-leaf hover:border-leaf/40 transition-all shadow-2xs active:scale-95 cursor-pointer"
                           aria-label="Go to previous page"
                         >
                           <span>Prev</span>
                         </Link>
                       ) : (
                         <span
-                          className="inline-flex items-center gap-1 px-3 py-2 bg-[#FDF6EF] border border-[#EDE4D9]/60 rounded-[5px] text-xs font-semibold text-[#6E5951]/50 cursor-not-allowed pointer-events-none"
+                          className="inline-flex items-center gap-1 px-3 py-2 bg-page border border-line/60 rounded-[5px] text-xs font-semibold text-muted/50 cursor-not-allowed pointer-events-none"
                           aria-disabled="true"
                         >
                           <span>Prev</span>
@@ -399,7 +399,7 @@ export default async function ShopPage({
                       )}
 
                       {/* Mobile-only page indicator pill */}
-                      <span className="sm:hidden px-3 py-2 bg-white border border-[#EDE4D9] rounded-[5px] text-xs font-bold text-[#1E120D] shadow-2xs">
+                      <span className="sm:hidden px-3 py-2 bg-white border border-line rounded-[5px] text-xs font-bold text-forest shadow-2xs">
                         Page {page} of {totalPages}
                       </span>
 
@@ -410,7 +410,7 @@ export default async function ShopPage({
                             return (
                               <span
                                 key={`dots-${idx}`}
-                                className="w-9 h-9 flex items-center justify-center text-xs font-bold text-[#6E5951]"
+                                className="w-9 h-9 flex items-center justify-center text-xs font-bold text-muted"
                               >
                                 …
                               </span>
@@ -427,8 +427,8 @@ export default async function ShopPage({
                               aria-current={isCurrent ? 'page' : undefined}
                               className={`w-9 h-9 flex items-center justify-center rounded-[5px] text-xs font-bold transition-all duration-200 active:scale-95 ${
                                 isCurrent
-                                  ? 'bg-[#9A5F08] text-white shadow-xs font-extrabold border border-[#9A5F08]'
-                                  : 'bg-white border border-[#EDE4D9] text-[#5A433B] hover:bg-[#FAF3EB] hover:text-[#9A5F08] hover:border-[#9A5F08]/40'
+                                  ? 'bg-leaf text-white shadow-xs font-extrabold border border-leaf'
+                                  : 'bg-white border border-line text-body hover:bg-tint hover:text-leaf hover:border-leaf/40'
                               }`}
                             >
                               {pageNum}
@@ -441,14 +441,14 @@ export default async function ShopPage({
                       {page < totalPages ? (
                         <Link
                           href={buildPageUrl(page + 1)}
-                          className="inline-flex items-center gap-1 min-h-11 px-4 bg-white border border-[#EDE4D9] rounded-[5px] text-sm font-bold text-[#5A433B] hover:bg-[#FAF3EB] hover:text-[#9A5F08] hover:border-[#9A5F08]/40 transition-all shadow-2xs active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-1 min-h-11 px-4 bg-white border border-line rounded-[5px] text-sm font-bold text-body hover:bg-tint hover:text-leaf hover:border-leaf/40 transition-all shadow-2xs active:scale-95 cursor-pointer"
                           aria-label="Go to next page"
                         >
                           <span>Next</span>
                         </Link>
                       ) : (
                         <span
-                          className="inline-flex items-center gap-1 px-3 py-2 bg-[#FDF6EF] border border-[#EDE4D9]/60 rounded-[5px] text-xs font-semibold text-[#6E5951]/50 cursor-not-allowed pointer-events-none"
+                          className="inline-flex items-center gap-1 px-3 py-2 bg-page border border-line/60 rounded-[5px] text-xs font-semibold text-muted/50 cursor-not-allowed pointer-events-none"
                           aria-disabled="true"
                         >
                           <span>Next</span>

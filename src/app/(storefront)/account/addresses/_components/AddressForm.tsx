@@ -157,18 +157,18 @@ export function AddressForm({
         aria-hidden="true"
       />
 
-      <div className="relative bg-white rounded-[5px] border border-[#E8DFD5] w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl z-10 overflow-hidden">
+      <div className="relative bg-white rounded-[5px] border border-line w-full max-w-xl max-h-[92vh] flex flex-col shadow-2xl z-10 overflow-hidden">
         {/* Modal Header */}
-        <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-[#FAF3EB] border-b border-[#E8DFD5]">
+        <div className="shrink-0 flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-4 bg-tint border-b border-line">
           <div className="flex items-center gap-2.5 sm:gap-3">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[5px] bg-white border border-[#E8DFD5] text-[#9A5F08] flex items-center justify-center shadow-2xs">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[5px] bg-white border border-line text-gold-text flex items-center justify-center shadow-2xs">
               <MapPin className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm sm:text-base font-serif font-bold text-[#1E120D]">
+              <h2 className="text-sm sm:text-base font-serif font-bold text-forest">
                 {address ? 'Edit Delivery Address' : 'Add New Delivery Address'}
               </h2>
-              <p className="text-xs text-[#6E5951]">
+              <p className="text-xs text-muted">
                 {address ? 'Update your shipping details' : 'Enter complete address for accurate delivery'}
               </p>
             </div>
@@ -177,7 +177,7 @@ export function AddressForm({
           <button
             onClick={onClose}
             type="button"
-            className="p-1.5 text-[#6E5951] hover:text-[#1E120D] hover:bg-white rounded-[5px] transition-colors cursor-pointer"
+            className="p-1.5 text-muted hover:text-forest hover:bg-white rounded-[5px] transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="w-5 h-5" />
@@ -195,8 +195,8 @@ export function AddressForm({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
             {/* Full Name */}
             <div className="sm:col-span-2">
-              <label htmlFor="full_name" className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider mb-1">
-                Full Name <span className="text-[#9A5F08]">*</span>
+              <label htmlFor="full_name" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
+                Full Name <span className="text-gold-text">*</span>
               </label>
               <input
                 type="text"
@@ -206,17 +206,17 @@ export function AddressForm({
                 autoComplete="name"
                 required
                 placeholder="e.g. Rahul Sharma"
-                className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-[#D4C7BA] bg-white text-[#1E120D] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/30 focus:border-[#9A5F08] transition-all"
+                className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all"
               />
             </div>
 
             {/* Mobile Number */}
             <div className="sm:col-span-2">
-              <label htmlFor="phone" className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider mb-1">
-                10-Digit Mobile Number <span className="text-[#9A5F08]">*</span>
+              <label htmlFor="phone" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
+                10-Digit Mobile Number <span className="text-gold-text">*</span>
               </label>
               <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-[#6E5951]">
+                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted">
                   +91
                 </span>
                 <input
@@ -229,15 +229,15 @@ export function AddressForm({
                   maxLength={10}
                   pattern="[6-9][0-9]{9}"
                   placeholder="9876543210"
-                  className="w-full pl-11 pr-3.5 py-2 sm:py-2.5 rounded-[5px] border border-[#D4C7BA] bg-white text-[#1E120D] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/30 focus:border-[#9A5F08] transition-all tracking-wider font-mono"
+                  className="w-full pl-11 pr-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all tracking-wider font-mono"
                 />
               </div>
             </div>
 
             {/* Address Line 1 */}
             <div className="sm:col-span-2">
-              <label htmlFor="address_line_1" className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider mb-1">
-                House / Flat No., Building & Street <span className="text-[#9A5F08]">*</span>
+              <label htmlFor="address_line_1" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
+                House / Flat No., Building & Street <span className="text-gold-text">*</span>
               </label>
               <input
                 type="text"
@@ -247,14 +247,14 @@ export function AddressForm({
                 autoComplete="address-line1"
                 required
                 placeholder="e.g. Flat 104, Sunrise Heights, Mall Road"
-                className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-[#D4C7BA] bg-white text-[#1E120D] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/30 focus:border-[#9A5F08] transition-all"
+                className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all"
               />
             </div>
 
             {/* Address Line 2 / Landmark */}
             <div className="sm:col-span-2">
-              <label htmlFor="address_line_2" className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider mb-1">
-                Area / Landmark <span className="text-[#6E5951] font-normal lowercase">(optional)</span>
+              <label htmlFor="address_line_2" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
+                Area / Landmark <span className="text-muted font-normal lowercase">(optional)</span>
               </label>
               <input
                 type="text"
@@ -262,18 +262,18 @@ export function AddressForm({
                 name="address_line_2"
                 defaultValue={address?.address_line_2 || ''}
                 placeholder="e.g. Near City Bank or Opp. Post Office"
-                className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-[#D4C7BA] bg-white text-[#1E120D] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/30 focus:border-[#9A5F08] transition-all"
+                className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all"
               />
             </div>
 
             {/* PIN Code */}
             <div className="sm:col-span-2">
               <div className="flex items-center justify-between mb-1">
-                <label htmlFor="postal_code" className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider">
-                  6-Digit PIN Code <span className="text-[#9A5F08]">*</span>
+                <label htmlFor="postal_code" className="block text-xs font-bold text-forest uppercase tracking-wider">
+                  6-Digit PIN Code <span className="text-gold-text">*</span>
                 </label>
                 {isVerifyingPincode && (
-                  <span className="text-xs text-[#9A5F08] flex items-center gap-1 font-medium">
+                  <span className="text-xs text-gold-text flex items-center gap-1 font-medium">
                     <Loader2 className="w-3 h-3 animate-spin" />
                     Fetching Localities...
                   </span>
@@ -298,12 +298,12 @@ export function AddressForm({
                   required
                   maxLength={6}
                   placeholder="221001"
-                  className={`w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border text-[#1E120D] text-xs sm:text-sm focus:outline-none focus:ring-2 transition-all tracking-widest font-mono ${
+                  className={`w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 transition-all tracking-widest font-mono ${
                     pincodeStatus.status === 'valid'
                       ? 'border-emerald-400 focus:ring-emerald-500/20 focus:border-emerald-500 bg-emerald-50/20'
                       : pincodeStatus.status === 'invalid'
                       ? 'border-red-400 focus:ring-red-500/20 focus:border-red-500 bg-red-50/20'
-                      : 'border-[#D4C7BA] focus:ring-[#9A5F08]/30 focus:border-[#9A5F08] bg-white'
+                      : 'border-line-strong focus:ring-leaf/30 focus:border-leaf bg-white'
                   }`}
                 />
               </div>
@@ -326,8 +326,8 @@ export function AddressForm({
             {/* City / Area Dropdown */}
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label htmlFor="city" className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider">
-                  City / Area <span className="text-[#9A5F08]">*</span>
+                <label htmlFor="city" className="block text-xs font-bold text-forest uppercase tracking-wider">
+                  City / Area <span className="text-gold-text">*</span>
                 </label>
                 {availableLocalities.length > 0 && (
                   <span className="text-xs text-emerald-700 font-semibold uppercase tracking-wider bg-emerald-50 px-1.5 py-0.5 rounded-[3px] border border-emerald-200">
@@ -344,7 +344,7 @@ export function AddressForm({
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
                     required
-                    className="w-full appearance-none px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-emerald-300 bg-emerald-50/20 text-[#1E120D] text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all pr-9 cursor-pointer"
+                    className="w-full appearance-none px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-emerald-300 bg-emerald-50/20 text-forest text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all pr-9 cursor-pointer"
                   >
                     {availableLocalities.map((loc) => (
                       <option key={loc} value={loc}>
@@ -370,15 +370,15 @@ export function AddressForm({
                       : 'Enter PIN above first'
                   }
                   disabled={postalCode.length < 6}
-                  className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-[#D4C7BA] bg-[#FAF3EB]/50 text-[#1E120D] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/30 focus:border-[#9A5F08] transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-tint/50 text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                 />
               )}
             </div>
 
             {/* State */}
             <div>
-              <label htmlFor="state" className="block text-xs font-bold text-[#1E120D] uppercase tracking-wider mb-1">
-                State <span className="text-[#9A5F08]">*</span>
+              <label htmlFor="state" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
+                State <span className="text-gold-text">*</span>
               </label>
               <div className="relative">
                 <select
@@ -387,7 +387,7 @@ export function AddressForm({
                   value={selectedState}
                   onChange={(e) => setSelectedState(e.target.value)}
                   required
-                  className="w-full appearance-none px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-[#D4C7BA] bg-white text-[#1E120D] text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/30 focus:border-[#9A5F08] transition-all pr-9 cursor-pointer"
+                  className="w-full appearance-none px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all pr-9 cursor-pointer"
                 >
                   {INDIAN_STATES.map((st) => (
                     <option key={st} value={st}>
@@ -395,7 +395,7 @@ export function AddressForm({
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="w-4 h-4 text-[#6E5951] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <ChevronDown className="w-4 h-4 text-muted absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               </div>
             </div>
 
@@ -406,9 +406,9 @@ export function AddressForm({
                   type="checkbox"
                   name="is_default"
                   defaultChecked={address?.is_default}
-                  className="h-4 w-4 rounded-[3px] text-[#9A5F08] focus:ring-[#9A5F08] border-[#D4C7BA] cursor-pointer"
+                  className="h-4 w-4 rounded-[3px] text-gold-text focus:ring-leaf border-line-strong cursor-pointer"
                 />
-                <span className="text-xs font-medium text-[#1E120D]">
+                <span className="text-xs font-medium text-forest">
                   Set as my default shipping address for faster checkout
                 </span>
               </label>
@@ -416,18 +416,18 @@ export function AddressForm({
           </div>
 
           {/* Modal Actions */}
-          <div className="pt-4 border-t border-[#E8DFD5] flex items-center justify-end gap-2.5">
+          <div className="pt-4 border-t border-line flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs sm:text-sm font-semibold text-[#6E5951] hover:bg-[#FAF3EB] rounded-[5px] transition-colors cursor-pointer border border-transparent"
+              className="px-4 py-2 text-xs sm:text-sm font-semibold text-muted hover:bg-tint rounded-[5px] transition-colors cursor-pointer border border-transparent"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 bg-gradient-to-r from-[#3A2015] to-[#1E120D] hover:from-[#1E120D] hover:to-[#9A5F08] text-white text-xs sm:text-sm font-bold rounded-[5px] shadow-sm transition-all cursor-pointer disabled:opacity-70 active:scale-98"
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2 bg-gradient-to-r from-forest-soft to-forest hover:from-forest hover:to-leaf text-white text-xs sm:text-sm font-bold rounded-[5px] shadow-sm transition-all cursor-pointer disabled:opacity-70 active:scale-98"
             >
               {isPending ? (
                 <div className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

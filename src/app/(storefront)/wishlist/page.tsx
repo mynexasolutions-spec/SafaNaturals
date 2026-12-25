@@ -180,15 +180,15 @@ export default function WishlistPage() {
   }
 
   return (
-    <div className="bg-[#FDF6EF] min-h-screen text-[#1E120D] relative overflow-hidden">
+    <div className="bg-page min-h-screen text-forest relative overflow-hidden">
       {/* ── Ambient Background Lighting Gradients (Matching Shop & Home) ── */}
       <div
         className="absolute inset-0 pointer-events-none select-none z-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 50% 5%, rgba(240, 152, 25, 0.07) 0%, transparent 45%),
-            radial-gradient(circle at 92% 12%, rgba(224, 123, 12, 0.06) 0%, transparent 35%),
-            radial-gradient(circle at 5% 40%, rgba(30,18,13, 0.05) 0%, transparent 40%),
+            radial-gradient(circle at 50% 5%, rgba(243,188,36, 0.07) 0%, transparent 45%),
+            radial-gradient(circle at 92% 12%, rgba(243,188,36, 0.06) 0%, transparent 35%),
+            radial-gradient(circle at 5% 40%, rgba(11,61,11, 0.05) 0%, transparent 40%),
             radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0%, transparent 70%)
           `,
         }}
@@ -210,52 +210,52 @@ export default function WishlistPage() {
       <div className="container-main relative z-10 py-10 sm:py-14 lg:py-16">
         
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#7A6458] mb-6 sm:mb-8">
-          <Link href="/" className="hover:text-[#9A5F08] transition-colors">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted mb-6 sm:mb-8">
+          <Link href="/" className="hover:text-gold-text transition-colors">
             Home
           </Link>
-          <span className="text-[#BBA89B]">/</span>
-          <Link href="/shop" className="hover:text-[#9A5F08] transition-colors">
+          <span className="text-on-dark-muted">/</span>
+          <Link href="/shop" className="hover:text-gold-text transition-colors">
             Shop
           </Link>
-          <span className="text-[#BBA89B]">/</span>
-          <span className="text-[#1E120D] font-bold">Wishlist</span>
+          <span className="text-on-dark-muted">/</span>
+          <span className="text-forest font-bold">Wishlist</span>
         </nav>
 
         {/* ── Hero Header Banner (Consistent Typography & Color) ── */}
         <div className="text-center space-y-3 max-w-3xl mx-auto mb-8 sm:mb-12">
           {/* Top Pill Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EBF3ED] border border-[#CFE3D3] text-[#3A2015] text-xs font-semibold tracking-wider uppercase shadow-2xs">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-semibold tracking-wider uppercase shadow-2xs">
             <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
             <span>YOUR SAVED SEEDS • WISHLIST</span>
           </div>
 
           {/* Main Serif Headline */}
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#1E120D] leading-[1.2]">
-            Your Kitchen <span className="text-[#9A5F08]">Wishlist</span>
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-forest leading-[1.2]">
+            Your Kitchen <span className="text-gold-text">Wishlist</span>
           </h1>
 
           {/* Subheading */}
-          <p className="text-base text-[#615147] max-w-2xl mx-auto leading-relaxed font-medium">
+          <p className="text-base text-muted max-w-2xl mx-auto leading-relaxed font-medium">
             All your saved seeds in one place.
           </p>
 
           {/* 4 Mini Trust Indicators */}
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-2 text-xs text-[#5A433B] font-semibold">
+          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-2 text-xs text-body font-semibold">
             <span className="inline-flex items-center gap-1.5">
-              <Leaf className="w-3.5 h-3.5 text-[#3A2015]" />
+              <Leaf className="w-3.5 h-3.5 text-forest-soft" />
               <span>100% Natural</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-[#9A5F08]" />
+              <FlaskConical className="w-3.5 h-3.5 text-gold-text" />
               <span>Zero Preservatives</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#3A2015]" />
+              <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
               <span>Premium Quality</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Truck className="w-3.5 h-3.5 text-[#9A5F08]" />
+              <Truck className="w-3.5 h-3.5 text-gold-text" />
               <span>All-India Delivery</span>
             </span>
           </div>
@@ -263,7 +263,7 @@ export default function WishlistPage() {
 
         {/* ── Success Banner for "Add All to Cart" ── */}
         {addAllSuccess && (
-          <div className="mb-6 rounded-[5px] bg-[#EBF3ED] border border-[#CFE3D3] p-3.5 text-center text-xs sm:text-sm font-bold text-[#3A2015] flex items-center justify-center gap-2 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="mb-6 rounded-[5px] bg-leaf-soft border border-leaf-line p-3.5 text-center text-xs sm:text-sm font-bold text-forest-soft flex items-center justify-center gap-2 animate-in fade-in slide-in-from-top-2 duration-300">
             <Check className="w-4 h-4 text-emerald-600" />
             <span>All wishlisted items have been added to your cart successfully!</span>
           </div>
@@ -276,7 +276,7 @@ export default function WishlistPage() {
             {[1, 2, 3, 4].map((i) => (
               <div
                 key={i}
-                className="bg-white rounded-[5px] border border-[#EDE4D9] p-3 sm:p-4 animate-pulse space-y-3"
+                className="bg-white rounded-[5px] border border-line p-3 sm:p-4 animate-pulse space-y-3"
               >
                 <div className="aspect-square bg-stone-200/70 rounded-[5px]" />
                 <div className="h-4 bg-stone-200/70 rounded-[5px] w-3/4" />
@@ -287,16 +287,16 @@ export default function WishlistPage() {
           </div>
         ) : wishlistItems.length === 0 ? (
           /* ── Modern Empty Wishlist Card ── */
-          <div className="text-center py-12 sm:py-16 px-6 bg-white rounded-[5px] border border-[#EDE4D9] shadow-xs max-w-xl mx-auto space-y-5">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#FAF3EB] border border-[#FADCC3] flex items-center justify-center text-[#9A5F08] mx-auto shadow-2xs">
-              <Heart className="w-8 h-8 sm:w-10 sm:h-10 text-[#9A5F08] stroke-[1.5]" />
+          <div className="text-center py-12 sm:py-16 px-6 bg-white rounded-[5px] border border-line shadow-xs max-w-xl mx-auto space-y-5">
+            <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-tint border border-gold-line flex items-center justify-center text-gold-text mx-auto shadow-2xs">
+              <Heart className="w-8 h-8 sm:w-10 sm:h-10 text-gold-text stroke-[1.5]" />
             </div>
 
             <div className="space-y-2">
-              <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-[#1E120D]">
+              <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-forest">
                 Your Wishlist is Empty
               </h3>
-              <p className="text-base text-[#6E5951] max-w-md mx-auto leading-relaxed">
+              <p className="text-base text-muted max-w-md mx-auto leading-relaxed">
                 Looks like you haven&apos;t saved anything yet. Tap the heart on any product to save it here.
               </p>
             </div>
@@ -304,31 +304,31 @@ export default function WishlistPage() {
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link
                 href="/shop"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-[#9A5F08] hover:bg-[#8F5806] px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-leaf hover:bg-forest px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer"
               >
                 <span>Explore All Seeds</span>
               </Link>
               <Link
                 href="/about"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-[#FAF3EB] hover:bg-[#F2E8DC] text-[#1E120D] border border-[#EDE4D9] px-6 py-3 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-tint hover:bg-line text-forest border border-line px-6 py-3 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer"
               >
                 <span>About Our Seeds</span>
               </Link>
             </div>
 
             {/* 3 Value Pillars */}
-            <div className="pt-6 border-t border-[#F0E6DA] grid grid-cols-3 gap-3 text-center">
+            <div className="pt-6 border-t border-line grid grid-cols-3 gap-3 text-center">
               <div>
-                <p className="text-base sm:text-lg font-extrabold text-[#1E120D]">100%</p>
-                <p className="text-xs text-[#7A6458]">Pure &amp; Natural</p>
+                <p className="text-base sm:text-lg font-extrabold text-forest">100%</p>
+                <p className="text-xs text-muted">Pure &amp; Natural</p>
               </div>
-              <div className="border-x border-[#F0E6DA]">
-                <p className="text-base sm:text-lg font-extrabold text-[#1E120D]">0%</p>
-                <p className="text-xs text-[#7A6458]">Preservatives</p>
+              <div className="border-x border-line">
+                <p className="text-base sm:text-lg font-extrabold text-forest">0%</p>
+                <p className="text-xs text-muted">Preservatives</p>
               </div>
               <div>
-                <p className="text-base sm:text-lg font-extrabold text-[#1E120D]">{shipping.statValue}</p>
-                <p className="text-xs text-[#7A6458]">{shipping.statLabel}</p>
+                <p className="text-base sm:text-lg font-extrabold text-forest">{shipping.statValue}</p>
+                <p className="text-xs text-muted">{shipping.statLabel}</p>
               </div>
             </div>
           </div>
@@ -336,9 +336,9 @@ export default function WishlistPage() {
           /* ── Wishlist Active Grid with Header Actions ── */
           <div>
             {/* Header Action Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-[#EDE4D9]">
-              <div className="text-xs sm:text-sm text-[#5A433B]">
-                Showing <strong className="text-[#1E120D] font-extrabold">{wishlistItems.length}</strong> saved {wishlistItems.length === 1 ? 'item' : 'items'} in your wishlist
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-line">
+              <div className="text-xs sm:text-sm text-body">
+                Showing <strong className="text-forest font-extrabold">{wishlistItems.length}</strong> saved {wishlistItems.length === 1 ? 'item' : 'items'} in your wishlist
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -347,7 +347,7 @@ export default function WishlistPage() {
                   type="button"
                   onClick={handleAddAllToCart}
                   disabled={isAddingAll}
-                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-[#9A5F08] hover:bg-[#8F5806] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-leaf hover:bg-forest px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs hover:shadow-xs transition-all active:scale-95 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isAddingAll ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -361,7 +361,7 @@ export default function WishlistPage() {
                 <button
                   type="button"
                   onClick={handleClearAll}
-                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-white hover:bg-rose-50 border border-[#EDE4D9] hover:border-rose-300 px-3 py-1.5 text-xs font-semibold text-[#6E5951] hover:text-rose-600 transition-colors shadow-2xs active:scale-95 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-[5px] bg-white hover:bg-rose-50 border border-line hover:border-rose-300 px-3 py-1.5 text-xs font-semibold text-muted hover:text-rose-600 transition-colors shadow-2xs active:scale-95 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Clear All</span>
@@ -369,7 +369,7 @@ export default function WishlistPage() {
 
                 <Link
                   href="/shop"
-                  className="text-xs font-bold text-[#1E120D] hover:text-[#9A5F08] underline transition-colors ml-1 hidden sm:inline"
+                  className="text-xs font-bold text-forest hover:text-gold-text underline transition-colors ml-1 hidden sm:inline"
                 >
                   Continue Shopping
                 </Link>

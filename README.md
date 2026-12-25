@@ -1,6 +1,6 @@
-# SAFA Naturals
+# SAFA NATURALS
 
-Online store for SAFA Naturals: premium edible seeds (pumpkin, chia, sunflower and more), delivered across India.
+Online store for SAFA NATURALS: premium edible seeds (pumpkin, chia, sunflower and more), delivered across India.
 
 - **Phone / WhatsApp:** +91 70004 34523
 - **Email:** safanaturals.in@gmail.com

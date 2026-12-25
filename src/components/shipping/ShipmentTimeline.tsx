@@ -79,7 +79,7 @@ export default function ShipmentTimeline({ tracking }: { tracking: ShipmentTrack
     ? { badge: 'bg-amber-50 text-amber-800 ring-amber-200', dot: 'bg-amber-500', fill: 'bg-amber-500', ring: 'ring-amber-500/25' }
     : delivered
       ? { badge: 'bg-emerald-50 text-emerald-800 ring-emerald-200', dot: 'bg-emerald-500', fill: 'bg-emerald-600', ring: 'ring-emerald-500/25' }
-      : { badge: 'bg-orange-50 text-[#B8610A] ring-orange-200', dot: 'bg-[#A9690A]', fill: 'bg-[#A9690A]', ring: 'ring-[#A9690A]/25' }
+      : { badge: 'bg-gold-soft text-gold-text ring-gold-line', dot: 'bg-leaf', fill: 'bg-leaf', ring: 'ring-leaf/25' }
 
   let globalIndex = -1
 
@@ -108,8 +108,8 @@ export default function ShipmentTimeline({ tracking }: { tracking: ShipmentTrack
         {((tracking.expectedDeliveryDate && !delivered) || tracking.lastLocation) && (
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {tracking.expectedDeliveryDate && !delivered && (
-              <div className="flex items-center gap-3 rounded-xl bg-orange-50/70 px-3.5 py-3">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-[#A9690A] shadow-xs">
+              <div className="flex items-center gap-3 rounded-xl bg-gold-soft/70 px-3.5 py-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-gold-text shadow-xs">
                   <Calendar className="h-4.5 w-4.5" />
                 </span>
                 <div className="min-w-0">
@@ -216,7 +216,7 @@ export default function ShipmentTimeline({ tracking }: { tracking: ShipmentTrack
                         >
                           <Icon className="h-4 w-4" />
                         </span>
-                        <div className={`min-w-0 flex-1 rounded-xl px-3 py-2 ${latest ? 'bg-orange-50/60' : ''}`}>
+                        <div className={`min-w-0 flex-1 rounded-xl px-3 py-2 ${latest ? 'bg-gold-soft/60' : ''}`}>
                           <div className="flex items-start justify-between gap-3">
                             <p className={`text-sm first-letter:uppercase ${latest ? 'font-bold text-stone-900' : 'font-semibold text-stone-700'}`}>
                               {scan.status}

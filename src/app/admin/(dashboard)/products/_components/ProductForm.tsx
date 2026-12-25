@@ -76,7 +76,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
               maxLength={255}
               defaultValue={product?.name || ''}
               placeholder="e.g. Pumpkin Seeds"
-              className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+              className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
             />
             <p className="text-xs text-stone-400 mt-1.5">
               Slug will be auto-generated from the name.
@@ -96,7 +96,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
               name="category_id"
               required
               defaultValue={product?.category_id || ''}
-              className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+              className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
             >
               <option value="">Select a category</option>
               {categories.map((cat) => (
@@ -123,7 +123,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             maxLength={500}
             defaultValue={product?.short_description || ''}
             placeholder="Brief one-liner about the product"
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
         </div>
 
@@ -142,7 +142,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             maxLength={5000}
             defaultValue={product?.description || ''}
             placeholder="Detailed product description..."
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200 resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200 resize-none"
           />
         </div>
 
@@ -153,7 +153,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             name="is_active"
             type="checkbox"
             defaultChecked={product?.is_active ?? true}
-            className="w-4 h-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+            className="w-4 h-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
           />
           <label
             htmlFor="product-active"
@@ -170,7 +170,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             name="is_featured"
             type="checkbox"
             defaultChecked={product?.is_featured ?? false}
-            className="w-4 h-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+            className="w-4 h-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
           />
           <label
             htmlFor="product-featured"
@@ -196,7 +196,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
         <div className="p-4 rounded-xl border border-stone-200 bg-stone-50/50 space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-orange-700">
+              <span className="text-xs font-bold uppercase tracking-wider text-gold-text">
                 1. Primary / Card Cover Image
               </span>
               <p className="text-xs text-stone-500 mt-0.5">
@@ -217,7 +217,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
           <input type="hidden" name="featured_image_url" value={featuredImage} />
 
           {featuredImage ? (
-            <div className="relative w-32 h-32 rounded-xl overflow-hidden border-2 border-orange-500 bg-white shadow-sm group">
+            <div className="relative w-32 h-32 rounded-xl overflow-hidden border-2 border-leaf bg-white shadow-sm group">
               <img
                 src={featuredImage}
                 alt="Primary product preview"
@@ -309,10 +309,10 @@ export default function ProductForm({ product, categories, initialGalleryImages 
         <div className="bg-white rounded-xl border border-stone-200/80 p-4 sm:p-6 space-y-5">
           <div className="flex items-center justify-between">
             <h2 className="text-base font-semibold text-stone-900 flex items-center gap-2">
-              <IndianRupee className="w-4 h-4 text-orange-600" />
+              <IndianRupee className="w-4 h-4 text-gold-text" />
               <span>Pricing & Pack Details</span>
             </h2>
-            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-orange-50 text-orange-700 border border-orange-200/60">
+            <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-gold-soft text-gold-text border border-gold-line/60">
               Initial Pack
             </span>
           </div>
@@ -343,7 +343,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
                   placeholder="e.g. 99"
                   value={sellingPrice}
                   onChange={(e) => setSellingPrice(e.target.value)}
-                  className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+                  className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
                 />
               </div>
               <p className="text-xs text-stone-400 mt-1.5">
@@ -372,7 +372,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
                   placeholder="e.g. 149 (optional)"
                   value={mrpPrice}
                   onChange={(e) => setMrpPrice(e.target.value)}
-                  className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+                  className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
                 />
               </div>
               <p className="text-xs text-stone-400 mt-1.5">
@@ -410,7 +410,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
                 type="text"
                 defaultValue="Standard Pack"
                 placeholder="e.g. 100g, 250g, Standard Pack"
-                className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+                className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
               />
               <p className="text-xs text-stone-400 mt-1.5">
                 Default pack size label (e.g. 100g, 250g, Standard Pack)
@@ -432,7 +432,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
                 min="0"
                 defaultValue={100}
                 placeholder="100"
-                className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+                className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
               />
               <p className="text-xs text-stone-400 mt-1.5">
                 Available stock for this pack size
@@ -467,7 +467,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             maxLength={60}
             defaultValue={product?.seo_title || ''}
             placeholder="Custom title for search engines"
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
         </div>
 
@@ -485,7 +485,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             maxLength={160}
             defaultValue={product?.seo_description || ''}
             placeholder="Meta description for search results"
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200 resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200 resize-none"
           />
         </div>
       </div>
@@ -501,7 +501,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm font-semibold rounded-xl shadow-md shadow-orange-500/20 hover:shadow-lg hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500/40 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-leaf to-leaf text-white text-sm font-semibold rounded-xl shadow-md shadow-leaf/20 hover:shadow-lg hover:from-leaf hover:to-forest focus:outline-none focus:ring-2 focus:ring-leaf/40 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200"
         >
           {pending ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

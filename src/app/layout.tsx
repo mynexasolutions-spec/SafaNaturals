@@ -17,7 +17,7 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#1E120D",
+  themeColor: "#0B3D0B",
   width: "device-width",
   initialScale: 1,
 };
@@ -39,33 +39,33 @@ export const metadata: Metadata = {
     ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }
     : {}),
   title: {
-    default: "SAFA Naturals — Premium Edible Seeds",
-    template: "%s | SAFA Naturals",
+    default: "SAFA NATURALS — Premium Edible Seeds",
+    template: "%s | SAFA NATURALS",
   },
-  description: "Premium pumpkin, chia and sunflower seeds from SAFA Naturals. Pure, nutrient-rich edible seeds for daily nutrition, delivered across India.",
-  keywords: ["SAFA Naturals", "edible seeds", "pumpkin seeds", "chia seeds", "sunflower seeds", "buy seeds online India"],
+  description: "Premium pumpkin, chia and sunflower seeds from SAFA NATURALS. Pure, nutrient-rich edible seeds for daily nutrition, delivered across India.",
+  keywords: ["SAFA NATURALS", "edible seeds", "pumpkin seeds", "chia seeds", "sunflower seeds", "buy seeds online India"],
   openGraph: {
-    title: "SAFA Naturals — Premium Edible Seeds",
-    description: "Premium pumpkin, chia and sunflower seeds from SAFA Naturals. Pure, nutrient-rich edible seeds for daily nutrition, delivered across India.",
-    siteName: "SAFA Naturals",
+    title: "SAFA NATURALS — Premium Edible Seeds",
+    description: "Premium pumpkin, chia and sunflower seeds from SAFA NATURALS. Pure, nutrient-rich edible seeds for daily nutrition, delivered across India.",
+    siteName: "SAFA NATURALS",
     locale: "en_IN",
     type: "website",
     url: SITE_URL,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "SAFA Naturals — Premium Edible Seeds" }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "SAFA NATURALS — Premium Edible Seeds" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "SAFA Naturals — Premium Edible Seeds",
-    description: "Premium pumpkin, chia and sunflower seeds from SAFA Naturals. Pure, nutrient-rich edible seeds for daily nutrition, delivered across India.",
+    title: "SAFA NATURALS — Premium Edible Seeds",
+    description: "Premium pumpkin, chia and sunflower seeds from SAFA NATURALS. Pure, nutrient-rich edible seeds for daily nutrition, delivered across India.",
     images: ["/opengraph-image"],
   },
   icons: {
     icon: [
-      { url: '/images/safa/icon.png', type: 'image/png', sizes: 'any' },
+      { url: '/images/safa/leaf-icon.png', type: 'image/png', sizes: 'any' },
     ],
-    shortcut: ['/images/safa/icon.png'],
+    shortcut: ['/images/safa/leaf-icon.png'],
     apple: [
-      { url: '/images/safa/icon.png', type: 'image/png' },
+      { url: '/images/safa/leaf-icon.png', type: 'image/png' },
     ],
   },
 };
@@ -79,7 +79,7 @@ export default function RootLayout({
     <html lang="en-IN" data-scroll-behavior="smooth" className={`${figtree.variable} ${sourceSerif.variable} h-full antialiased`}>
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col font-sans bg-[#FDF6EF] text-[#1E120D] selection:bg-[#2F1A11] selection:text-white"
+        className="min-h-full flex flex-col font-sans bg-page text-forest selection:bg-forest-deep selection:text-white"
       >
         <JsonLd data={[organizationJsonLd(), websiteJsonLd()]} />
         {children}

@@ -26,8 +26,8 @@ const HERO_CONFIG_SLUG = '__system_hero_config__'
 
 function sanitizeBrandName(text: string): string {
   return text
-    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA Naturals')
-    .replace(/jaandaar/gi, 'SAFA Naturals')
+    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA NATURALS')
+    .replace(/jaandaar/gi, 'SAFA NATURALS')
 }
 
 const DEFAULT_GLOBAL_TEXT: HeroGlobalText = {

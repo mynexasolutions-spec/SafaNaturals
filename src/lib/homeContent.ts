@@ -5,7 +5,7 @@ import { isHomeIconName } from '@/lib/homeIconNames'
 /**
  * Every editable piece of the storefront home page.
  *
- * HOME_DEFAULTS is the standard SAFA Naturals design, used for a fresh install and for every section the
+ * HOME_DEFAULTS is the standard SAFA NATURALS design, used for a fresh install and for every section the
  * admin never touched. Whatever the admin saves is merged on top of it.
  * The admin form in /admin/home-customization is generated from this shape, so a new field added here
  * shows up in the admin automatically.
@@ -36,7 +36,7 @@ export const HOME_DEFAULTS = {
     titleFirst: 'Pure Seeds,',
     titleHighlight: 'Real Nutrition',
     paragraph:
-      'At SAFA Naturals, we bring you premium quality edible seeds, carefully sourced from trusted farms and packed with nature’s goodness.',
+      'At SAFA NATURALS, we bring you premium quality edible seeds, carefully sourced from trusted farms and packed with nature’s goodness.',
     image: ASSETS.about,
     alt: 'Wooden bowl of pumpkin, chia and sunflower seeds on burlap',
     features: [

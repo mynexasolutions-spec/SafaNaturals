@@ -31,7 +31,7 @@ export default async function RecipePage({ params }: Props) {
   if (!recipe) notFound()
 
   return (
-    <article className="bg-[#FDF6EF] pb-16 pt-6 lg:pt-10">
+    <article className="bg-page pb-16 pt-6 lg:pt-10">
       <JsonLd
         data={[
           {
@@ -47,7 +47,7 @@ export default async function RecipePage({ params }: Props) {
         ]}
       />
       <div className="container-box">
-        <Link href="/recipes" className="inline-flex min-h-11 items-center gap-2 font-semibold text-[#5B3A0A] hover:underline">
+        <Link href="/recipes" className="inline-flex min-h-11 items-center gap-2 font-semibold text-gold-text hover:underline">
           All recipes
         </Link>
         <div className="mt-2 grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
@@ -55,9 +55,9 @@ export default async function RecipePage({ params }: Props) {
             <Image src={recipe.image} alt={recipe.name} fill priority sizes="(max-width: 1024px) 100vw, 530px" className="object-cover" />
           </div>
           <div>
-            <h1 className="font-serif text-4xl font-bold leading-[1.1] text-[#1E120D] sm:text-5xl">{recipe.name}</h1>
-            <p className="text-base mt-3 text-lg leading-relaxed text-[#4A352B]">{recipe.intro}</p>
-            <p className="mt-4 flex flex-wrap gap-5 font-semibold text-[#4A6B16]">
+            <h1 className="font-serif text-4xl font-bold leading-[1.1] text-forest sm:text-5xl">{recipe.name}</h1>
+            <p className="text-base mt-3 text-lg leading-relaxed text-body">{recipe.intro}</p>
+            <p className="mt-4 flex flex-wrap gap-5 font-semibold text-leaf">
               <span className="flex items-center gap-2">
                 <Clock className="h-5 w-5" /> {recipe.time}
               </span>
@@ -65,15 +65,15 @@ export default async function RecipePage({ params }: Props) {
                 <Users className="h-5 w-5" /> {recipe.serves}
               </span>
             </p>
-            <Link href={`/product/${recipe.productSlug}`} className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-[#1E120D] px-7 font-bold text-white hover:bg-[#3A2015]">
+            <Link href={`/product/${recipe.productSlug}`} className="mt-6 inline-flex min-h-12 items-center gap-3 rounded-full bg-forest px-7 font-bold text-white hover:bg-forest-soft">
               Shop {recipe.productName} 
             </Link>
           </div>
         </div>
         <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
-          <section className="rounded-[1.75rem] bg-[#F8E3CC] p-6 sm:p-8">
-            <h2 className="font-serif text-2xl font-bold text-[#1E120D]">Ingredients</h2>
-            <ul className="mt-3 divide-y divide-[#E3C6A6] text-[#3E2A20]">
+          <section className="rounded-[1.75rem] bg-gold-soft p-6 sm:p-8">
+            <h2 className="font-serif text-2xl font-bold text-forest">Ingredients</h2>
+            <ul className="mt-3 divide-y divide-gold-line text-body">
               {recipe.ingredients.map((item) => (
                 <li key={item} className="py-2.5">
                   {item}
@@ -82,11 +82,11 @@ export default async function RecipePage({ params }: Props) {
             </ul>
           </section>
           <section className="lg:py-8">
-            <h2 className="font-serif text-2xl font-bold text-[#1E120D]">Method</h2>
+            <h2 className="font-serif text-2xl font-bold text-forest">Method</h2>
             <ol className="mt-4 space-y-5">
               {recipe.steps.map((step, i) => (
-                <li key={step} className="flex gap-4 text-lg leading-relaxed text-[#3E2A20]">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#E9A93A] font-bold text-[#1E120D]">{i + 1}</span>
+                <li key={step} className="flex gap-4 text-lg leading-relaxed text-body">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gold font-bold text-forest">{i + 1}</span>
                   {step}
                 </li>
               ))}

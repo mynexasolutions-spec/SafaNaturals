@@ -80,7 +80,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
   }
 
   return (
-    <section className="py-20 bg-[#E8B96A] relative overflow-hidden">
+    <section className="py-20 bg-gold-deep relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
         <div className="flex flex-col md:flex-row items-start md:items-end justify-between mb-10 gap-4">
           <div>
@@ -95,7 +95,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
               disabled={!canScrollLeft}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollLeft 
-                  ? 'bg-white text-stone-900 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600 shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
                   : 'bg-stone-100 text-stone-300 cursor-not-allowed opacity-50'
               }`}
               aria-label="Previous products"
@@ -107,7 +107,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
               disabled={!canScrollRight}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollRight 
-                  ? 'bg-white text-stone-900 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600 shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
                   : 'bg-stone-100 text-stone-300 cursor-not-allowed opacity-50'
               }`}
               aria-label="Next products"
@@ -136,7 +136,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
                 <Link 
                   key={product.id} 
                   href={`/product/${product.slug}`}
-                  className="group w-full md:w-[280px] lg:w-[300px] shrink-0 md:snap-center lg:snap-start bg-white border border-[#E8B96A] rounded-md overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
+                  className="group w-full md:w-[280px] lg:w-[300px] shrink-0 md:snap-center lg:snap-start bg-white border border-gold-deep rounded-md overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col"
                 >
                   <div className="relative aspect-square w-full bg-stone-100 overflow-hidden">
                     {product.featured_image_url ? (
@@ -160,12 +160,12 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
                   </div>
                   
                   <div className="p-3 sm:p-5 flex flex-col flex-1">
-                    <h3 className="font-bold text-stone-900 text-sm sm:text-lg mb-1 line-clamp-1 group-hover:text-orange-600 transition-colors">{product.name}</h3>
+                    <h3 className="font-bold text-stone-900 text-sm sm:text-lg mb-1 line-clamp-1 group-hover:text-gold-text transition-colors">{product.name}</h3>
                     
                     <div className="flex items-center gap-1 mb-2 sm:mb-3 min-h-[20px]">
                       {product.review_count > 0 && product.average_rating > 0 ? (
                         <>
-                          <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-orange-500 text-orange-500" />
+                          <Star className="w-3 h-3 sm:w-4 sm:h-4 fill-leaf text-gold-text" />
                           <span className="text-xs sm:text-sm font-medium text-stone-700">{product.average_rating.toFixed(1)}</span>
                           <span className="text-[10px] sm:text-sm text-stone-400 hidden sm:inline">({product.review_count})</span>
                         </>
@@ -191,7 +191,7 @@ export function FeaturedProducts({ products }: FeaturedProductsProps) {
                         className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all disabled:opacity-50 disabled:cursor-not-allowed ${
                           addedSuccess === product.id
                             ? 'bg-green-500 text-white shadow-md'
-                            : 'bg-stone-900 text-white hover:bg-orange-600 hover:shadow-md hover:shadow-orange-600/30 active:scale-95'
+                            : 'bg-stone-900 text-white hover:bg-leaf hover:shadow-md hover:shadow-leaf/30 active:scale-95'
                         }`}
                         aria-label="Add to cart"
                       >

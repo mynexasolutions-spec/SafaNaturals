@@ -22,21 +22,21 @@ const REVIEWS = [
     id: 3,
     name: 'Priya Iyer',
     role: 'Regular Customer',
-    text: 'I have tried many premium spice brands, but nothing comes close to the pure, unadulterated flavor of SAFA Naturals. Their garam masala is my absolute favorite.',
+    text: 'I have tried many premium spice brands, but nothing comes close to the pure, unadulterated flavor of SAFA NATURALS. Their garam masala is my absolute favorite.',
     rating: 5,
   },
   {
     id: 4,
     name: 'Vikram Singh',
     role: 'Restaurant Owner',
-    text: 'We use SAFA Naturals spices and Dehydrated Tomato & Garlic Powders in our kitchen. The aroma, consistency, and purity have noticeably elevated our dishes.',
+    text: 'We use SAFA NATURALS spices and Dehydrated Tomato & Garlic Powders in our kitchen. The aroma, consistency, and purity have noticeably elevated our dishes.',
     rating: 5,
   },
   {
     id: 5,
     name: 'Neha Gupta',
     role: 'Nutritionist',
-    text: 'Finding pure, pesticide-free spices is tough. I love that SAFA Naturals focuses on ethical sourcing and purity. The natural oils in their spices are intact.',
+    text: 'Finding pure, pesticide-free spices is tough. I love that SAFA NATURALS focuses on ethical sourcing and purity. The natural oils in their spices are intact.',
     rating: 5,
   },
   {
@@ -93,7 +93,7 @@ export function Testimonials() {
               disabled={!canScrollLeft}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollLeft 
-                  ? 'bg-white text-stone-900 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600 shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
                   : 'bg-stone-50 text-stone-300 cursor-not-allowed'
               }`}
               aria-label="Previous reviews"
@@ -105,7 +105,7 @@ export function Testimonials() {
               disabled={!canScrollRight}
               className={`p-3 rounded-full border border-stone-200 transition-all ${
                 canScrollRight 
-                  ? 'bg-white text-stone-900 hover:bg-orange-50 hover:border-orange-200 hover:text-orange-600 shadow-sm' 
+                  ? 'bg-white text-stone-900 hover:bg-gold-soft hover:border-gold-line hover:text-gold-text shadow-sm' 
                   : 'bg-stone-50 text-stone-300 cursor-not-allowed'
               }`}
               aria-label="Next reviews"
@@ -139,7 +139,7 @@ export function Testimonials() {
                 <div>
                   <div className="flex gap-1 mb-6">
                     {[...Array(review.rating)].map((_, i) => (
-                      <Star key={i} className="w-5 h-5 fill-orange-500 text-orange-500" />
+                      <Star key={i} className="w-5 h-5 fill-leaf text-gold-text" />
                     ))}
                   </div>
                   <p className="text-stone-700 text-lg leading-relaxed mb-8">
@@ -147,8 +147,8 @@ export function Testimonials() {
                   </p>
                 </div>
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-orange-100 to-red-100 flex items-center justify-center border border-orange-200 shrink-0">
-                    <span className="font-bold text-orange-700 text-lg">
+                  <div className="w-12 h-12 rounded-full bg-gradient-to-br from-gold-soft to-red-100 flex items-center justify-center border border-gold-line shrink-0">
+                    <span className="font-bold text-gold-text text-lg">
                       {review.name.charAt(0)}
                     </span>
                   </div>
@@ -169,7 +169,7 @@ export function Testimonials() {
             disabled={!canScrollLeft}
             className={`p-3 rounded-full border border-stone-200 transition-all ${
               canScrollLeft 
-                ? 'bg-white text-stone-900 active:bg-orange-50 active:border-orange-200 active:text-orange-600 shadow-sm' 
+                ? 'bg-white text-stone-900 active:bg-gold-soft active:border-gold-line active:text-gold-text shadow-sm' 
                 : 'bg-stone-50 text-stone-300 cursor-not-allowed'
             }`}
           >
@@ -180,7 +180,7 @@ export function Testimonials() {
             disabled={!canScrollRight}
             className={`p-3 rounded-full border border-stone-200 transition-all ${
               canScrollRight 
-                ? 'bg-white text-stone-900 active:bg-orange-50 active:border-orange-200 active:text-orange-600 shadow-sm' 
+                ? 'bg-white text-stone-900 active:bg-gold-soft active:border-gold-line active:text-gold-text shadow-sm' 
                 : 'bg-stone-50 text-stone-300 cursor-not-allowed'
             }`}
           >

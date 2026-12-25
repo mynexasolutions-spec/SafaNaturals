@@ -1,13 +1,39 @@
 @import "tailwindcss";
 
+/* THE WEBSITE'S COLOURS, taken from the logo. Change one here and it changes everywhere.
+   (Emails, the share picture and the phone app colours are set in brevo.ts, opengraph-image.tsx and manifest.ts.) */
+@theme static {
+  --color-forest: #0B3D0B;
+  --color-forest-soft: #175218;
+  --color-forest-deep: #062806;
+  --color-leaf: #2A6E12;
+  --color-leaf-soft: #E8F2E2;
+  --color-leaf-line: #C5DDB9;
+  --color-gold: #F3BC24;
+  --color-gold-light: #F8D25C;
+  --color-gold-deep: #C9920F;
+  --color-gold-text: #855D00;
+  --color-gold-soft: #FBF0CF;
+  --color-gold-line: #EFD98F;
+  --color-page: #FAFAF2;
+  --color-surface: #FDFDF8;
+  --color-tint: #F1F4E6;
+  --color-line: #DFE5D3;
+  --color-line-strong: #B9C5A8;
+  --color-body: #33402F;
+  --color-muted: #55624F;
+  --color-on-dark: #E3EBD8;
+  --color-on-dark-muted: #B4C2A8;
+}
+
 @theme {
-  --color-brand-maroon: #9A5F08;
-  --color-brand-maroon-dark: #8F5806;
-  --color-brand-maroon-light: #E9A93A;
-  --color-brand-cream: #FDF6EF;
-  --color-brand-gold: #E9A93A;
-  --color-brand-amber: #9A5F08;
-  --color-brand-espresso: #1E120D;
+  --color-brand-maroon: var(--color-leaf);
+  --color-brand-maroon-dark: var(--color-forest);
+  --color-brand-maroon-light: var(--color-gold);
+  --color-brand-cream: var(--color-page);
+  --color-brand-gold: var(--color-gold);
+  --color-brand-amber: var(--color-leaf);
+  --color-brand-espresso: var(--color-forest);
   --font-serif: var(--font-serif), Georgia, Cambria, serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --breakpoint-3xl: 120rem;
@@ -91,9 +117,9 @@
 }
 
 :root {
-  --color-brand-maroon: #9A5F08;
-  --color-brand-cream: #FDF6EF;
-  --color-brand-gold: #E9A93A;
+  --color-brand-maroon: var(--color-leaf);
+  --color-brand-cream: var(--color-page);
+  --color-brand-gold: var(--color-gold);
 }
 
 *,
@@ -110,19 +136,19 @@ html {
 
 body {
   font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
-  color: #1F291E;
-  background-color: #FDF6EF;
+  color: var(--color-forest);
+  background-color: var(--color-page);
   max-width: 100vw;
   overflow-x: hidden;
 }
 
 /* Warm Cream & Saffron (Haldi-Kesar) organic background */
 .bg-spice-dust {
-  background-color: #FDF6EF;
+  background-color: var(--color-page);
   background-image: 
-    radial-gradient(circle at 10% 15%, rgba(240, 152, 25, 0.08) 0%, transparent 45%),
-    radial-gradient(circle at 90% 80%, rgba(30,18,13, 0.05) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(240, 152, 25, 0.05) 0%, transparent 65%);
+    radial-gradient(circle at 10% 15%, rgba(243,188,36, 0.08) 0%, transparent 45%),
+    radial-gradient(circle at 90% 80%, rgba(11,61,11, 0.05) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(243,188,36, 0.05) 0%, transparent 65%);
   background-attachment: fixed;
 }
 
@@ -138,16 +164,16 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #FDF6EF;
+  background: var(--color-page);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E9A93A;
+  background: var(--color-gold);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #3A2015;
+  background: var(--color-forest-soft);
 }
 
 /* Hide scrollbar utility */
@@ -207,7 +233,7 @@ body {
 }
 
 .announcement-shimmer {
-  background: linear-gradient(110deg, transparent 35%, rgba(246, 193, 119, 0.16) 50%, transparent 65%);
+  background: linear-gradient(110deg, transparent 35%, rgba(248,210,92, 0.16) 50%, transparent 65%);
   animation: announcement-sheen 6s ease-in-out infinite;
 }
 

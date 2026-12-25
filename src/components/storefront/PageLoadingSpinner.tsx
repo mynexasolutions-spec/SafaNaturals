@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { ASSETS } from '@/constants/assets'
 
 interface PageLoadingSpinnerProps {
   message?: string
@@ -16,7 +17,7 @@ export function PageLoadingSpinner({
       className={`flex flex-col items-center justify-center text-center select-none ${className}`}
     >
       {/* ── Center Logo & Outside Small Rotating Circle ── */}
-      <div className="relative flex items-center justify-center w-32 h-32 sm:w-36 sm:h-36">
+      <div className="relative flex items-center justify-center w-56 h-56 sm:w-64 sm:h-64">
         
         {/* Outside Rotating Circle (Small, Modern Gradient Arc) */}
         <svg
@@ -31,8 +32,8 @@ export function PageLoadingSpinner({
             cy="50"
             r="44"
             fill="none"
-            stroke="#EDE4D9"
-            strokeWidth="2.5"
+            stroke="var(--color-line)"
+            strokeWidth="1.5"
           />
           {/* Active Gradient Spinning Arc */}
           <circle
@@ -41,45 +42,41 @@ export function PageLoadingSpinner({
             r="44"
             fill="none"
             stroke="url(#pageLoaderGrad)"
-            strokeWidth="3.2"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeDasharray="75 200"
           />
           <defs>
             <linearGradient id="pageLoaderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#9A5F08" />
-              <stop offset="100%" stopColor="#3A2015" />
+              <stop offset="0%" stopColor="var(--color-leaf)" />
+              <stop offset="100%" stopColor="var(--color-forest-soft)" />
             </linearGradient>
           </defs>
         </svg>
 
-        {/* Center Brand Logo Box (Rounded 5px) */}
-        <div className="relative z-10 w-[84px] h-[84px] sm:w-24 sm:h-24 p-1 flex items-center justify-center transition-transform duration-300">
-          <Image
-            src="/images/safa/icon.png"
-            alt="SAFA Naturals"
-            width={96}
-            height={96}
-            className="h-full w-full object-contain"
-            priority
-          />
-        </div>
+        {/* Full brand logo. `sizes` matches the navbar logo so the cached file is reused. */}
+        <Image
+          src={ASSETS.logoDark}
+          alt="SAFA NATURALS"
+          width={960}
+          height={234}
+          sizes="230px"
+          className="relative z-10 h-auto w-40 sm:w-[185px]"
+          priority
+        />
       </div>
 
-      {/* ── Brand Typography Beneath Logo ── */}
+      {/* ── Tagline Beneath Logo ── */}
       <div className="mt-4 sm:mt-5 space-y-1">
-        <h3 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-[#1E120D] tracking-tight">
-          SAFA <span className="text-[#9A5F08]">Naturals</span>
-        </h3>
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#7A6458]">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
           {message}
         </p>
 
         {/* 3 Animated Micro-Dots */}
         <div className="flex items-center justify-center gap-1.5 pt-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#9A5F08] animate-bounce" style={{ animationDelay: '0ms' }} />
-          <span className="w-1.5 h-1.5 rounded-full bg-[#3A2015] animate-bounce" style={{ animationDelay: '150ms' }} />
-          <span className="w-1.5 h-1.5 rounded-full bg-[#9A5F08] animate-bounce" style={{ animationDelay: '300ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-leaf animate-bounce" style={{ animationDelay: '0ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-forest-soft animate-bounce" style={{ animationDelay: '150ms' }} />
+          <span className="w-1.5 h-1.5 rounded-full bg-leaf animate-bounce" style={{ animationDelay: '300ms' }} />
         </div>
       </div>
     </div>

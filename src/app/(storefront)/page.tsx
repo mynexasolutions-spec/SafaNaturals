@@ -17,10 +17,10 @@ import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
 import { CARD_COLUMNS, toCardProduct, type CardProduct, type ProductRow } from '@/lib/productCard'
 
 export const metadata = {
-  // `absolute` skips the "| SAFA Naturals" suffix, because the brand is already in this title
-  title: { absolute: 'SAFA Naturals — Premium Pumpkin, Chia & Sunflower Seeds' },
+  // `absolute` skips the "| SAFA NATURALS" suffix, because the brand is already in this title
+  title: { absolute: 'SAFA NATURALS — Premium Pumpkin, Chia & Sunflower Seeds' },
   description:
-    'Buy premium edible seeds online from SAFA Naturals. Pure pumpkin, chia and sunflower seeds in 250g, 500g and 1kg packs, delivered across India.',
+    'Buy premium edible seeds online from SAFA NATURALS. Pure pumpkin, chia and sunflower seeds in 250g, 500g and 1kg packs, delivered across India.',
   alternates: { canonical: '/' },
 }
 
@@ -61,7 +61,7 @@ export default async function HomePage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col overflow-x-clip bg-[#FDF6EF]">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-page">
       {content.layout
         .filter((item) => item.visible && sections[item.id])
         .map((item) => (

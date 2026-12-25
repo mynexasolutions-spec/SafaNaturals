@@ -171,7 +171,7 @@ export function DeleteOrderButton({
                         type="checkbox"
                         checked={restoreStock}
                         onChange={(e) => setRestoreStock(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+                        className="mt-0.5 h-4 w-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
                       />
                       <span>
                         <span className="font-medium">

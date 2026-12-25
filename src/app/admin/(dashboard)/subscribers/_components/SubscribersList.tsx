@@ -90,7 +90,7 @@ export function SubscribersList({ initialSubscribers }: { initialSubscribers: Su
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search emails…"
-            className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
+            className="w-full rounded-xl border border-stone-200 bg-white py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf"
           />
         </div>
         <button
@@ -106,7 +106,7 @@ export function SubscribersList({ initialSubscribers }: { initialSubscribers: Su
           type="button"
           onClick={downloadCsv}
           disabled={filtered.length === 0}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 to-orange-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-orange-500/20 hover:from-orange-600 hover:to-orange-700 disabled:opacity-50 cursor-pointer sm:flex-none"
+          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-leaf to-leaf px-4 py-2 text-sm font-semibold text-white shadow-md shadow-leaf/20 hover:from-leaf hover:to-forest disabled:opacity-50 cursor-pointer sm:flex-none"
         >
           <Download className="h-4 w-4" />
           Download CSV

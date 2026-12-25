@@ -155,7 +155,7 @@ export function ProductLightbox({ images, index, productName, onIndexChange, onC
                 onIndexChange(i)
               }}
               className={`relative h-16 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 transition-opacity first:ml-auto last:mr-auto ${
-                i === index ? 'border-[#E9A93A]' : 'border-transparent opacity-60 hover:opacity-100'
+                i === index ? 'border-gold' : 'border-transparent opacity-60 hover:opacity-100'
               }`}
             >
               <Image src={url} alt="" fill sizes="80px" className="object-cover" />

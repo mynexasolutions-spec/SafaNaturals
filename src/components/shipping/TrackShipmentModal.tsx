@@ -97,12 +97,12 @@ export default function TrackShipmentModal({
     'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] px-4 text-xs font-bold transition-all cursor-pointer active:scale-[0.98]'
   const primaryClass =
     variant === 'admin'
-      ? `${base} bg-orange-600 text-white hover:bg-orange-700 shadow-xs`
-      : `${base} bg-[#A9690A] text-white hover:bg-[#8F5806] shadow-xs`
+      ? `${base} bg-leaf text-white hover:bg-forest shadow-xs`
+      : `${base} bg-leaf text-white hover:bg-forest shadow-xs`
   const secondaryClass =
     variant === 'admin'
       ? `${base} border border-stone-200 bg-white text-stone-700 hover:bg-stone-50`
-      : `${base} border border-[#E8DFD5] bg-white text-[#1E120D] hover:border-[#A9690A] hover:text-[#A9690A]`
+      : `${base} border border-line bg-white text-forest hover:border-leaf hover:text-leaf`
 
   return (
     <>
@@ -190,7 +190,7 @@ export default function TrackShipmentModal({
                 type="button"
                 onClick={load}
                 disabled={pending}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 transition-colors hover:text-orange-600 disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 transition-colors hover:text-gold-text disabled:opacity-50 cursor-pointer"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${pending ? 'animate-spin' : ''}`} />
                 {pending ? 'Refreshing...' : 'Refresh'}
@@ -199,7 +199,7 @@ export default function TrackShipmentModal({
                 href={ithinkTrackingUrl(awb)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 transition-colors hover:text-orange-600"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 transition-colors hover:text-gold-text"
               >
                 Open on iThink
                 <ExternalLink className="h-3.5 w-3.5" />

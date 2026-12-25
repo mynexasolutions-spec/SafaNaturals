@@ -58,7 +58,7 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
             value={data.title}
             onChange={(e) => setData({ ...data, title: e.target.value })}
             placeholder="e.g., Nature's Superfoods | for a Healthier You (text after | is gold)"
-            className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
+            className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all"
           />
         </div>
 
@@ -70,7 +70,7 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
             onChange={(e) => setData({ ...data, subtitle: e.target.value })}
             placeholder="e.g., Wholesome seeds for daily nutrition."
             rows={3}
-            className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all resize-none"
+            className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all resize-none"
           />
         </div>
 
@@ -83,7 +83,7 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
               value={data.button_text}
               onChange={(e) => setData({ ...data, button_text: e.target.value })}
               placeholder="e.g., Shop Now"
-              className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
+              className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all"
             />
           </div>
           <div>
@@ -94,7 +94,7 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
               value={data.button_link}
               onChange={(e) => setData({ ...data, button_link: e.target.value })}
               placeholder="e.g., /shop"
-              className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all"
+              className="w-full px-4 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all"
             />
           </div>
         </div>

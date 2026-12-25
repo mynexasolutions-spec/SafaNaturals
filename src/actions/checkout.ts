@@ -261,7 +261,7 @@ export async function createOrder(
       orderItemsToInsert.push({
         product_id: product?.id || variant.product_id,
         variant_id: variant.id,
-        product_name: product?.name || 'SAFA Naturals product',
+        product_name: product?.name || 'SAFA NATURALS product',
         variant_name: variant.variant_name || 'Standard Pack',
         price_at_purchase: price,
         quantity: requestedQty,

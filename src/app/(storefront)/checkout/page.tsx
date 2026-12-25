@@ -46,15 +46,15 @@ export default async function CheckoutPage() {
   }
 
   return (
-    <div className="bg-[#FDF6EF] min-h-screen text-[#1E120D] pb-12 sm:pb-16 relative overflow-x-clip">
+    <div className="bg-page min-h-screen text-forest pb-12 sm:pb-16 relative overflow-x-clip">
       {/* ── Ambient Background Lighting Gradients (Matching Home Page) ── */}
       <div
         className="absolute inset-0 pointer-events-none select-none z-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 50% 5%, rgba(240, 152, 25, 0.07) 0%, transparent 45%),
-            radial-gradient(circle at 92% 12%, rgba(224, 123, 12, 0.06) 0%, transparent 35%),
-            radial-gradient(circle at 5% 40%, rgba(30,18,13, 0.05) 0%, transparent 40%),
+            radial-gradient(circle at 50% 5%, rgba(243,188,36, 0.07) 0%, transparent 45%),
+            radial-gradient(circle at 92% 12%, rgba(243,188,36, 0.06) 0%, transparent 35%),
+            radial-gradient(circle at 5% 40%, rgba(11,61,11, 0.05) 0%, transparent 40%),
             radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0%, transparent 70%)
           `,
         }}
@@ -74,33 +74,33 @@ export default async function CheckoutPage() {
 
       <div className="container-main relative z-10 py-8 sm:py-12">
         {/* Breadcrumb Navigation */}
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#7A6458] mb-6 sm:mb-8">
-          <Link href="/" className="hover:text-[#9A5F08] transition-colors">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted mb-6 sm:mb-8">
+          <Link href="/" className="hover:text-gold-text transition-colors">
             Home
           </Link>
-          <span className="text-[#BBA89B]">/</span>
-          <Link href="/cart" className="hover:text-[#9A5F08] transition-colors">
+          <span className="text-on-dark-muted">/</span>
+          <Link href="/cart" className="hover:text-gold-text transition-colors">
             Cart
           </Link>
-          <span className="text-[#BBA89B]">/</span>
-          <span className="text-[#1E120D] font-bold">Secure Checkout</span>
+          <span className="text-on-dark-muted">/</span>
+          <span className="text-forest font-bold">Secure Checkout</span>
         </nav>
 
         {/* ── Modern Hero Header (Home Page Typography & Style) ── */}
         <div className="text-center space-y-2.5 max-w-2xl mx-auto mb-8 sm:mb-12">
           {/* Top Pill Badge */}
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#EBF3ED] border border-[#CFE3D3] text-[#3A2015] text-xs font-semibold tracking-wider uppercase shadow-2xs">
-            <ShieldCheck className="w-3.5 h-3.5 text-[#3A2015]" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-semibold tracking-wider uppercase shadow-2xs">
+            <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
             <span>100% PURE &amp; SECURE CHECKOUT</span>
           </div>
 
           {/* Heading */}
-          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#1E120D]">
+          <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-forest">
             Complete Your Order
           </h1>
 
           {/* Subheading */}
-          <p className="text-base text-[#615147] max-w-xl mx-auto leading-relaxed">
+          <p className="text-base text-muted max-w-xl mx-auto leading-relaxed">
             Fast doorstep delivery across India. Pay with Cash on Delivery (COD) or Instant UPI / Cards.
           </p>
         </div>

@@ -9,7 +9,6 @@ import {
   verifyLoginOtp,
 } from '@/actions/auth'
 import {
-  LogIn,
   UserPlus,
   Mail,
   Lock,
@@ -24,10 +23,10 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 const INPUT_CLASS =
-  'w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] text-[#1E120D] text-sm sm:text-base placeholder:text-[#6E5951] focus:bg-white focus:outline-none focus:ring-1 focus:ring-[#9A5F08] focus:border-[#9A5F08] transition-all'
-const LABEL_CLASS = 'block text-xs sm:text-sm font-bold text-[#1E120D] uppercase tracking-wider mb-1.5'
+  'w-full pl-10 pr-4 py-2.5 sm:py-3 rounded-[5px] border border-line bg-page text-forest text-sm sm:text-base placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf transition-all'
+const LABEL_CLASS = 'block text-xs sm:text-sm font-bold text-forest uppercase tracking-wider mb-1.5'
 const SUBMIT_CLASS =
-  'w-full py-3 sm:py-3.5 px-4 bg-[#9A5F08] hover:bg-[#8F5806] text-white font-bold rounded-[5px] shadow-sm hover:shadow-md transition-all text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] mt-2.5'
+  'w-full py-3 sm:py-3.5 px-4 bg-leaf hover:bg-forest text-white font-bold rounded-[5px] shadow-sm hover:shadow-md transition-all text-sm sm:text-base flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98] mt-2.5'
 
 // Resend cooldown: call `setSeconds(n)` after each OTP send to start the countdown.
 function useCountdown() {
@@ -65,8 +64,8 @@ function OtpStep({
 }) {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <div className="text-base p-3.5 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] text-[#615147] leading-relaxed">
-        We sent a 6-digit code to <strong className="text-[#1E120D] break-all">{email}</strong>. It is valid for{' '}
+      <div className="text-base p-3.5 rounded-[5px] bg-page border border-line text-muted leading-relaxed">
+        We sent a 6-digit code to <strong className="text-forest break-all">{email}</strong>. It is valid for{' '}
         <strong>10 minutes</strong>. Check your Spam folder if you do not see it.
       </div>
 
@@ -110,7 +109,7 @@ function OtpStep({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#7A6458] hover:text-[#9A5F08] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-muted hover:text-gold-text transition-colors cursor-pointer"
         >
           <span>Change email</span>
         </button>
@@ -119,7 +118,7 @@ function OtpStep({
           type="button"
           onClick={onResend}
           disabled={isPending || seconds > 0}
-          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#9A5F08] hover:text-[#8F5806] transition-colors cursor-pointer disabled:text-[#6E5951] disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gold-text hover:text-gold-text transition-colors cursor-pointer disabled:text-muted disabled:cursor-not-allowed"
         >
           <RefreshCw className="w-4 h-4" />
           <span>{seconds > 0 ? `Resend code in ${seconds}s` : 'Resend code'}</span>
@@ -276,48 +275,43 @@ function LoginForm() {
         : 'Access your orders, saved addresses and exclusive offers.'
 
   return (
-    <div className="bg-white rounded-[5px] shadow-[0_4px_24px_rgba(30,18,13,0.06)] border border-[#EDE4D9] p-5 sm:p-7 lg:p-8">
+    <div className="bg-white rounded-[5px] shadow-[0_4px_24px_rgba(11,61,11,0.06)] border border-line p-5 sm:p-7 lg:p-8">
       {/* ── Brand Header ── */}
       <div className="text-center mb-5 sm:mb-6">
-        <div className="inline-flex items-center gap-2.5 mb-2.5">
-          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-[5px] bg-[#FDF6EF] border border-[#EDE4D9] p-1 flex items-center justify-center overflow-hidden shrink-0">
-            <Image
-              src="/images/safa/icon.png"
-              alt="SAFA Naturals Logo"
-              width={36}
-              height={36}
-              className="object-contain"
-              priority
-            />
-          </div>
-          <span className="font-serif text-xl sm:text-2xl font-bold tracking-tight text-[#9A5F08]">
-            SAFA Naturals
-          </span>
-        </div>
+        <Link href="/" className="inline-block mb-4 sm:mb-5">
+          <Image
+            src="/images/safa/logo-on-light.png"
+            alt="SAFA NATURALS"
+            width={960}
+            height={234}
+            sizes="240px"
+            className="mx-auto h-auto w-[clamp(190px,50vw,240px)]"
+            priority
+          />
+        </Link>
 
-        <h1 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-[#1E120D] leading-tight">
+        <h1 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-forest leading-tight">
           {heading}
         </h1>
-        <p className="text-base text-[#615147] mt-1 leading-relaxed max-w-sm mx-auto">{subheading}</p>
+        <p className="text-base text-muted mt-1 leading-relaxed max-w-sm mx-auto">{subheading}</p>
       </div>
 
       {/* ── Mode Switcher Tabs ── */}
-      <div className="flex rounded-[5px] bg-[#FDF6EF] p-1 border border-[#EDE4D9] mb-5">
+      <div className="flex rounded-[5px] bg-page p-1 border border-line mb-5">
         <button
           type="button"
           onClick={() => switchMode('signin')}
           className={`flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-[5px] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            mode === 'signin' ? 'bg-[#9A5F08] text-white shadow-2xs' : 'text-[#7A6458] hover:text-[#1E120D]'
+            mode === 'signin' ? 'bg-leaf text-white shadow-2xs' : 'text-muted hover:text-forest'
           }`}
         >
-          <LogIn className="w-4 h-4" />
           <span>Sign In</span>
         </button>
         <button
           type="button"
           onClick={() => switchMode('signup')}
           className={`flex-1 py-2 sm:py-2.5 text-xs sm:text-sm font-bold rounded-[5px] transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-            mode === 'signup' ? 'bg-[#9A5F08] text-white shadow-2xs' : 'text-[#7A6458] hover:text-[#1E120D]'
+            mode === 'signup' ? 'bg-leaf text-white shadow-2xs' : 'text-muted hover:text-forest'
           }`}
         >
           <UserPlus className="w-4 h-4" />
@@ -334,7 +328,7 @@ function LoginForm() {
       )}
 
       {successMessage && !error && (
-        <div className="mb-4 p-3 rounded-[5px] bg-[#EBF3ED] border border-[#CFE3D3] text-[#3A2015] text-xs sm:text-sm flex items-center gap-2">
+        <div className="mb-4 p-3 rounded-[5px] bg-leaf-soft border border-leaf-line text-forest-soft text-xs sm:text-sm flex items-center gap-2">
           <span className="font-bold shrink-0">Success:</span>
           <span>{successMessage}</span>
         </div>
@@ -345,7 +339,7 @@ function LoginForm() {
         <>
           {/* Password / OTP method switch */}
           {!loginOtpSent && (
-            <div role="tablist" className="grid grid-cols-2 mb-5 border-b border-[#EDE4D9]">
+            <div role="tablist" className="grid grid-cols-2 mb-5 border-b border-line">
               {(
                 [
                   { key: 'password', label: 'Password', icon: Lock },
@@ -362,8 +356,8 @@ function LoginForm() {
                     onClick={() => switchMethod(key)}
                     className={`-mb-px flex items-center justify-center gap-2 py-2.5 text-xs sm:text-sm font-bold border-b-2 transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#9A5F08] text-[#9A5F08]'
-                        : 'border-transparent text-[#7A6458] hover:text-[#1E120D] hover:border-[#EDE4D9]'
+                        ? 'border-leaf text-leaf'
+                        : 'border-transparent text-muted hover:text-forest hover:border-line'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -391,7 +385,7 @@ function LoginForm() {
                     placeholder="name@example.com"
                     className={INPUT_CLASS}
                   />
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-muted pointer-events-none" />
                 </div>
               </div>
 
@@ -399,13 +393,13 @@ function LoginForm() {
                 <div className="flex items-center justify-between mb-1.5">
                   <label
                     htmlFor="login-password"
-                    className="block text-xs sm:text-sm font-bold text-[#1E120D] uppercase tracking-wider"
+                    className="block text-xs sm:text-sm font-bold text-forest uppercase tracking-wider"
                   >
                     Password
                   </label>
                   <Link
                     href="/forgot-password"
-                    className="text-xs sm:text-sm font-bold text-[#9A5F08] hover:text-[#8F5806] transition-colors"
+                    className="text-xs sm:text-sm font-bold text-gold-text hover:text-gold-text transition-colors"
                   >
                     Forgot password?
                   </Link>
@@ -421,7 +415,7 @@ function LoginForm() {
                     placeholder="••••••••"
                     className={INPUT_CLASS}
                   />
-                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
+                  <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-muted pointer-events-none" />
                 </div>
               </div>
 
@@ -433,7 +427,6 @@ function LoginForm() {
                   </>
                 ) : (
                   <>
-                    <LogIn className="w-4.5 h-4.5" />
                     <span>Sign In</span>
                   </>
                 )}
@@ -458,7 +451,7 @@ function LoginForm() {
                     placeholder="name@example.com"
                     className={INPUT_CLASS}
                   />
-                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-muted pointer-events-none" />
                 </div>
               </div>
 
@@ -512,7 +505,7 @@ function LoginForm() {
                 placeholder="e.g. Ramesh Kumar"
                 className={INPUT_CLASS}
               />
-              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
+              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-muted pointer-events-none" />
             </div>
           </div>
 
@@ -531,13 +524,13 @@ function LoginForm() {
                 placeholder="ramesh@example.com"
                 className={INPUT_CLASS}
               />
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
+              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-muted pointer-events-none" />
             </div>
           </div>
 
           <div>
             <label htmlFor="signup-password" className={LABEL_CLASS}>
-              Password <span className="text-[#6E5951] font-normal lowercase">(min 6 chars)</span>
+              Password <span className="text-muted font-normal lowercase">(min 6 chars)</span>
             </label>
             <div className="relative">
               <input
@@ -551,7 +544,7 @@ function LoginForm() {
                 placeholder="••••••••"
                 className={INPUT_CLASS}
               />
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#6E5951] pointer-events-none" />
+              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-muted pointer-events-none" />
             </div>
           </div>
 
@@ -591,12 +584,12 @@ function LoginForm() {
       )}
 
       {/* ── Trust & Terms Footer ── */}
-      <div className="pt-3.5 border-t border-[#EDE4D9] mt-4 text-center space-y-1">
-        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm text-[#7A6458]">
-          <ShieldCheck className="w-4 h-4 text-[#3A2015]" />
+      <div className="pt-3.5 border-t border-line mt-4 text-center space-y-1">
+        <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm text-muted">
+          <ShieldCheck className="w-4 h-4 text-forest-soft" />
           <span>100% Encrypted &amp; Secure Authentication</span>
         </div>
-        <p className="text-xs text-[#6E5951]">
+        <p className="text-xs text-muted">
           By continuing, you agree to our Terms of Service &amp; Privacy Policy.
         </p>
       </div>
@@ -606,7 +599,7 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="p-6 text-center text-xs text-[#7A6458]">Loading login screen...</div>}>
+    <Suspense fallback={<div className="p-6 text-center text-xs text-muted">Loading login screen...</div>}>
       <LoginForm />
     </Suspense>
   )

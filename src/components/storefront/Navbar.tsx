@@ -47,7 +47,7 @@ const LOCAL_SEARCH_INDEX = Object.values(FALLBACK_PRODUCTS).map((p) => {
     id: p.id,
     name: p.name,
     slug: p.slug,
-    image: p.featured_image_url || '/images/safa/icon.png',
+    image: p.featured_image_url || '/images/safa/leaf-icon.png',
     price: minPrice,
     searchString: `${p.name} ${p.short_description} ${p.slug}`.toLowerCase(),
   }
@@ -260,11 +260,11 @@ export function Navbar({
 
   return (
     <>
-      <header className="sticky top-0 z-40 w-full bg-[#1A0F0A] text-white shadow-[0_4px_20px_rgba(0,0,0,0.25)]">
+      <header className="sticky top-0 z-40 w-full border-b border-line bg-surface text-forest shadow-[0_4px_20px_rgba(11,61,11,0.08)]">
         <nav aria-label="Main" className="container-main grid h-[var(--header-height)] grid-cols-[1fr_auto_1fr] items-center lg:grid-cols-[auto_1fr_auto]">
           <button
             type="button"
-            className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:text-[#F2C56B] cursor-pointer lg:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text cursor-pointer lg:hidden"
             onClick={() => setMobileMenuOpen(true)}
             aria-label="Open menu"
             aria-expanded={mobileMenuOpen}
@@ -272,15 +272,15 @@ export function Navbar({
             <Menu className="h-7 w-7" />
           </button>
 
-          <Link href="/" onClick={handleHomeClick} aria-label="SAFA Naturals home" className="-translate-x-3 lg:-translate-x-[var(--logo-shift)]">
-            <Image src={ASSETS.logoLight} alt="SAFA Naturals" width={190} height={66} priority className="h-[clamp(54px,5vw,88px)] w-auto lg:max-xl:h-12" />
+          <Link href="/" onClick={handleHomeClick} aria-label="SAFA NATURALS home" className="-translate-x-3 lg:-translate-x-[var(--logo-shift)]">
+            <Image src={ASSETS.logoDark} alt="SAFA NATURALS" width={960} height={234} sizes="(max-width: 1024px) 230px, 20vw" priority className="h-auto w-[min(calc(100vw-11.5rem),230px)] lg:w-[clamp(165px,17.5vw,380px)]" />
           </Link>
 
           <ul className="hidden items-center justify-center gap-1 lg:flex xl:gap-2">
             {NAV_LINKS.map((link) => {
               const active = link.href === '/' ? pathname === '/' : pathname?.startsWith(link.href)
               const className = `inline-flex min-h-11 items-center rounded-full px-3 text-[clamp(0.95rem,0.9rem+0.2vw,1.125rem)] font-semibold transition-colors xl:px-[clamp(1rem,1.3vw,1.75rem)] ${
-                active ? 'bg-[#E9A93A] text-[#1E120D]' : 'text-white hover:text-[#F2C56B]'
+                active ? 'bg-gold text-forest' : 'text-forest hover:text-gold-text'
               }`
               if (link.href !== '/shop') {
                 return (
@@ -304,13 +304,13 @@ export function Navbar({
                     </Link>
                     {categoriesDropdownOpen && (
                       <div className="absolute left-0 top-full z-50 pt-2">
-                        <ul className="w-72 rounded-2xl bg-[#FFF8F1] p-2 text-[#1E120D] shadow-2xl">
+                        <ul className="w-72 rounded-2xl bg-surface p-2 text-forest shadow-2xl">
                           {resolvedShopCategories.map((cat) => (
                             <li key={cat.slug}>
                               <Link
                                 href={cat.href}
                                 onClick={() => setCategoriesDropdownOpen(false)}
-                                className="flex items-center gap-3 rounded-xl p-2 font-semibold transition-colors hover:bg-[#F8E3CC]"
+                                className="flex items-center gap-3 rounded-xl p-2 font-semibold transition-colors hover:bg-gold-soft"
                               >
                                 <Image src={cat.image} alt="" width={48} height={42} className="h-11 w-12 object-contain" />
                                 {cat.name}
@@ -321,7 +321,7 @@ export function Navbar({
                             <Link
                               href="/shop"
                               onClick={() => setCategoriesDropdownOpen(false)}
-                              className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-[#1E120D] p-3 text-sm font-bold text-white hover:bg-[#3A2015]"
+                              className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-forest p-3 text-sm font-bold text-white hover:bg-forest-soft"
                             >
                               View all products
                             </Link>
@@ -342,19 +342,19 @@ export function Navbar({
                 setMobileSearchOpen(true)
                 setShowSuggestions(true)
               }}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:text-[#F2C56B] cursor-pointer"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text cursor-pointer"
               aria-label="Search"
             >
               <Search className="h-6 w-6" />
             </button>
-            <Link href="/wishlist" aria-label={`Wishlist, ${wishlistCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:text-[#F2C56B] relative !hidden lg:!flex">
+            <Link href="/wishlist" aria-label={`Wishlist, ${wishlistCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text relative !hidden lg:!flex">
               <Heart className="h-6 w-6" />
               {wishlistCount > 0 && <CountBadge count={wishlistCount} />}
             </Link>
-            <Link href={isLoggedIn ? '/account' : '/login'} aria-label={isLoggedIn ? 'My account' : 'Sign in'} className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:text-[#F2C56B] !hidden lg:!flex">
+            <Link href={isLoggedIn ? '/account' : '/login'} aria-label={isLoggedIn ? 'My account' : 'Sign in'} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text !hidden lg:!flex">
               <User className="h-6 w-6" />
             </Link>
-            <Link href="/cart" aria-label={`Cart, ${itemCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:text-[#F2C56B] relative">
+            <Link href="/cart" aria-label={`Cart, ${itemCount} items`} className="flex h-11 w-11 items-center justify-center rounded-full text-forest transition-colors hover:text-gold-text relative">
               <ShoppingCart className="h-6 w-6" />
               <CountBadge count={itemCount} />
             </Link>
@@ -372,7 +372,7 @@ export function Navbar({
             onClick={() => setMobileSearchOpen(false)}
           />
 
-          <div className="fixed top-0 inset-x-0 bg-[#FDF6EF] text-[#1E120D] p-4 shadow-2xl z-[100000] border-b border-[#EDE4D9]">
+          <div className="fixed top-0 inset-x-0 bg-page text-forest p-4 shadow-2xl z-[100000] border-b border-line">
             <div className="flex items-center gap-3">
               <form
                 onSubmit={(e) => {
@@ -386,7 +386,7 @@ export function Navbar({
               >
                 <button
                   type="submit"
-                  className="absolute left-2.5 p-1 text-[#9A5F08] hover:text-[#3A2015] cursor-pointer"
+                  className="absolute left-2.5 p-1 text-gold-text hover:text-forest-soft cursor-pointer"
                   title="Search"
                 >
                   <Search className="w-4 h-4" />
@@ -398,15 +398,15 @@ export function Navbar({
                   value={desktopSearchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
                   placeholder="Search pumpkin, chia, sunflower..."
-                  className="w-full pl-9 pr-9 py-2.5 rounded-[5px] bg-white border border-[#EDE4D9] text-base text-[#1E120D] placeholder-[#6E5951] focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/25"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-[5px] bg-white border border-line text-base text-forest placeholder-muted focus:outline-none focus:ring-2 focus:ring-leaf/25"
                 />
                 {isSearching ? (
-                  <Loader2 className="w-4 h-4 text-[#9A5F08] animate-spin absolute right-3 pointer-events-none" />
+                  <Loader2 className="w-4 h-4 text-gold-text animate-spin absolute right-3 pointer-events-none" />
                 ) : desktopSearchQuery && (
                   <button
                     type="button"
                     onClick={() => handleSearchChange('')}
-                    className="absolute right-3 text-[#6E5951] hover:text-[#1E120D] cursor-pointer"
+                    className="absolute right-3 text-muted hover:text-forest cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -416,7 +416,7 @@ export function Navbar({
               <button
                 type="button"
                 onClick={() => setMobileSearchOpen(false)}
-                className="p-2 text-[#1E120D] hover:text-[#9A5F08] text-xs font-bold uppercase tracking-wider cursor-pointer"
+                className="p-2 text-forest hover:text-gold-text text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
                 Cancel
               </button>
@@ -424,13 +424,13 @@ export function Navbar({
 
             {/* Live Search Suggestions Dropdown */}
             {desktopSearchQuery.trim().length >= 1 && (
-              <div className="mt-3 bg-white rounded-[5px] text-[#1E120D] overflow-hidden shadow-xl border border-[#EDE4D9] max-h-72 overflow-y-auto">
+              <div className="mt-3 bg-white rounded-[5px] text-forest overflow-hidden shadow-xl border border-line max-h-72 overflow-y-auto">
                 {searchResults.length === 0 && !isSearching ? (
-                  <div className="p-4 text-center text-xs text-[#7A6458]">
+                  <div className="p-4 text-center text-xs text-muted">
                     No products found for &ldquo;<strong>{desktopSearchQuery}</strong>&rdquo;
                   </div>
                 ) : (
-                  <div className="divide-y divide-[#EDE4D9]">
+                  <div className="divide-y divide-line">
                     {searchResults.map((item) => (
                       <Link
                         key={item.id}
@@ -439,9 +439,9 @@ export function Navbar({
                           setMobileSearchOpen(false)
                           setDesktopSearchQuery('')
                         }}
-                        className="flex items-center gap-3 p-2.5 hover:bg-[#FDF6EF] transition-colors"
+                        className="flex items-center gap-3 p-2.5 hover:bg-page transition-colors"
                       >
-                        <div className="w-10 h-10 relative rounded-[5px] overflow-hidden bg-[#FDF6EF] shrink-0 border border-[#EDE4D9]">
+                        <div className="w-10 h-10 relative rounded-[5px] overflow-hidden bg-page shrink-0 border border-line">
                           <Image
                             src={item.image}
                             alt={item.name}
@@ -451,11 +451,11 @@ export function Navbar({
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className="text-xs font-bold text-[#1E120D] truncate">
+                          <h4 className="text-xs font-bold text-forest truncate">
                             {item.name}
                           </h4>
                           {item.price && (
-                            <p className="text-xs font-bold text-[#3A2015]">
+                            <p className="text-xs font-bold text-forest-soft">
                               From ₹{item.price}
                             </p>
                           )}
@@ -483,26 +483,19 @@ export function Navbar({
           />
 
           {/* Drawer Container */}
-          <div className="fixed inset-y-0 left-0 z-[100000] flex w-[88%] max-w-[360px] flex-col overflow-hidden rounded-r-3xl bg-[#FDF6EF] text-[#1E120D] shadow-2xl animate-in slide-in-from-left duration-300 ease-out">
+          <div className="fixed inset-y-0 left-0 z-[100000] flex w-[88%] max-w-[360px] flex-col overflow-hidden rounded-r-3xl bg-page text-forest shadow-2xl animate-in slide-in-from-left duration-300 ease-out">
             {/* Header */}
-            <div className="relative shrink-0 border-b border-[#EDE4D9] bg-gradient-to-b from-white to-[#FDF6EF] px-5 pb-4 pt-5">
+            <div className="relative shrink-0 border-b border-line bg-gradient-to-b from-white to-page px-5 pb-4 pt-5">
               <div className="flex items-center justify-between">
-                <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex items-center gap-3">
-                  <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#EDE4D9] bg-white shadow-sm">
-                    <Image src="/images/safa/icon.png" alt="SAFA Naturals Logo" width={32} height={32} className="h-8 w-8 object-contain" />
-                  </span>
-                  <span className="flex flex-col leading-none">
-                    <span className="font-serif text-lg font-extrabold text-[#1E120D]">
-                      SAFA <span className="text-[#9A5F08]">Naturals</span>
-                    </span>
-                    <span className="mt-1 text-xs font-semibold uppercase tracking-[0.16em] text-[#7A6458]">
-                      Premium Edible Seeds
-                    </span>
+                <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex flex-col">
+                  <Image src={ASSETS.logoDark} alt="SAFA NATURALS" width={960} height={234} sizes="190px" className="h-auto w-[190px]" />
+                  <span className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                    Premium Edible Seeds
                   </span>
                 </Link>
                 <button
                   type="button"
-                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-[#EDE4D9] bg-white text-[#1E120D] shadow-sm transition-all hover:text-[#9A5F08] active:scale-90"
+                  className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-line bg-white text-forest shadow-sm transition-all hover:text-gold-text active:scale-90"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Close menu"
                 >
@@ -513,16 +506,16 @@ export function Navbar({
               {/* Account card */}
               <div className="mt-4">
                 {isLoggedIn && user ? (
-                  <div className="rounded-2xl border border-[#EDE4D9] bg-white p-3.5 shadow-sm">
+                  <div className="rounded-2xl border border-line bg-white p-3.5 shadow-sm">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#E9A93A] to-[#3A2015] text-base font-bold text-white shadow-md shadow-[#9A5F08]/25">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold to-forest-soft text-base font-bold text-white shadow-md shadow-leaf/25">
                         {(user.name?.trim() ? user.name.trim().split(' ')[0] : 'U').charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-[#1E120D]">{user.name || 'Customer'}</p>
-                        <p className="truncate text-xs text-[#7A6458]">{user.email}</p>
+                        <p className="truncate text-sm font-bold text-forest">{user.name || 'Customer'}</p>
+                        <p className="truncate text-xs text-muted">{user.email}</p>
                       </div>
-                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#EAF5ED] px-2 py-1 text-xs font-bold uppercase tracking-wide text-[#3A2015]">
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-leaf-soft px-2 py-1 text-xs font-bold uppercase tracking-wide text-forest-soft">
                         <ShieldCheck className="h-3 w-3" />
                         {user.role === 'admin' ? 'Admin' : 'Member'}
                       </span>
@@ -531,7 +524,7 @@ export function Navbar({
                       <Link
                         href="/account"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="rounded-xl bg-[#FDF6EF] py-2 text-center text-xs font-semibold text-[#1E120D] transition-colors hover:bg-[#FDF0E6] hover:text-[#9A5F08]"
+                        className="rounded-xl bg-page py-2 text-center text-xs font-semibold text-forest transition-colors hover:bg-gold-soft hover:text-gold-text"
                       >
                         My Profile
                       </Link>
@@ -539,7 +532,7 @@ export function Navbar({
                         <Link
                           href="/admin"
                           onClick={() => setMobileMenuOpen(false)}
-                          className="rounded-xl bg-[#EAF5ED] py-2 text-center text-xs font-bold text-[#3A2015] transition-colors hover:bg-[#DCEFE1]"
+                          className="rounded-xl bg-leaf-soft py-2 text-center text-xs font-bold text-forest-soft transition-colors hover:bg-leaf-soft"
                         >
                           Admin Panel
                         </Link>
@@ -547,7 +540,7 @@ export function Navbar({
                         <Link
                           href="/account/orders"
                           onClick={() => setMobileMenuOpen(false)}
-                          className="rounded-xl bg-[#FDF6EF] py-2 text-center text-xs font-semibold text-[#1E120D] transition-colors hover:bg-[#FDF0E6] hover:text-[#9A5F08]"
+                          className="rounded-xl bg-page py-2 text-center text-xs font-semibold text-forest transition-colors hover:bg-gold-soft hover:text-gold-text"
                         >
                           My Orders
                         </Link>
@@ -555,21 +548,21 @@ export function Navbar({
                     </div>
                   </div>
                 ) : (
-                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#1E120D] to-[#4A2C1D] p-4 text-white shadow-md">
-                    <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#E9A93A]/20 blur-xl" />
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-forest to-forest-soft p-4 text-white shadow-md">
+                    <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gold/20 blur-xl" />
                     <div className="relative flex items-center gap-3">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/15">
-                        <User className="h-5 w-5" />
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
+                        <Image src={ASSETS.icon} alt="" width={64} height={64} className="h-8 w-8 object-contain" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold leading-tight">Welcome to SAFA Naturals</p>
+                        <p className="text-sm font-bold leading-tight">Welcome to SAFA NATURALS</p>
                         <p className="text-base mt-0.5 leading-snug text-white/75">Sign in to track orders &amp; wishlist</p>
                       </div>
                     </div>
                     <Link
                       href="/login"
                       onClick={() => setMobileMenuOpen(false)}
-                      className="relative mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#9A5F08] py-2.5 text-sm font-bold text-white shadow-lg shadow-black/20 transition-all hover:bg-[#E9A93A] active:scale-[0.98]"
+                      className="relative mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-leaf py-2.5 text-sm font-bold text-white shadow-lg shadow-black/20 transition-all hover:bg-gold active:scale-[0.98]"
                     >
                       Sign In / Register
                     </Link>
@@ -580,7 +573,7 @@ export function Navbar({
 
             {/* Scrollable menu */}
             <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-              <p className="px-2 pb-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#6E5951]">Browse</p>
+              <p className="px-2 pb-1.5 text-xs font-bold uppercase tracking-[0.18em] text-muted">Browse</p>
               <div className="space-y-1">
                 <MobileNavItem
                   href="/"
@@ -595,18 +588,18 @@ export function Navbar({
                 />
 
                 {/* Categories accordion */}
-                <div className={`overflow-hidden rounded-2xl transition-colors ${mobileCategoriesOpen ? 'bg-white shadow-sm ring-1 ring-[#EDE4D9]' : ''}`}>
+                <div className={`overflow-hidden rounded-2xl transition-colors ${mobileCategoriesOpen ? 'bg-white shadow-sm ring-1 ring-line' : ''}`}>
                   <button
                     type="button"
                     onClick={() => setMobileCategoriesOpen(!mobileCategoriesOpen)}
                     aria-expanded={mobileCategoriesOpen}
                     className="flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-white"
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EAF5ED] text-[#3A2015]">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-forest-soft">
                       <LayoutGrid className="h-[18px] w-[18px]" />
                     </span>
-                    <span className="flex-1 text-base font-semibold text-[#1E120D]">Categories</span>
-                    <span className="text-sm font-semibold text-[#9A5F08]">{mobileCategoriesOpen ? 'Hide' : 'Show'}</span>
+                    <span className="flex-1 text-base font-semibold text-forest">Categories</span>
+                    <span className="text-sm font-semibold text-gold-text">{mobileCategoriesOpen ? 'Hide' : 'Show'}</span>
                   </button>
 
                   {mobileCategoriesOpen && (
@@ -616,28 +609,28 @@ export function Navbar({
                           key={cat.name}
                           href={cat.href}
                           onClick={() => setMobileMenuOpen(false)}
-                          className="group flex items-center gap-3 rounded-xl bg-[#FDF6EF] p-2 transition-all hover:bg-[#FDF0E6] active:scale-[0.99]"
+                          className="group flex items-center gap-3 rounded-xl bg-page p-2 transition-all hover:bg-gold-soft active:scale-[0.99]"
                         >
-                          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-[#EDE4D9] bg-white">
+                          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-line bg-white">
                             <Image src={cat.image} alt={cat.name} fill sizes="44px" className="object-cover" />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-1.5">
-                              <span className="truncate text-sm font-bold text-[#1E120D] group-hover:text-[#9A5F08]">{cat.name}</span>
+                              <span className="truncate text-sm font-bold text-forest group-hover:text-gold-text">{cat.name}</span>
                               {cat.badge && (
-                                <span className="shrink-0 rounded-full bg-[#FFF3E6] px-1.5 py-0.5 text-xs font-bold uppercase text-[#9A5F08]">
+                                <span className="shrink-0 rounded-full bg-gold-soft px-1.5 py-0.5 text-xs font-bold uppercase text-gold-text">
                                   {cat.badge}
                                 </span>
                               )}
                             </span>
-                            <span className="mt-0.5 block truncate text-xs text-[#7A6458]">{cat.subtext}</span>
+                            <span className="mt-0.5 block truncate text-xs text-muted">{cat.subtext}</span>
                           </span>
                         </Link>
                       ))}
                       <Link
                         href="/shop"
                         onClick={() => setMobileMenuOpen(false)}
-                        className="mt-1 flex items-center justify-center gap-1.5 rounded-xl bg-[#1E120D] py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#4A2C1D]"
+                        className="mt-1 flex items-center justify-center gap-1.5 rounded-xl bg-forest py-2.5 text-xs font-bold text-white transition-colors hover:bg-forest-soft"
                       >
                         Browse All Categories
                       </Link>
@@ -652,7 +645,7 @@ export function Navbar({
                   tone="orange"
                   active={pathname === '/shop'}
                   onClick={() => setMobileMenuOpen(false)}
-                  right={<span className="rounded-full bg-[#9A5F08] px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Pure</span>}
+                  right={<span className="rounded-full bg-leaf px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Pure</span>}
                 />
                 <MobileNavItem
                   href="/about"
@@ -696,7 +689,7 @@ export function Navbar({
                 />
               </div>
 
-              <p className="px-2 pb-1.5 pt-5 text-xs font-bold uppercase tracking-[0.18em] text-[#6E5951]">My Account</p>
+              <p className="px-2 pb-1.5 pt-5 text-xs font-bold uppercase tracking-[0.18em] text-muted">My Account</p>
               <div className="space-y-1">
                 <MobileNavItem
                   href="/wishlist"
@@ -709,7 +702,7 @@ export function Navbar({
                     wishlistCount > 0 ? (
                       <span className="min-w-5 rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-xs font-bold text-white">{wishlistCount}</span>
                     ) : (
-                      <span className="text-xs text-[#6E5951]">Empty</span>
+                      <span className="text-xs text-muted">Empty</span>
                     )
                   }
                 />
@@ -751,16 +744,16 @@ export function Navbar({
             </nav>
 
             {/* Fixed bottom actions */}
-            <div className="shrink-0 space-y-2.5 border-t border-[#EDE4D9] bg-white/70 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 backdrop-blur">
+            <div className="shrink-0 space-y-2.5 border-t border-line bg-white/70 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 backdrop-blur">
               <Link
                 href="/shop"
                 onClick={() => setMobileMenuOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#3A2015] to-[#1E120D] py-3.5 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-[#9A5F08]/30 transition-all active:scale-[0.98]"
+                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-forest-soft to-forest py-3.5 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-leaf/30 transition-all active:scale-[0.98]"
               >
                 <Sparkles className="h-4 w-4" />
                 Shop Seeds
               </Link>
-              <div className="flex items-center justify-center gap-2 rounded-xl bg-[#EAF5ED] px-3 py-2 text-xs font-semibold text-[#3A2015]">
+              <div className="flex items-center justify-center gap-2 rounded-xl bg-leaf-soft px-3 py-2 text-xs font-semibold text-forest-soft">
                 <Truck className="h-4 w-4 shrink-0" />
                 <span>{shipping.acrossIndia}</span>
               </div>
@@ -775,13 +768,13 @@ export function Navbar({
 
 function CountBadge({ count }: { count: number }) {
   return (
-    <CountPop count={count} className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E9A93A] px-1 text-xs font-bold text-[#1E120D]" />
+    <CountPop count={count} className="absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-xs font-bold text-forest" />
   )
 }
 
 const NAV_TONES = {
-  orange: 'bg-[#FFF3E6] text-[#9A5F08]',
-  green: 'bg-[#EAF5ED] text-[#3A2015]',
+  orange: 'bg-gold-soft text-gold-text',
+  green: 'bg-leaf-soft text-forest-soft',
   rose: 'bg-rose-50 text-rose-500',
 } as const
 
@@ -809,14 +802,14 @@ function MobileNavItem({
       onClick={onClick}
       aria-current={active ? 'page' : undefined}
       className={`group relative flex items-center gap-3 rounded-2xl px-3 py-3 transition-all active:scale-[0.99] ${
-        active ? 'bg-white shadow-sm ring-1 ring-[#EDE4D9]' : 'hover:bg-white'
+        active ? 'bg-white shadow-sm ring-1 ring-line' : 'hover:bg-white'
       }`}
     >
-      {active && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-[#9A5F08]" />}
+      {active && <span className="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-leaf" />}
       <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${NAV_TONES[tone]}`}>
         <Icon className="h-[18px] w-[18px]" />
       </span>
-      <span className={`flex-1 text-base font-semibold ${active ? 'text-[#9A5F08]' : 'text-[#1E120D]'}`}>{label}</span>
+      <span className={`flex-1 text-base font-semibold ${active ? 'text-gold-text' : 'text-forest'}`}>{label}</span>
       {right}
     </Link>
   )

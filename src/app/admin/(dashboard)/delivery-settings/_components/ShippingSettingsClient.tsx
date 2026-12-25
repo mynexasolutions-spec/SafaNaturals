@@ -94,13 +94,13 @@ export function ShippingSettingsClient({
   }
 
   const inputClass =
-    'w-full pl-9 pr-4 py-2.5 rounded-xl border bg-stone-50/50 text-stone-900 text-base font-bold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 focus:bg-white transition-all font-mono'
+    'w-full pl-9 pr-4 py-2.5 rounded-xl border bg-stone-50/50 text-stone-900 text-base font-bold focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf focus:bg-white transition-all font-mono'
 
   return (
     <div className="max-w-5xl space-y-6">
       {/* Header */}
       <div className="flex items-start gap-3">
-        <div className="w-11 h-11 rounded-xl bg-orange-50 border border-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+        <div className="w-11 h-11 rounded-xl bg-gold-soft border border-gold-soft text-gold-text flex items-center justify-center shrink-0">
           <Truck className="w-5 h-5" />
         </div>
         <div>
@@ -167,8 +167,8 @@ export function ShippingSettingsClient({
                     onClick={() => setThreshold(String(p.value))}
                     className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                       active
-                        ? 'bg-orange-500 border-orange-500 text-white'
-                        : 'bg-white border-stone-200 text-stone-600 hover:border-orange-300 hover:text-orange-600'
+                        ? 'bg-leaf border-leaf text-white'
+                        : 'bg-white border-stone-200 text-stone-600 hover:border-gold-line hover:text-gold-text'
                     }`}
                   >
                     {p.label}
@@ -247,7 +247,7 @@ export function ShippingSettingsClient({
               <button
                 type="submit"
                 disabled={isPending || !dirty || !isValid}
-                className="flex-[2] sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-orange-500/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none whitespace-nowrap"
+                className="flex-[2] sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-leaf to-leaf hover:from-leaf hover:to-forest text-white text-sm font-semibold rounded-xl shadow-md shadow-leaf/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none whitespace-nowrap"
               >
                 {isPending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 <span>{isPending ? 'Saving...' : 'Save Changes'}</span>
@@ -272,16 +272,16 @@ export function ShippingSettingsClient({
               )}
             </div>
             <div className="space-y-2.5 text-xs">
-              <div className="rounded-lg bg-[#FAF7F2] border border-[#EDE4D9] px-3 py-2 text-[#14361F] font-semibold">
+              <div className="rounded-lg bg-page border border-line px-3 py-2 text-forest font-semibold">
                 🚚 {copy.acrossIndia}
               </div>
-              <div className="rounded-lg bg-[#FAF7F2] border border-[#EDE4D9] px-3 py-2">
-                <p className="font-bold text-[#14361F]">{copy.deliveryShort}</p>
-                <p className="text-[#7A6458]">Safe pan-India dispatch</p>
+              <div className="rounded-lg bg-page border border-line px-3 py-2">
+                <p className="font-bold text-forest">{copy.deliveryShort}</p>
+                <p className="text-muted">Safe pan-India dispatch</p>
               </div>
-              <div className="rounded-lg bg-[#FAF7F2] border border-[#EDE4D9] px-3 py-2">
-                <p className="font-bold text-[#14361F]">Free Shipping</p>
-                <p className="text-[#7A6458]">{copy.ordersAbove}</p>
+              <div className="rounded-lg bg-page border border-line px-3 py-2">
+                <p className="font-bold text-forest">Free Shipping</p>
+                <p className="text-muted">{copy.ordersAbove}</p>
               </div>
             </div>
           </div>

@@ -81,7 +81,7 @@ export default function CustomerList({ initialCustomers }: CustomerListProps) {
   )
 
   const avatar = (customer: Profile) => (
-    <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-orange-100 to-orange-100 flex items-center justify-center text-orange-600 font-bold border border-orange-200">
+    <div className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-gold-soft to-gold-soft flex items-center justify-center text-gold-text font-bold border border-gold-line">
       {customer.full_name.charAt(0).toUpperCase()}
     </div>
   )
@@ -106,7 +106,7 @@ export default function CustomerList({ initialCustomers }: CustomerListProps) {
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search name, email or phone…"
-          className="block w-full pl-10 pr-3 py-2 border border-stone-200 rounded-xl leading-5 bg-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 sm:text-sm transition-all"
+          className="block w-full pl-10 pr-3 py-2 border border-stone-200 rounded-xl leading-5 bg-white placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf focus:border-leaf sm:text-sm transition-all"
         />
       </div>
 

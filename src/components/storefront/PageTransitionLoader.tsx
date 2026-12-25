@@ -150,7 +150,7 @@ function PageTransitionLoaderInner() {
       role="status"
       aria-live="polite"
       aria-label="Loading page..."
-      className={`fixed inset-0 z-35 bg-[#FDF6EF] flex flex-col justify-between transition-opacity duration-250 ease-out select-none ${
+      className={`fixed inset-0 z-35 bg-page flex flex-col justify-between transition-opacity duration-250 ease-out select-none ${
         isFading ? 'opacity-0 pointer-events-none' : 'opacity-100 pointer-events-auto'
       }`}
     >
@@ -163,11 +163,11 @@ function PageTransitionLoaderInner() {
       </div>
 
       {/* ── Fixed Footer Strip (Sleek brand footer visible on desktop at bottom) ── */}
-      <footer className="w-full shrink-0 border-t border-[#EDE4D9]/80 bg-[#FDF6EF] px-4 sm:px-8 py-3 text-xs text-[#7A6458] hidden lg:flex items-center justify-between">
-        <p className="font-serif text-xs text-[#1E120D]">
-          &copy; {new Date().getFullYear()} <strong className="font-bold">SAFA Naturals</strong>. All rights reserved.
+      <footer className="w-full shrink-0 border-t border-line/80 bg-page px-4 sm:px-8 py-3 text-xs text-muted hidden lg:flex items-center justify-between">
+        <p className="font-serif text-xs text-forest">
+          &copy; {new Date().getFullYear()} <strong className="font-bold">SAFA NATURALS</strong>. All rights reserved.
         </p>
-        <div className="flex items-center gap-4 text-xs font-medium text-[#6E5951]">
+        <div className="flex items-center gap-4 text-xs font-medium text-muted">
           <span>🌱 Natural & Pure</span>
           <span>•</span>
           <span>🌰 Premium Edible Seeds</span>

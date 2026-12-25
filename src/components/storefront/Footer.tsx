@@ -23,12 +23,12 @@ const POLICY_LINKS = [
   ['Terms & Conditions', '/terms'],
 ]
 
-const linkClass = 'inline-block py-1.5 text-base text-[#EBDDD0] transition-colors hover:text-[#F2C56B]'
+const linkClass = 'inline-block py-1.5 text-base text-on-dark transition-colors hover:text-gold-light'
 
 function LinkColumn({ title, links }: { title: string; links: string[][] }) {
   return (
     <div className="lg:border-l lg:border-white/15 lg:pl-10">
-      <h2 className="mb-2 text-base font-bold text-[#F2C56B]">{title}</h2>
+      <h2 className="mb-2 text-base font-bold text-gold-light">{title}</h2>
       <ul>
         {links.map(([name, href]) => (
           <li key={href}>
@@ -44,15 +44,15 @@ function LinkColumn({ title, links }: { title: string; links: string[][] }) {
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden rounded-t-[2rem] bg-[#1E120D] pb-28 pt-10 text-white lg:pb-6 lg:pt-14">
+    <footer className="relative overflow-hidden rounded-t-[2rem] bg-forest pb-28 pt-10 text-white lg:pb-6 lg:pt-14">
       <LeafBranch className="-right-8 bottom-16 hidden w-44 rotate-90 opacity-80 lg:block" />
       <div className="relative container-main">
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 lg:grid-cols-[1.2fr_0.8fr_1.3fr_1fr]">
           <div className="col-span-2 flex flex-col items-center text-center lg:col-span-1 lg:-translate-x-[var(--logo-shift)] lg:items-start lg:text-left">
             <Link href="/" aria-label={`${SITE_NAME} home`}>
-              <Image src={ASSETS.logoLight} alt={SITE_NAME} width={210} height={73} className="h-auto w-[210px]" />
+              <Image src={ASSETS.logoLight} alt={SITE_NAME} width={960} height={234} sizes="260px" className="h-auto w-[260px]" />
             </Link>
-            <p className="text-base mt-4 max-w-[24ch] lg:mx-0 leading-relaxed text-[#EBDDD0]">Premium Edible Seeds for a Healthier You</p>
+            <p className="text-base mt-4 max-w-[24ch] lg:mx-0 leading-relaxed text-on-dark">Premium Edible Seeds for a Healthier You</p>
             {SOCIAL_LINKS.length > 0 && (
               <div className="mt-4 flex gap-3">
                 {SOCIAL_LINKS.map((social) => (
@@ -62,7 +62,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`${SITE_NAME} on ${social.name}`}
-                    className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E9A93A] text-white transition-colors hover:bg-[#E9A93A] hover:text-[#1E120D]"
+                    className="flex h-11 w-11 items-center justify-center rounded-full border border-gold text-white transition-colors hover:bg-gold hover:text-forest"
                   >
                     <SocialIcon name={social.name} />
                   </a>
@@ -74,27 +74,27 @@ export function Footer() {
           <LinkColumn title="Quick Links" links={QUICK_LINKS} />
 
           <div className="order-last col-span-2 lg:order-none lg:col-span-1 lg:border-l lg:border-white/15 lg:pl-10">
-            <h2 className="mb-2 text-base font-bold text-[#F2C56B]">Customer Support</h2>
-            <ul className="space-y-1 text-base text-[#EBDDD0]">
+            <h2 className="mb-2 text-base font-bold text-gold-light">Customer Support</h2>
+            <ul className="space-y-1 text-base text-on-dark">
               <li>
-                <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="flex min-h-10 items-center gap-3 hover:text-[#F2C56B]">
-                  <Phone className="h-[18px] w-[18px] shrink-0 text-[#E9A93A]" /> {CONTACT.phone}
+                <a href={`tel:${CONTACT.phone.replace(/\s/g, '')}`} className="flex min-h-10 items-center gap-3 hover:text-gold-light">
+                  <Phone className="h-[18px] w-[18px] shrink-0 text-gold" /> {CONTACT.phone}
                 </a>
               </li>
               <li>
-                <a href={`mailto:${CONTACT.email}`} className="flex min-h-10 items-center gap-3 break-all hover:text-[#F2C56B]">
-                  <Mail className="h-[18px] w-[18px] shrink-0 text-[#E9A93A]" /> {CONTACT.email}
+                <a href={`mailto:${CONTACT.email}`} className="flex min-h-10 items-center gap-3 break-all hover:text-gold-light">
+                  <Mail className="h-[18px] w-[18px] shrink-0 text-gold" /> {CONTACT.email}
                 </a>
               </li>
               <li className="flex gap-3 pt-2">
-                <MapPin className="h-[18px] w-[18px] shrink-0 translate-y-1 text-[#E9A93A]" /> {CONTACT_ADDRESS}
+                <MapPin className="h-[18px] w-[18px] shrink-0 translate-y-1 text-gold" /> {CONTACT_ADDRESS}
               </li>
             </ul>
           </div>
 
           <LinkColumn title="Our Policies" links={POLICY_LINKS} />
         </div>
-        <p className="mt-9 !max-w-none border-t border-white/15 pt-5 text-center text-sm text-[#CDBBAC]">
+        <p className="mt-9 !max-w-none border-t border-white/15 pt-5 text-center text-sm text-on-dark-muted">
           © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
         </p>
       </div>

@@ -167,22 +167,22 @@ export default async function AccountOrdersPage({
   return (
     <div className="space-y-4 sm:space-y-6">
       {/* Header Card */}
-      <div className="bg-white rounded-[5px] border border-[#E8DFD5] p-4 sm:p-6 lg:p-8 shadow-xs">
+      <div className="bg-white rounded-[5px] border border-line p-4 sm:p-6 lg:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 mb-1">
               <span className="text-lg sm:text-xl">📦</span>
-              <h1 className="font-serif text-lg sm:text-2xl lg:text-3xl font-bold text-[#1E120D]">
+              <h1 className="font-serif text-lg sm:text-2xl lg:text-3xl font-bold text-forest">
                 My Orders & Tracking
               </h1>
             </div>
-            <p className="text-xs sm:text-sm text-[#6E5951]">
+            <p className="text-xs sm:text-sm text-muted">
               Track your deliveries from our store to your kitchen.
             </p>
           </div>
           <Link
             href="/shop"
-            className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-[5px] bg-[#9A5F08] text-white text-xs font-bold hover:bg-[#1E120D] transition-colors shadow-xs"
+            className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-[5px] bg-leaf text-white text-xs font-bold hover:bg-forest transition-colors shadow-xs"
           >
             <span>Explore Seeds</span>
           </Link>
@@ -196,31 +196,31 @@ export default async function AccountOrdersPage({
       )}
 
       {!orders || orders.length === 0 ? (
-        <div className="text-center py-12 sm:py-16 px-4 bg-white rounded-[5px] border border-[#E8DFD5] shadow-xs">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[5px] bg-[#FDF6EF] border border-[#E8DFD5] text-[#9A5F08] flex items-center justify-center mx-auto mb-4">
+        <div className="text-center py-12 sm:py-16 px-4 bg-white rounded-[5px] border border-line shadow-xs">
+          <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[5px] bg-page border border-line text-gold-text flex items-center justify-center mx-auto mb-4">
             <Package className="w-7 h-7 sm:w-8 sm:h-8 opacity-60" />
           </div>
-          <h3 className="font-serif text-base sm:text-xl font-bold text-[#1E120D]">No Orders Placed Yet</h3>
-          <p className="text-xs sm:text-sm text-[#6E5951] max-w-sm mx-auto mt-1.5 mb-6">
+          <h3 className="font-serif text-base sm:text-xl font-bold text-forest">No Orders Placed Yet</h3>
+          <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto mt-1.5 mb-6">
             You haven&rsquo;t ordered anything yet. Explore our premium edible seeds.
           </p>
           <Link 
             href="/shop"
-            className="inline-flex items-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 bg-[#9A5F08] text-white text-xs sm:text-sm font-bold rounded-[5px] hover:bg-[#1E120D] shadow-md shadow-[#9A5F08]/20 transition-all active:scale-95"
+            className="inline-flex items-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 bg-leaf text-white text-xs sm:text-sm font-bold rounded-[5px] hover:bg-forest shadow-md shadow-leaf/20 transition-all active:scale-95"
           >
             <span>Start Shopping</span>
           </Link>
         </div>
       ) : visibleOrders.length === 0 ? (
-        <div className="text-center py-10 sm:py-14 px-4 bg-white rounded-[5px] border border-[#E8DFD5] shadow-xs">
-          <div className="w-12 h-12 rounded-[5px] bg-[#FDF6EF] border border-[#E8DFD5] text-[#9A5F08] flex items-center justify-center mx-auto mb-3">
+        <div className="text-center py-10 sm:py-14 px-4 bg-white rounded-[5px] border border-line shadow-xs">
+          <div className="w-12 h-12 rounded-[5px] bg-page border border-line text-gold-text flex items-center justify-center mx-auto mb-3">
             <Package className="w-6 h-6 opacity-60" />
           </div>
-          <h3 className="font-serif text-base sm:text-lg font-bold text-[#1E120D]">No orders match your filters</h3>
-          <p className="text-xs sm:text-sm text-[#6E5951] mt-1.5">Try a different status or search term.</p>
+          <h3 className="font-serif text-base sm:text-lg font-bold text-forest">No orders match your filters</h3>
+          <p className="text-xs sm:text-sm text-muted mt-1.5">Try a different status or search term.</p>
           <Link
             href="/account/orders"
-            className="inline-flex items-center gap-2 mt-4 px-5 py-2 border border-[#9A5F08] text-[#9A5F08] text-xs font-bold rounded-[5px] hover:bg-[#9A5F08] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 mt-4 px-5 py-2 border border-leaf text-leaf text-xs font-bold rounded-[5px] hover:bg-leaf hover:text-white transition-colors"
           >
             Clear all filters
           </Link>
@@ -235,17 +235,17 @@ export default async function AccountOrdersPage({
             return (
               <div
                 key={order.id}
-                className="bg-white border border-[#E8DFD5] rounded-[5px] overflow-hidden shadow-xs hover:border-[#9A5F08]/40 transition-colors"
+                className="bg-white border border-line rounded-[5px] overflow-hidden shadow-xs hover:border-leaf/40 transition-colors"
               >
                 {/* Order Top Summary Bar */}
-                <div className="bg-[#FDF6EF] p-3.5 sm:p-5 border-b border-[#E8DFD5]">
+                <div className="bg-page p-3.5 sm:p-5 border-b border-line">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-6 lg:gap-8">
                       <div>
-                        <span className="text-xs uppercase font-bold tracking-wider text-[#6E5951] block">
+                        <span className="text-xs uppercase font-bold tracking-wider text-muted block">
                           Date
                         </span>
-                        <p className="text-xs sm:text-sm font-bold text-[#1E120D] mt-0.5">
+                        <p className="text-xs sm:text-sm font-bold text-forest mt-0.5">
                           {new Date(order.created_at).toLocaleDateString('en-IN', {
                             day: 'numeric', month: 'short'
                           })}
@@ -253,19 +253,19 @@ export default async function AccountOrdersPage({
                       </div>
 
                       <div>
-                        <span className="text-xs uppercase font-bold tracking-wider text-[#6E5951] block">
+                        <span className="text-xs uppercase font-bold tracking-wider text-muted block">
                           Total
                         </span>
-                        <p className="text-xs sm:text-sm font-extrabold text-[#9A5F08] mt-0.5">
+                        <p className="text-xs sm:text-sm font-extrabold text-gold-text mt-0.5">
                           ₹{order.total_amount}
                         </p>
                       </div>
 
                       <div>
-                        <span className="text-xs uppercase font-bold tracking-wider text-[#6E5951] block">
+                        <span className="text-xs uppercase font-bold tracking-wider text-muted block">
                           Order #
                         </span>
-                        <p className="text-xs sm:text-sm font-mono font-bold text-[#1E120D] mt-0.5 truncate">
+                        <p className="text-xs sm:text-sm font-mono font-bold text-forest mt-0.5 truncate">
                           {order.order_number}
                         </p>
                       </div>
@@ -291,13 +291,13 @@ export default async function AccountOrdersPage({
 
                 {/* 📍 LIVE ORDER TRACKING PROGRESS BAR */}
                 {!isCancelled && (
-                  <div className="p-3.5 sm:p-5 lg:p-6 bg-white border-b border-[#E8DFD5]/80">
+                  <div className="p-3.5 sm:p-5 lg:p-6 bg-white border-b border-line/80">
                     <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
-                      <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-[#1E120D] flex items-center gap-1.5 sm:gap-2">
-                        <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#9A5F08]" />
+                      <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-forest flex items-center gap-1.5 sm:gap-2">
+                        <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-text" />
                         <span>Live Delivery Tracker</span>
                       </h4>
-                      <span className="text-xs font-semibold text-[#9A5F08] text-right truncate">
+                      <span className="text-xs font-semibold text-gold-text text-right truncate">
                         {order.order_status === 'delivered' 
                           ? 'Delivered' 
                           : order.order_status === 'shipped' 
@@ -312,7 +312,7 @@ export default async function AccountOrdersPage({
                       <div className="absolute top-5 left-4 right-4 sm:left-6 sm:right-6 h-1 bg-stone-200 rounded-full" />
                       {/* Active filled connecting bar */}
                       <div
-                        className="absolute top-5 left-4 sm:left-6 h-1 bg-[#9A5F08] rounded-full transition-all duration-500"
+                        className="absolute top-5 left-4 sm:left-6 h-1 bg-leaf rounded-full transition-all duration-500"
                         style={{ width: `calc(${(currentStep / (ORDER_STEPS.length - 1)) * 100}% - 16px)` }}
                       />
 
@@ -326,9 +326,9 @@ export default async function AccountOrdersPage({
                               <div
                                 className={`w-8 h-8 sm:w-10 sm:h-10 rounded-full flex items-center justify-center font-bold text-xs transition-all z-10 ${
                                   isDone
-                                    ? 'bg-[#9A5F08] text-white shadow-md shadow-[#9A5F08]/25'
+                                    ? 'bg-leaf text-white shadow-md shadow-leaf/25'
                                     : 'bg-white border-2 border-stone-300 text-stone-600'
-                                } ${isCurrent ? 'ring-3 ring-[#E9A93A]/30' : ''}`}
+                                } ${isCurrent ? 'ring-3 ring-gold/30' : ''}`}
                               >
                                 {isDone ? (
                                   <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -336,10 +336,10 @@ export default async function AccountOrdersPage({
                                   <span>{idx + 1}</span>
                                 )}
                               </div>
-                              <span className={`text-xs font-bold mt-1.5 leading-tight ${isDone ? 'text-[#1E120D]' : 'text-stone-600'}`}>
+                              <span className={`text-xs font-bold mt-1.5 leading-tight ${isDone ? 'text-forest' : 'text-stone-600'}`}>
                                 {step.label}
                               </span>
-                              <span className="text-xs text-[#6E5951] hidden sm:block mt-0.5">
+                              <span className="text-xs text-muted hidden sm:block mt-0.5">
                                 {step.desc}
                               </span>
                             </div>
@@ -352,23 +352,23 @@ export default async function AccountOrdersPage({
 
                 {/* Courier & live shipment tracking (same view the admin sees) */}
                 {order.awb_number && !isCancelled && (
-                  <div className="p-3.5 sm:p-5 lg:p-6 bg-white border-b border-[#E8DFD5]/80">
-                    <div className="rounded-[5px] border border-[#F2E3CF] bg-[#FFF9F1] p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                  <div className="p-3.5 sm:p-5 lg:p-6 bg-white border-b border-line/80">
+                    <div className="rounded-[5px] border border-line bg-surface p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
                       <div className="flex items-start gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-full bg-[#9A5F08]/10 text-[#9A5F08] flex items-center justify-center shrink-0">
+                        <div className="w-10 h-10 rounded-full bg-leaf/10 text-leaf flex items-center justify-center shrink-0">
                           <Truck className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <span className="text-xs uppercase font-bold tracking-wider text-[#6E5951] block">
+                          <span className="text-xs uppercase font-bold tracking-wider text-muted block">
                             Shipment details
                           </span>
-                          <h5 className="text-sm sm:text-base font-bold text-[#1E120D] mt-0.5">
+                          <h5 className="text-sm sm:text-base font-bold text-forest mt-0.5">
                             {order.courier_name
                               ? `Shipped via ${String(order.courier_name).replace(/\b\w/g, (c: string) => c.toUpperCase())}`
                               : 'Shipment booked'}
                           </h5>
                           <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                            <span className="text-xs font-bold uppercase tracking-wider text-[#6E5951]">AWB</span>
+                            <span className="text-xs font-bold uppercase tracking-wider text-muted">AWB</span>
                             <CopyAwb awb={order.awb_number} />
                           </div>
                         </div>
@@ -382,15 +382,15 @@ export default async function AccountOrdersPage({
                   
                   {/* Left: Ordered Items (7 cols) */}
                   <div className="lg:col-span-7 space-y-2.5">
-                    <span className="text-xs uppercase font-bold tracking-wider text-[#6E5951] block">
+                    <span className="text-xs uppercase font-bold tracking-wider text-muted block">
                       Items in Package ({order.order_items?.length || 0})
                     </span>
 
-                    <div className="divide-y divide-[#F2E8DC] border border-[#E8DFD5] rounded-[5px] overflow-hidden bg-[#FDF6EF]/40">
+                    <div className="divide-y divide-line border border-line rounded-[5px] overflow-hidden bg-page/40">
                       {order.order_items?.map((item: any) => {
                         const product = productById.get(item.product_id)
                         const thumb = (
-                          <div className="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-[5px] overflow-hidden border border-[#E8DFD5] bg-[#FDF6EF]">
+                          <div className="relative w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-[5px] overflow-hidden border border-line bg-page">
                             {product?.image ? (
                               <Image
                                 src={product.image}
@@ -400,7 +400,7 @@ export default async function AccountOrdersPage({
                                 className="object-cover"
                               />
                             ) : (
-                              <div className="absolute inset-0 flex items-center justify-center text-[#C9B8A6]">
+                              <div className="absolute inset-0 flex items-center justify-center text-on-dark-muted">
                                 <Package className="w-5 h-5" />
                               </div>
                             )}
@@ -417,15 +417,15 @@ export default async function AccountOrdersPage({
                             thumb
                           )}
                           <div className="flex-1 min-w-0">
-                            <h5 className="text-xs sm:text-sm font-bold text-[#1E120D] truncate">
+                            <h5 className="text-xs sm:text-sm font-bold text-forest truncate">
                               {item.product_name}
                             </h5>
-                            <p className="text-xs text-[#6E5951] mt-0.5 font-medium">
-                              Pack: <span className="text-[#1E120D]">{item.variant_name}</span> · Qty: {item.quantity}
+                            <p className="text-xs text-muted mt-0.5 font-medium">
+                              Pack: <span className="text-forest">{item.variant_name}</span> · Qty: {item.quantity}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
-                            <span className="text-xs sm:text-sm font-extrabold text-[#9A5F08]">
+                            <span className="text-xs sm:text-sm font-extrabold text-gold-text">
                               ₹{item.line_total}
                             </span>
                           </div>
@@ -438,27 +438,27 @@ export default async function AccountOrdersPage({
                   {/* Right: Shipping Address & WhatsApp Help (5 cols) */}
                   <div className="lg:col-span-5 space-y-3 sm:space-y-4">
                     {/* Shipping Address Box */}
-                    <div className="p-3.5 sm:p-4 rounded-[5px] bg-[#FDF6EF] border border-[#E8DFD5]">
-                      <div className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-[#6E5951] mb-1.5 sm:mb-2">
-                        <MapPin className="w-3.5 h-3.5 text-[#9A5F08]" />
+                    <div className="p-3.5 sm:p-4 rounded-[5px] bg-page border border-line">
+                      <div className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-muted mb-1.5 sm:mb-2">
+                        <MapPin className="w-3.5 h-3.5 text-gold-text" />
                         <span>Delivery Destination</span>
                       </div>
                       {shippingAddr ? (
-                        <div className="text-xs text-[#5A433B] space-y-0.5">
-                          <p className="font-bold text-[#1E120D] text-xs sm:text-sm">{shippingAddr.full_name}</p>
+                        <div className="text-xs text-body space-y-0.5">
+                          <p className="font-bold text-forest text-xs sm:text-sm">{shippingAddr.full_name}</p>
                           <p className="text-base leading-relaxed">{shippingAddr.address_line_1}</p>
                           {shippingAddr.address_line_2 && <p className="text-base leading-relaxed">{shippingAddr.address_line_2}</p>}
-                          <p className="font-medium text-[#1E120D]">{shippingAddr.city}, {shippingAddr.state} - {shippingAddr.postal_code}</p>
-                          <p className="pt-1 font-semibold text-[#1E120D]">Phone: {shippingAddr.phone}</p>
+                          <p className="font-medium text-forest">{shippingAddr.city}, {shippingAddr.state} - {shippingAddr.postal_code}</p>
+                          <p className="pt-1 font-semibold text-forest">Phone: {shippingAddr.phone}</p>
                         </div>
                       ) : (
-                        <p className="text-xs text-[#6E5951] italic">Address registered on file.</p>
+                        <p className="text-xs text-muted italic">Address registered on file.</p>
                       )}
                     </div>
 
                     {/* WhatsApp Help / Support Button */}
                     <a
-                      href={`https://wa.me/917000434523?text=${encodeURIComponent(`Hi SAFA Naturals, I need an update on my order #${order.order_number}.`)}`}
+                      href={`https://wa.me/917000434523?text=${encodeURIComponent(`Hi SAFA NATURALS, I need an update on my order #${order.order_number}.`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-[5px] bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-emerald-800 text-xs font-bold transition-colors cursor-pointer"

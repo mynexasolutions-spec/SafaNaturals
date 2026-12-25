@@ -15,13 +15,13 @@ export default function CopyText({ value }: { value: string }) {
 
   return (
     <span className="inline-flex items-center gap-1.5 min-w-0">
-      <span className="font-mono text-xs sm:text-sm font-bold text-[#1E120D] break-all">{value}</span>
+      <span className="font-mono text-xs sm:text-sm font-bold text-forest break-all">{value}</span>
       <button
         type="button"
         onClick={copy}
         title={copied ? 'Copied' : 'Copy'}
         aria-label={`Copy ${value}`}
-        className="shrink-0 rounded p-0.5 text-[#6E5951] hover:text-[#9A5F08] transition-colors cursor-pointer"
+        className="shrink-0 rounded p-0.5 text-muted hover:text-gold-text transition-colors cursor-pointer"
       >
         {copied ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
       </button>

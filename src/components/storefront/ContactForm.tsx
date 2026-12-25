@@ -31,17 +31,17 @@ export function ContactForm() {
 
   if (success) {
     return (
-      <div className="bg-white rounded-[5px] shadow-md border border-[#EDE4D9] p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[420px] animate-in fade-in zoom-in-95 duration-300">
-        <div className="w-14 h-14 rounded-[5px] bg-[#FAF3EB] border border-[#E9A93A]/40 flex items-center justify-center text-[#9A5F08] mb-4 shadow-2xs">
-          <CheckCircle2 className="w-7 h-7 text-[#9A5F08]" />
+      <div className="bg-white rounded-[5px] shadow-md border border-line p-8 sm:p-10 text-center flex flex-col items-center justify-center min-h-[420px] animate-in fade-in zoom-in-95 duration-300">
+        <div className="w-14 h-14 rounded-[5px] bg-tint border border-gold/40 flex items-center justify-center text-gold-text mb-4 shadow-2xs">
+          <CheckCircle2 className="w-7 h-7 text-gold-text" />
         </div>
-        <h3 className="font-serif text-2xl font-bold text-[#1E120D] mb-2">Message Sent Successfully!</h3>
-        <p className="text-base text-[#5A433B] max-w-md leading-relaxed">
-          Thank you for reaching out to SAFA Naturals. Our team has received your message and will respond within 24 hours.
+        <h3 className="font-serif text-2xl font-bold text-forest mb-2">Message Sent Successfully!</h3>
+        <p className="text-base text-body max-w-md leading-relaxed">
+          Thank you for reaching out to SAFA NATURALS. Our team has received your message and will respond within 24 hours.
         </p>
         <button
           onClick={() => setSuccess(false)}
-          className="mt-6 inline-flex items-center justify-center rounded-[5px] bg-[#9A5F08] hover:bg-[#8F5806] px-7 py-3 text-xs sm:text-sm font-bold tracking-wider uppercase text-white shadow-md shadow-[#9A5F08]/25 transition-all active:scale-95 cursor-pointer"
+          className="mt-6 inline-flex items-center justify-center rounded-[5px] bg-leaf hover:bg-forest px-7 py-3 text-xs sm:text-sm font-bold tracking-wider uppercase text-white shadow-md shadow-leaf/25 transition-all active:scale-95 cursor-pointer"
         >
           Send Another Message
         </button>
@@ -50,13 +50,13 @@ export function ContactForm() {
   }
 
   return (
-    <div className="bg-white rounded-[5px] shadow-md border border-[#EDE4D9] p-6 sm:p-8 lg:p-10">
+    <div className="bg-white rounded-[5px] shadow-md border border-line p-6 sm:p-8 lg:p-10">
       <div className="mb-6 space-y-1.5">
-        <span className="text-xs font-bold uppercase tracking-widest text-[#9A5F08]">
+        <span className="text-xs font-bold uppercase tracking-widest text-gold-text">
           Direct Inquiry
         </span>
-        <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-[#1E120D]">Send Us a Message</h3>
-        <p className="text-base text-[#7A6458]">Fill out the form below and we will get right back to you.</p>
+        <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-forest">Send Us a Message</h3>
+        <p className="text-base text-muted">Fill out the form below and we will get right back to you.</p>
       </div>
       
       {error && (
@@ -68,8 +68,8 @@ export function ContactForm() {
       <form ref={formRef} onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
           <div>
-            <label htmlFor="first-name" className="block text-xs sm:text-sm font-semibold text-[#1E120D] mb-1.5">
-              First Name <span className="text-[#9A5F08]">*</span>
+            <label htmlFor="first-name" className="block text-xs sm:text-sm font-semibold text-forest mb-1.5">
+              First Name <span className="text-gold-text">*</span>
             </label>
             <input
               required
@@ -77,12 +77,12 @@ export function ContactForm() {
               name="first-name"
               id="first-name"
               placeholder="e.g. Ramesh"
-              className="block w-full rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] py-2.5 px-3.5 text-xs sm:text-sm text-[#1E120D] placeholder:text-[#6E5951] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/20 focus:border-[#9A5F08] transition-all"
+              className="block w-full rounded-[5px] border border-line bg-page py-2.5 px-3.5 text-xs sm:text-sm text-forest placeholder:text-muted focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all"
             />
           </div>
           <div>
-            <label htmlFor="last-name" className="block text-xs sm:text-sm font-semibold text-[#1E120D] mb-1.5">
-              Last Name <span className="text-[#9A5F08]">*</span>
+            <label htmlFor="last-name" className="block text-xs sm:text-sm font-semibold text-forest mb-1.5">
+              Last Name <span className="text-gold-text">*</span>
             </label>
             <input
               required
@@ -90,14 +90,14 @@ export function ContactForm() {
               name="last-name"
               id="last-name"
               placeholder="e.g. Sharma"
-              className="block w-full rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] py-2.5 px-3.5 text-xs sm:text-sm text-[#1E120D] placeholder:text-[#6E5951] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/20 focus:border-[#9A5F08] transition-all"
+              className="block w-full rounded-[5px] border border-line bg-page py-2.5 px-3.5 text-xs sm:text-sm text-forest placeholder:text-muted focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all"
             />
           </div>
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-xs sm:text-sm font-semibold text-[#1E120D] mb-1.5">
-            Email Address <span className="text-[#9A5F08]">*</span>
+          <label htmlFor="email" className="block text-xs sm:text-sm font-semibold text-forest mb-1.5">
+            Email Address <span className="text-gold-text">*</span>
           </label>
           <input
             required
@@ -105,13 +105,13 @@ export function ContactForm() {
             name="email"
             id="email"
             placeholder="you@example.com"
-            className="block w-full rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] py-2.5 px-3.5 text-xs sm:text-sm text-[#1E120D] placeholder:text-[#6E5951] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/20 focus:border-[#9A5F08] transition-all"
+            className="block w-full rounded-[5px] border border-line bg-page py-2.5 px-3.5 text-xs sm:text-sm text-forest placeholder:text-muted focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all"
           />
         </div>
 
         <div>
-          <label htmlFor="message" className="block text-xs sm:text-sm font-semibold text-[#1E120D] mb-1.5">
-            Your Message or Inquiry <span className="text-[#9A5F08]">*</span>
+          <label htmlFor="message" className="block text-xs sm:text-sm font-semibold text-forest mb-1.5">
+            Your Message or Inquiry <span className="text-gold-text">*</span>
           </label>
           <textarea
             required
@@ -119,7 +119,7 @@ export function ContactForm() {
             id="message"
             rows={4}
             placeholder="Tell us what you are looking for (e.g. product questions, bulk orders, order help)..."
-            className="block w-full rounded-[5px] border border-[#EDE4D9] bg-[#FDF6EF] py-2.5 px-3.5 text-xs sm:text-sm text-[#1E120D] placeholder:text-[#6E5951] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#9A5F08]/20 focus:border-[#9A5F08] transition-all resize-none"
+            className="block w-full rounded-[5px] border border-line bg-page py-2.5 px-3.5 text-xs sm:text-sm text-forest placeholder:text-muted focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all resize-none"
           ></textarea>
         </div>
 
@@ -127,7 +127,7 @@ export function ContactForm() {
           <button 
             type="submit" 
             disabled={isPending}
-            className="w-full flex items-center justify-center gap-2 rounded-[5px] bg-[#9A5F08] hover:bg-[#8F5806] px-6 py-3.5 text-center text-xs sm:text-sm font-bold tracking-wider uppercase text-white shadow-md shadow-[#9A5F08]/25 hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+            className="w-full flex items-center justify-center gap-2 rounded-[5px] bg-leaf hover:bg-forest px-6 py-3.5 text-center text-xs sm:text-sm font-bold tracking-wider uppercase text-white shadow-md shadow-leaf/25 hover:shadow-lg transition-all active:scale-95 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
           >
             {isPending ? (
               <>

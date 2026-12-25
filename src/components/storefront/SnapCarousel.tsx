@@ -32,7 +32,7 @@ export function SnapCarousel({ label, itemClassName, children }: { label: string
     if (track && target) track.scrollTo({ left: target.offsetLeft - track.offsetLeft, behavior: 'smooth' })
   }
 
-  const control = 'min-h-11 cursor-pointer rounded-full px-4 text-sm font-bold text-[#1E120D] hover:bg-[#F8E3CC] disabled:cursor-default disabled:opacity-40'
+  const control = 'min-h-11 cursor-pointer rounded-full px-4 text-sm font-bold text-forest hover:bg-gold-soft disabled:cursor-default disabled:opacity-40'
 
   return (
     <div role="region" aria-label={label}>
@@ -54,7 +54,7 @@ export function SnapCarousel({ label, itemClassName, children }: { label: string
           <div className="flex">
             {Array.from({ length: pages }, (_, i) => (
               <button key={i} type="button" onClick={() => goTo(i)} aria-label={`Go to item ${i + 1}`} aria-current={i === page} className="cursor-pointer p-1.5">
-                <span className={`block h-2 rounded-full transition-all ${i === page ? 'w-5 bg-[#1E120D]' : 'w-2 bg-[#C9A98C]'}`} />
+                <span className={`block h-2 rounded-full transition-all ${i === page ? 'w-5 bg-forest' : 'w-2 bg-line-strong'}`} />
               </button>
             ))}
           </div>

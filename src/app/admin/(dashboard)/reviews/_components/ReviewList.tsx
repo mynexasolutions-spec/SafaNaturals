@@ -185,7 +185,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
               {[...Array(5)].map((_, i) => (
                 <Star
                   key={i}
-                  className={`w-4 h-4 ${i < review.rating ? 'fill-orange-400 text-orange-400' : 'text-stone-200'}`}
+                  className={`w-4 h-4 ${i < review.rating ? 'fill-leaf text-gold-light' : 'text-stone-200'}`}
                 />
               ))}
             </div>
@@ -198,7 +198,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                 <button
                   type="button"
                   onClick={() => setViewing(review)}
-                  className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700 cursor-pointer"
+                  className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-gold-text hover:text-gold-text cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   See full review
@@ -300,7 +300,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                     {[...Array(5)].map((_, i) => (
                       <Star 
                         key={i} 
-                        className={`w-3.5 h-3.5 ${i < review.rating ? 'fill-orange-400 text-orange-400' : 'text-stone-200'}`} 
+                        className={`w-3.5 h-3.5 ${i < review.rating ? 'fill-leaf text-gold-light' : 'text-stone-200'}`} 
                       />
                     ))}
                   </div>
@@ -313,7 +313,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                     <button
                       type="button"
                       onClick={() => setViewing(review)}
-                      className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-orange-600 hover:text-orange-700 cursor-pointer"
+                      className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-gold-text hover:text-gold-text cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       See full review
@@ -407,7 +407,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                   {[...Array(5)].map((_, i) => (
                     <Star
                       key={i}
-                      className={`w-4 h-4 ${i < viewing.rating ? 'fill-orange-400 text-orange-400' : 'text-stone-200'}`}
+                      className={`w-4 h-4 ${i < viewing.rating ? 'fill-leaf text-gold-light' : 'text-stone-200'}`}
                     />
                   ))}
                 </div>

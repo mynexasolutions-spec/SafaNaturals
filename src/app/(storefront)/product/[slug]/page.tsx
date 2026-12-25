@@ -18,8 +18,8 @@ import { absoluteUrl, breadcrumbJsonLd, clip, productJsonLd, stripBrand } from '
 function sanitizeBrand(str?: string | null): string | null | undefined {
   if (!str || typeof str !== 'string') return str
   return str
-    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA Naturals')
-    .replace(/jaandaar/gi, 'SAFA Naturals')
+    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA NATURALS')
+    .replace(/jaandaar/gi, 'SAFA NATURALS')
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
@@ -66,7 +66,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const finalTitle = `${title} — Buy Online`
-  const finalDescription = clip(description || `Buy authentic, 100% pure ${name} from SAFA Naturals. Freshly packed and delivered across India.`)
+  const finalDescription = clip(description || `Buy authentic, 100% pure ${name} from SAFA NATURALS. Freshly packed and delivered across India.`)
   const canonical = `/product/${canonicalSlug}`
 
   return {
@@ -75,14 +75,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical },
     openGraph: {
       type: 'website',
-      title: `${title} | SAFA Naturals`,
+      title: `${title} | SAFA NATURALS`,
       description: finalDescription,
       url: canonical,
       ...(image ? { images: [{ url: absoluteUrl(image), alt: name }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | SAFA Naturals`,
+      title: `${title} | SAFA NATURALS`,
       description: finalDescription,
       ...(image ? { images: [absoluteUrl(image)] } : {}),
     },
@@ -301,16 +301,16 @@ export default async function ProductDetailsPage({
   }
 
   return (
-    <div className="bg-[#FDF6EF] min-h-screen py-6 sm:py-10 text-[#1E120D] relative overflow-hidden">
+    <div className="bg-page min-h-screen py-6 sm:py-10 text-forest relative overflow-hidden">
       <JsonLd data={structuredData} />
       {/* ── Ambient Background Lighting Gradients ── */}
       <div
         className="absolute inset-0 pointer-events-none select-none z-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 50% 5%, rgba(240, 152, 25, 0.08) 0%, transparent 45%),
-            radial-gradient(circle at 92% 15%, rgba(224, 123, 12, 0.06) 0%, transparent 40%),
-            radial-gradient(circle at 8% 85%, rgba(30,18,13, 0.05) 0%, transparent 40%),
+            radial-gradient(circle at 50% 5%, rgba(243,188,36, 0.08) 0%, transparent 45%),
+            radial-gradient(circle at 92% 15%, rgba(243,188,36, 0.06) 0%, transparent 40%),
+            radial-gradient(circle at 8% 85%, rgba(11,61,11, 0.05) 0%, transparent 40%),
             radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.6) 0%, transparent 70%)
           `,
         }}
@@ -347,7 +347,7 @@ export default async function ProductDetailsPage({
               {/* Category Badge & Rating */}
               <div className="flex flex-wrap items-center gap-2 mb-2 sm:mb-3">
                 {product.categories && (
-                  <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-[#E8DFD5] text-xs font-bold uppercase tracking-wider text-[#9A5F08]">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/90 border border-line text-xs font-bold uppercase tracking-wider text-gold-text">
                     {product.categories.name}
                   </span>
                 )}
@@ -369,17 +369,17 @@ export default async function ProductDetailsPage({
                   >
                     <span className="text-amber-500 font-bold">★</span>
                     <span>New</span>
-                    <span className="text-[#9A5F08] font-semibold hover:underline">(Write a review)</span>
+                    <span className="text-gold-text font-semibold hover:underline">(Write a review)</span>
                   </a>
                 )}
               </div>
 
-              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-[#1E120D] mb-2 leading-tight flex items-center gap-2">
-                {product.name} <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-[#5B7A1F] fill-[#5B7A1F]/20 shrink-0 inline-block" />
+              <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold text-forest mb-2 leading-tight flex items-center gap-2">
+                {product.name} <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-leaf fill-leaf/20 shrink-0 inline-block" />
               </h1>
 
               {product.short_description && (
-                <p className="text-base text-[#5A433B] leading-relaxed mb-3 font-normal">
+                <p className="text-base text-body leading-relaxed mb-3 font-normal">
                   {product.short_description}
                 </p>
               )}

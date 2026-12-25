@@ -7,7 +7,7 @@ import { CONTACT, CONTACT_ADDRESS, SOCIAL_LINKS } from '@/lib/seo'
 
 export const metadata: Metadata = {
   title: 'Contact Us',
-  description: 'Questions about our seeds, your order or bulk buying? Call, WhatsApp or email SAFA Naturals.',
+  description: 'Questions about our seeds, your order or bulk buying? Call, WhatsApp or email SAFA NATURALS.',
   alternates: { canonical: '/contact' },
 }
 
@@ -30,12 +30,12 @@ export default function ContactPage() {
               {CHANNELS.map(({ Icon, title, text, href }) => {
                 const body = (
                   <>
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#F8E3CC] text-[#5B3A0A]">
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold-text">
                       <Icon className="h-5 w-5" />
                     </span>
                     <span className="min-w-0">
-                      <span className="block font-bold text-[#1E120D]">{title}</span>
-                      <span className="block break-words text-[#4A352B]">{text}</span>
+                      <span className="block font-bold text-forest">{title}</span>
+                      <span className="block break-words text-body">{text}</span>
                     </span>
                   </>
                 )
@@ -56,7 +56,7 @@ export default function ContactPage() {
             {SOCIAL_LINKS.length > 0 && (
               <div className="mt-5 flex gap-3">
                 {SOCIAL_LINKS.map((social) => (
-                  <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} className="flex h-11 w-11 items-center justify-center rounded-full bg-[#1E120D] text-white hover:bg-[#3A2015]">
+                  <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-white hover:bg-forest-soft">
                     <SocialIcon name={social.name} />
                   </a>
                 ))}

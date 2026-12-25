@@ -145,7 +145,7 @@ export function ReelPreview({ src, badge }: { src: string; badge: string }) {
             value={time}
             onChange={(e) => seek(Number(e.target.value))}
             aria-label="Seek"
-            className="block h-1 w-full cursor-pointer accent-orange-500"
+            className="block h-1 w-full cursor-pointer accent-leaf"
           />
           <div className="flex items-center justify-between gap-1 text-[10px] font-medium text-white">
             <button type="button" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} className={btn}>

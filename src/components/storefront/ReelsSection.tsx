@@ -32,7 +32,7 @@ function ReelCard({ reel, onOpen }: { reel: ReelItem; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       aria-label={reel.caption ? `Watch reel: ${reel.caption}` : 'Watch reel'}
-      className="group relative shrink-0 snap-start w-[78%] max-w-[340px] sm:max-w-none sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)] aspect-[9/16] rounded-3xl overflow-hidden bg-[#0C2315] ring-1 ring-[#3A2015]/10 shadow-xl shadow-[#1E120D]/20 text-left cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:ring-[#E9A93A]/70 hover:shadow-[#E9A93A]/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E9A93A]"
+      className="group relative shrink-0 snap-start w-[78%] max-w-[340px] sm:max-w-none sm:w-[calc((100%-2.5rem)/3)] lg:w-[calc((100%-3.75rem)/4)] aspect-[9/16] rounded-3xl overflow-hidden bg-forest-deep ring-1 ring-forest-soft/10 shadow-xl shadow-forest/20 text-left cursor-pointer transition-all duration-300 hover:-translate-y-2 hover:ring-gold/70 hover:shadow-gold/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
     >
       <video
         ref={videoRef}
@@ -45,7 +45,7 @@ function ReelCard({ reel, onOpen }: { reel: ReelItem; onOpen: () => void }) {
         className="absolute inset-0 h-full w-full object-cover"
       />
       {/* Video stays untinted; only a short fade behind the caption keeps the text readable. */}
-      <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm border border-white/40 transition-colors group-hover:bg-[#9A5F08] group-hover:border-[#9A5F08]">
+      <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-sm border border-white/40 transition-colors group-hover:bg-leaf group-hover:border-leaf">
         <Play className="ml-px h-3.5 w-3.5 fill-white" />
       </span>
 
@@ -198,7 +198,7 @@ function ReelViewer({
         />
 
         <div className="absolute inset-x-0 top-0 h-1 bg-white/20">
-          <div className="h-full bg-[#E9A93A]" style={{ width: `${progress * 100}%` }} />
+          <div className="h-full bg-gold" style={{ width: `${progress * 100}%` }} />
         </div>
 
         {paused && (
@@ -276,15 +276,15 @@ export function ReelsSection({
   }
 
   return (
-    <section id="reels" className="relative overflow-hidden bg-[#FFFDF8] py-12 sm:py-16 text-[#1E120D]">
+    <section id="reels" className="relative overflow-hidden bg-surface py-12 sm:py-16 text-forest">
       {/* Ambient saffron + herbal glows */}
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 12% 0%, rgba(240, 152, 25, 0.12) 0%, transparent 45%),
-            radial-gradient(circle at 92% 100%, rgba(30,18,13, 0.07) 0%, transparent 45%),
-            radial-gradient(circle at 50% 50%, rgba(240, 152, 25, 0.04) 0%, transparent 60%)
+            radial-gradient(circle at 12% 0%, rgba(243,188,36, 0.12) 0%, transparent 45%),
+            radial-gradient(circle at 92% 100%, rgba(11,61,11, 0.07) 0%, transparent 45%),
+            radial-gradient(circle at 50% 50%, rgba(243,188,36, 0.04) 0%, transparent 60%)
           `,
         }}
       />
@@ -292,14 +292,14 @@ export function ReelsSection({
       <div className="relative container-main">
         <div data-reveal="up" className="mb-8 flex flex-col gap-4 sm:mb-10 sm:flex-row sm:items-end sm:justify-between">
           <div className="text-center sm:text-left">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE4D4] bg-[#EAF3EC] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#3A2015]">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-leaf-line bg-leaf-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-forest-soft">
               <Clapperboard className="h-3.5 w-3.5" />
               <span>{content.badge}</span>
             </div>
-            <h2 className="mt-3 font-serif text-[#1E120D] text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">
-              {content.titleFirst} <span className="text-[#9A5F08]">{content.titleHighlight}</span>
+            <h2 className="mt-3 font-serif text-forest text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-5xl">
+              {content.titleFirst} <span className="text-gold-text">{content.titleHighlight}</span>
             </h2>
-            <p className="text-base mx-auto mt-2 max-w-md font-medium leading-relaxed text-[#5A453D] sm:mx-0 ">
+            <p className="text-base mx-auto mt-2 max-w-md font-medium leading-relaxed text-body sm:mx-0 ">
               {content.subtitle}
             </p>
           </div>
@@ -315,7 +315,7 @@ export function ReelsSection({
                     onClick={() => scrollByPage(dir)}
                     disabled={disabled}
                     aria-label={dir === -1 ? 'Previous reels' : 'Next reels'}
-                    className="flex h-11 items-center justify-center rounded-full border border-[#3A2015]/20 px-5 text-sm font-bold bg-white text-[#3A2015] shadow-sm transition-colors hover:bg-[#9A5F08] hover:border-[#9A5F08] hover:text-white cursor-pointer disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:border-[#3A2015]/20 disabled:hover:text-[#3A2015]"
+                    className="flex h-11 items-center justify-center rounded-full border border-forest-soft/20 px-5 text-sm font-bold bg-white text-forest-soft shadow-sm transition-colors hover:bg-leaf hover:border-leaf hover:text-white cursor-pointer disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:border-forest-soft/20 disabled:hover:text-forest-soft"
                   >
                     {dir === -1 ? 'Prev' : 'Next'}
                   </button>
@@ -335,9 +335,9 @@ export function ReelsSection({
         </div>
 
         {canScroll && (
-          <div className="mx-auto mt-2 h-1 w-40 overflow-hidden rounded-full bg-[#3A2015]/10" aria-hidden="true">
+          <div className="mx-auto mt-2 h-1 w-40 overflow-hidden rounded-full bg-forest-soft/10" aria-hidden="true">
             <div
-              className="relative h-full rounded-full bg-[#9A5F08] transition-[left] duration-150"
+              className="relative h-full rounded-full bg-leaf transition-[left] duration-150"
               style={{ width: `${thumb.width}%`, left: `${thumb.left}%` }}
             />
           </div>

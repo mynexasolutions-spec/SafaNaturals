@@ -201,7 +201,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
     <div className="p-10 text-center">
       <p className="text-sm text-stone-500">No products match these filters.</p>
       {filtersActive && (
-        <button type="button" onClick={resetFilters} className="mt-2 text-sm font-semibold text-orange-600 hover:text-orange-700 cursor-pointer">
+        <button type="button" onClick={resetFilters} className="mt-2 text-sm font-semibold text-gold-text hover:text-gold-text cursor-pointer">
           Clear filters
         </button>
       )}
@@ -217,7 +217,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
   ]
 
   const selectClass =
-    'w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500'
+    'w-full rounded-xl border border-stone-200 bg-white px-3 py-2 text-sm text-stone-700 focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf'
 
   return (
     <div className="space-y-4">
@@ -230,7 +230,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
             onClick={card.onClick}
             aria-pressed={card.active}
             className={`rounded-xl border bg-white px-4 py-3 text-left transition-colors cursor-pointer ${
-              card.active ? 'border-orange-400 ring-1 ring-orange-200' : 'border-stone-200/80 hover:border-stone-300'
+              card.active ? 'border-leaf ring-1 ring-gold-line' : 'border-stone-200/80 hover:border-stone-300'
             }`}
           >
             <p className="text-xs text-stone-500">{card.label}</p>
@@ -248,7 +248,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search name, slug or category…"
-            className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500"
+            className="w-full rounded-xl border border-stone-200 bg-stone-50 py-2 pl-9 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-leaf/30 focus:border-leaf"
           />
         </div>
 
@@ -286,7 +286,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
         <p className="text-xs text-stone-500">
           Showing {filtered.length} of {stats.total} {stats.total === 1 ? 'product' : 'products'}
           {filtersActive && (
-            <button type="button" onClick={resetFilters} className="ml-2 inline-flex items-center gap-1 font-semibold text-orange-600 hover:text-orange-700 cursor-pointer">
+            <button type="button" onClick={resetFilters} className="ml-2 inline-flex items-center gap-1 font-semibold text-gold-text hover:text-gold-text cursor-pointer">
               <X className="h-3 w-3" />
               Clear filters
             </button>
@@ -328,7 +328,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
               <div className="flex gap-2 border-t border-stone-100 pt-3">
                 <Link
                   href={`/admin/products/${product.id}/edit`}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-200 py-2 text-sm font-semibold text-stone-700 hover:bg-orange-50 hover:text-orange-600"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-stone-200 py-2 text-sm font-semibold text-stone-700 hover:bg-gold-soft hover:text-gold-text"
                 >
                   <Pencil className="h-4 w-4" />
                   Edit
@@ -401,7 +401,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
                       <div className="flex items-center justify-end gap-1">
                         <Link
                           href={`/admin/products/${product.id}/edit`}
-                          className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-orange-50 hover:text-orange-600"
+                          className="rounded-lg p-2 text-stone-400 transition-colors hover:bg-gold-soft hover:text-gold-text"
                           title="Edit"
                         >
                           <Pencil className="h-4 w-4" />

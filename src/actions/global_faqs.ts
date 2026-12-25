@@ -17,8 +17,8 @@ function revalidateFaqConsumers() {
 
 function sanitizeFaqText(text: string): string {
   return text
-    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA Naturals')
-    .replace(/jaandaar/gi, 'SAFA Naturals')
+    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA NATURALS')
+    .replace(/jaandaar/gi, 'SAFA NATURALS')
 }
 
 export async function getGlobalFaqs() {

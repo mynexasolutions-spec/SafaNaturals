@@ -19,8 +19,8 @@ import { ShippingConfigProvider } from '@/contexts/ShippingConfigContext'
 
 export const metadata = {
   title: {
-    template: '%s | SAFA Naturals',
-    default: 'SAFA Naturals | Premium Edible Seeds',
+    template: '%s | SAFA NATURALS',
+    default: 'SAFA NATURALS | Premium Edible Seeds',
   },
   description: 'Premium pumpkin, chia and sunflower seeds for daily nutrition, delivered across India.',
 }
@@ -80,7 +80,7 @@ export default async function StorefrontLayout({
     <CornerAccentsProvider accents={cornerAccents}>
     <ShippingConfigProvider config={shippingConfig}>
     <CartProvider initialCount={cartCount}>
-      <div className="fluid-type min-h-screen flex flex-col bg-[#FDF6EF]">
+      <div className="fluid-type min-h-screen flex flex-col bg-page">
         <AnnouncementBar />
         <Navbar isLoggedIn={isLoggedIn} user={currentUser} categories={categories} />
         <main className="flex-grow">{children}</main>

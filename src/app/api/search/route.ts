@@ -87,7 +87,7 @@ export async function GET(request: Request) {
             id: p.id,
             name: p.name,
             slug: p.slug,
-            image: p.featured_image_url || '/images/safa/icon.png',
+            image: p.featured_image_url || '/images/safa/leaf-icon.png',
             price: minPrice,
           }
         })

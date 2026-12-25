@@ -17,7 +17,7 @@ const SEEDS = [
     name: 'Pumpkin Seeds',
     slug: 'pumpkin-seeds',
     image: ASSETS.categories.pumpkin,
-    colour: 'bg-[#FBE3CF]',
+    colour: 'bg-[#FBEFC8]',
     nutrients: 'Protein, magnesium, zinc',
     text: 'Magnesium supports normal muscle function and energy metabolism, and zinc supports the normal working of the immune system.',
     use: 'Snack on a small handful, or scatter over salads and soups.',
@@ -26,7 +26,7 @@ const SEEDS = [
     name: 'Chia Seeds',
     slug: 'chia-seeds',
     image: ASSETS.categories.chia,
-    colour: 'bg-[#EADDF1]',
+    colour: 'bg-[#E3EFDA]',
     nutrients: 'Fibre, plant omega-3 (ALA), calcium',
     text: 'Fibre helps keep digestion regular and makes a meal more filling. Calcium is needed to maintain normal bones.',
     use: 'Soak for 20 to 30 minutes, then add to smoothies, curd or lemonade.',
@@ -35,7 +35,7 @@ const SEEDS = [
     name: 'Sunflower Seeds',
     slug: 'sunflower-seeds',
     image: ASSETS.categories.sunflower,
-    colour: 'bg-[#FDE9CF]',
+    colour: 'bg-[#F8F1CF]',
     nutrients: 'Vitamin E, healthy fats, selenium',
     text: 'Vitamin E and selenium help protect cells from oxidative stress. Most of the fat in these seeds is unsaturated.',
     use: 'Add to poha, oats and bread dough, or dry roast with a little salt.',
@@ -52,14 +52,14 @@ export default async function BenefitsPage() {
         <ul data-reveal="each" className="grid gap-5 lg:grid-cols-3">
           {SEEDS.map((seed) => (
             <li key={seed.slug} className={`flex flex-col rounded-[1.75rem] p-6 ${seed.colour}`}>
-              <Image src={seed.image} alt={`Bowl of ${seed.name.toLowerCase()}`} width={400} height={345} sizes="240px" className="mx-auto h-auto w-52 drop-shadow-[0_10px_10px_rgba(60,30,10,0.25)]" />
-              <h2 className="mt-5 font-serif text-3xl font-bold text-[#1E120D]">{seed.name}</h2>
-              <p className="mt-1 font-semibold text-[#5B3A0A]">Source of: {seed.nutrients}</p>
-              <p className="text-base mt-3 leading-relaxed text-[#3E2A20]">{seed.text}</p>
-              <p className="text-base mb-5 mt-3 leading-relaxed text-[#3E2A20]">
+              <Image src={seed.image} alt={`Bowl of ${seed.name.toLowerCase()}`} width={400} height={345} sizes="240px" className="mx-auto h-auto w-52 drop-shadow-[0_10px_10px_rgba(20,50,10,0.25)]" />
+              <h2 className="mt-5 font-serif text-3xl font-bold text-forest">{seed.name}</h2>
+              <p className="mt-1 font-semibold text-gold-text">Source of: {seed.nutrients}</p>
+              <p className="text-base mt-3 leading-relaxed text-body">{seed.text}</p>
+              <p className="text-base mb-5 mt-3 leading-relaxed text-body">
                 <strong>How to eat:</strong> {seed.use}
               </p>
-              <Link href={`/product/${seed.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-[#1E120D] px-6 font-bold text-white hover:bg-[#3A2015]">
+              <Link href={`/product/${seed.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-forest px-6 font-bold text-white hover:bg-forest-soft">
                 Shop {seed.name} 
               </Link>
             </li>
@@ -68,8 +68,8 @@ export default async function BenefitsPage() {
         <div className="my-10">
           <BenefitsBanner content={content.benefits} nested />
         </div>
-        <section data-reveal="up" className="mx-auto max-w-[65ch] leading-relaxed text-[#4A352B]">
-          <h2 className="font-serif text-2xl font-bold text-[#1E120D]">How much should I eat?</h2>
+        <section data-reveal="up" className="mx-auto max-w-[65ch] leading-relaxed text-body">
+          <h2 className="font-serif text-2xl font-bold text-forest">How much should I eat?</h2>
           <p className="mt-2">One to two tablespoons of seeds a day is a common serving. Increase slowly and drink enough water, because seeds are high in fibre.</p>
           <p className="mt-4">
             This page is general information and not medical advice. Seeds are a food, not a treatment for any disease. If you have an allergy, are pregnant or take regular medicine, please ask your doctor first.

@@ -42,26 +42,26 @@ export async function CustomerReviews({ content = HOME_DEFAULTS.reviews }: { con
       <div className="container-box">
         <div data-reveal="up" className="mb-6 flex items-center justify-center gap-4">
           <GoldRule />
-          <h2 className="text-center font-serif text-3xl font-bold leading-tight text-[#1E120D] sm:text-5xl">
-            {content.titleFirst} <span className="text-[#4A6B16]">{content.titleHighlight}</span>
+          <h2 className="text-center font-serif text-3xl font-bold leading-tight text-forest sm:text-5xl">
+            {content.titleFirst} <span className="text-leaf">{content.titleHighlight}</span>
           </h2>
           <GoldRule flip />
         </div>
         <SnapCarousel label="Customer reviews" itemClassName="w-[88%] sm:w-[46%] lg:w-[calc((100%-3rem)/3)]">
           {reviews.map((review) => (
-            <figure key={review.id} className="h-full rounded-2xl bg-white p-5 shadow-[0_8px_26px_rgba(30,18,13,0.08)]">
+            <figure key={review.id} className="h-full rounded-2xl bg-white p-5 shadow-[0_8px_26px_rgba(11,61,11,0.08)]">
               <figcaption className="flex items-center gap-3">
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#F8E3CC] font-serif text-xl font-bold text-[#3A2015]">{review.name.charAt(0).toUpperCase()}</span>
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gold-soft font-serif text-xl font-bold text-forest-soft">{review.name.charAt(0).toUpperCase()}</span>
                 <span>
-                  <span className="block font-bold text-[#1E120D]">{review.name}</span>
+                  <span className="block font-bold text-forest">{review.name}</span>
                   <span className="flex" role="img" aria-label={`${review.rating} out of 5 stars`}>
                     {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} className={`h-4 w-4 ${n <= review.rating ? 'fill-[#F5A623] text-[#F5A623]' : 'text-[#D9C8B8]'}`} />
+                      <Star key={n} className={`h-4 w-4 ${n <= review.rating ? 'fill-gold text-gold' : 'text-line-strong'}`} />
                     ))}
                   </span>
                 </span>
               </figcaption>
-              <blockquote className="mt-3 line-clamp-5 leading-relaxed text-[#4A352B]">“{review.text}”</blockquote>
+              <blockquote className="mt-3 line-clamp-5 leading-relaxed text-body">“{review.text}”</blockquote>
             </figure>
           ))}
         </SnapCarousel>

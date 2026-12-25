@@ -127,7 +127,7 @@ export function HeroSlideList({
       <div className="bg-white rounded-2xl shadow-sm border border-stone-200/60 p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <ImageIcon className="w-5 h-5 text-orange-500" />
+            <ImageIcon className="w-5 h-5 text-gold-text" />
             <h2 className="text-lg font-bold text-stone-900">Hero Slider Slides ({slides.length})</h2>
           </div>
           <p className="text-sm text-stone-500 mt-1">
@@ -138,7 +138,7 @@ export function HeroSlideList({
         <button
           type="button"
           onClick={() => setShowAddForm(!showAddForm)}
-          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-orange-500 text-white text-sm font-semibold rounded-xl hover:bg-orange-600 transition-colors cursor-pointer shrink-0"
+          className="flex items-center justify-center gap-2 px-4 py-2.5 bg-leaf text-white text-sm font-semibold rounded-xl hover:bg-leaf transition-colors cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4" />
           {showAddForm ? 'Close Add Form' : 'Add New Slide'}
@@ -147,13 +147,13 @@ export function HeroSlideList({
 
       {/* New Slide Creation Form */}
       {showAddForm && (
-        <div className="bg-orange-50/50 rounded-2xl border-2 border-orange-200 p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
+        <div className="bg-gold-soft/50 rounded-2xl border-2 border-gold-line p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
-              <Plus className="w-4 h-4 text-orange-500" />
+              <Plus className="w-4 h-4 text-gold-text" />
               Create New Hero Slide
             </h3>
-            <span className="text-xs font-semibold text-orange-700 bg-orange-100 px-2.5 py-1 rounded-full">
+            <span className="text-xs font-semibold text-gold-text bg-gold-soft px-2.5 py-1 rounded-full">
               New Slide
             </span>
           </div>
@@ -181,7 +181,7 @@ export function HeroSlideList({
                   value={newSlide.title}
                   onChange={(e) => setNewSlide(prev => ({ ...prev, title: e.target.value }))}
                   placeholder="e.g. Golden Purity. Natural Healing."
-                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-leaf/20 focus:border-leaf"
                 />
               </div>
 
@@ -192,7 +192,7 @@ export function HeroSlideList({
                   value={newSlide.subtitle}
                   onChange={(e) => setNewSlide(prev => ({ ...prev, subtitle: e.target.value }))}
                   placeholder="e.g. Premium edible seeds, packed with natural goodness..."
-                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 resize-none"
+                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-leaf/20 focus:border-leaf resize-none"
                 />
               </div>
 
@@ -204,7 +204,7 @@ export function HeroSlideList({
                     value={newSlide.button_text}
                     onChange={(e) => setNewSlide(prev => ({ ...prev, button_text: e.target.value }))}
                     placeholder="Shop Now"
-                    className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                    className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-leaf/20 focus:border-leaf"
                   />
                 </div>
                 <div>
@@ -214,7 +214,7 @@ export function HeroSlideList({
                     value={newSlide.button_link}
                     onChange={(e) => setNewSlide(prev => ({ ...prev, button_link: e.target.value }))}
                     placeholder="/shop or /product/slug"
-                    className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500"
+                    className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-leaf/20 focus:border-leaf"
                   />
                 </div>
               </div>
@@ -239,7 +239,7 @@ export function HeroSlideList({
                   type="button"
                   onClick={handleCreateNewSlide}
                   disabled={isPending || !newSlide.image_url}
-                  className="w-full sm:w-auto justify-center px-5 py-3 sm:py-2.5 bg-orange-500 text-white text-sm font-bold rounded-xl hover:bg-orange-600 transition-colors disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto justify-center px-5 py-3 sm:py-2.5 bg-leaf text-white text-sm font-bold rounded-xl hover:bg-leaf transition-colors disabled:opacity-50 flex items-center gap-2 cursor-pointer"
                 >
                   {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                   Save & Publish Slide
@@ -338,7 +338,7 @@ export function HeroSlideList({
                         value={slide.title || ''}
                         onChange={(e) => updateSlideField(slide.id, 'title', e.target.value)}
                         placeholder="e.g. Golden Purity. Natural Healing."
-                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all font-medium text-stone-900"
+                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all font-medium text-stone-900"
                       />
                     </div>
 
@@ -349,7 +349,7 @@ export function HeroSlideList({
                         value={slide.subtitle || ''}
                         onChange={(e) => updateSlideField(slide.id, 'subtitle', e.target.value)}
                         placeholder="e.g. Premium edible seeds, packed with natural goodness..."
-                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-700 resize-none"
+                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-700 resize-none"
                       />
                     </div>
 
@@ -361,7 +361,7 @@ export function HeroSlideList({
                           value={slide.button_text || ''}
                           onChange={(e) => updateSlideField(slide.id, 'button_text', e.target.value)}
                           placeholder="Shop Now"
-                          className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-900"
+                          className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-900"
                         />
                       </div>
                       <div>
@@ -372,7 +372,7 @@ export function HeroSlideList({
                             value={slide.button_link || ''}
                             onChange={(e) => updateSlideField(slide.id, 'button_link', e.target.value)}
                             placeholder="/shop or /product/pumpkin-seeds"
-                            className="w-full pl-3 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-900"
+                            className="w-full pl-3 pr-8 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-900"
                           />
                           {slide.button_link && (
                             <a

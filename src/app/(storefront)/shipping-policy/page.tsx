@@ -5,7 +5,7 @@ import { shippingCopy } from '@/lib/shippingText'
 
 export const metadata: Metadata = {
   title: 'Shipping Policy',
-  description: 'Delivery times, shipping charges and tracking for SAFA Naturals orders.',
+  description: 'Delivery times, shipping charges and tracking for SAFA NATURALS orders.',
   alternates: { canonical: '/shipping-policy' },
 }
 

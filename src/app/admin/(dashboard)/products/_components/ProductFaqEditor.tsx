@@ -96,8 +96,8 @@ export default function ProductFaqEditor({
                 }
               });
             }}
-            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-orange-600 focus:ring-offset-2 ${
-              useGlobal ? 'bg-orange-600' : 'bg-gray-200'
+            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-leaf focus:ring-offset-2 ${
+              useGlobal ? 'bg-leaf' : 'bg-gray-200'
             }`}
           >
             <span
@@ -114,7 +114,7 @@ export default function ProductFaqEditor({
             <button
               type="button"
               onClick={addItem}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-orange-600 hover:bg-orange-50 rounded-lg transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-gold-text hover:bg-gold-soft rounded-lg transition-colors"
             >
               <Plus className="w-3.5 h-3.5" />
               Add FAQ
@@ -157,7 +157,7 @@ export default function ProductFaqEditor({
               value={item.question}
               onChange={(e) => updateItem(index, 'question', e.target.value)}
               placeholder="Question"
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all bg-white"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all bg-white"
             />
             <textarea
               value={item.answer}
@@ -165,7 +165,7 @@ export default function ProductFaqEditor({
               onChange={(e) => updateItem(index, 'answer', e.target.value)}
               placeholder="Answer"
               rows={2}
-              className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all resize-none bg-white"
+              className="w-full px-3 py-2 rounded-lg border border-stone-200 text-sm text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all resize-none bg-white"
             />
           </div>
         ))}

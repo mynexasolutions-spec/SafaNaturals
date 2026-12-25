@@ -18,7 +18,7 @@ export default async function AdminInquiriesPage() {
           <h1 className="text-2xl font-bold text-stone-900 flex items-center gap-3">
             Contact Inquiries
             {unreadCount > 0 && (
-              <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold uppercase tracking-wider">
+              <span className="px-2.5 py-0.5 rounded-full bg-gold-soft text-gold-text text-xs font-bold uppercase tracking-wider">
                 {unreadCount} New
               </span>
             )}

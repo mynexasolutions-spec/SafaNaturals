@@ -52,7 +52,7 @@ export function OrderStatusManager({
     <div className="bg-white rounded-2xl shadow-sm border border-stone-200/60 p-6 space-y-6">
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-stone-900">Manage Status</h3>
-        {isPending && <Loader2 className="w-5 h-5 text-orange-500 animate-spin" />}
+        {isPending && <Loader2 className="w-5 h-5 text-gold-text animate-spin" />}
         {success && !isPending && <Check className="w-5 h-5 text-green-500" />}
       </div>
 
@@ -70,7 +70,7 @@ export function OrderStatusManager({
           disabled={isPending}
           value={orderStatus}
           onChange={(e) => handleStatusChange('order', e.target.value)}
-          className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all capitalize"
+          className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all capitalize"
         >
           {ORDER_STATUSES.map(s => (
             <option key={s} value={s}>{s}</option>
@@ -86,7 +86,7 @@ export function OrderStatusManager({
           disabled={isPending}
           value={paymentStatus}
           onChange={(e) => handleStatusChange('payment', e.target.value)}
-          className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all capitalize"
+          className="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-2.5 text-sm font-medium text-stone-700 focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all capitalize"
         >
           {PAYMENT_STATUSES.map(s => (
             <option key={s} value={s}>{s}</option>

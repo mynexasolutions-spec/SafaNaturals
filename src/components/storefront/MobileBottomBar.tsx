@@ -33,15 +33,15 @@ export function MobileBottomBar() {
   ]
 
   return (
-    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-[#EADBCB] bg-[#FFF8F1] pb-[env(safe-area-inset-bottom)] lg:hidden">
+    <nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
       <ul className="grid grid-cols-5 px-1 py-1.5">
         {items.map(({ name, href, Icon, active, count }) => (
           <li key={name}>
-            <Link href={href} aria-current={active ? 'page' : undefined} className="flex flex-col items-center gap-0.5 text-xs font-semibold text-[#1E120D]">
-              <span className={`relative flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-[#F2C56B]' : ''}`}>
+            <Link href={href} aria-current={active ? 'page' : undefined} className="flex flex-col items-center gap-0.5 text-xs font-semibold text-forest">
+              <span className={`relative flex h-8 w-14 items-center justify-center rounded-full ${active ? 'bg-gold-light' : ''}`}>
                 <Icon className="h-[22px] w-[22px]" strokeWidth={1.9} />
                 {count > 0 && (
-                  <CountPop count={count} className="absolute right-1.5 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-[#1E120D] px-1 text-xs font-bold text-white" />
+                  <CountPop count={count} className="absolute right-1.5 top-0 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-forest px-1 text-xs font-bold text-white" />
                 )}
               </span>
               {name}

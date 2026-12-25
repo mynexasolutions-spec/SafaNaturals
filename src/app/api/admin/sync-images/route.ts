@@ -36,7 +36,7 @@ export async function POST() {
       categoryMap[c.slug] = c.id
     }
 
-    // 2. Sync all 14 SAFA Naturals products
+    // 2. Sync all 14 SAFA NATURALS products
     for (const prod of Object.values(FALLBACK_PRODUCTS)) {
       const categoryId = categoryMap[prod.categories.slug] || null
       await supabase

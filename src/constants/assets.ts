@@ -1,15 +1,15 @@
-// Centralized asset registry for SAFA Naturals
+// Centralized asset registry for SAFA NATURALS
 const DIR = '/images/safa'
 
 export const BRAND_CONFIG = {
-  name: 'SAFA Naturals',
+  name: 'SAFA NATURALS',
   tagline: 'Premium Edible Seeds for a Healthier You',
 }
 
 export const ASSETS = {
-  logoLight: `${DIR}/logo-light.png`, // white text, for dark backgrounds
-  logoDark: `${DIR}/logo-dark.png`, // brown text, for light backgrounds
-  icon: `${DIR}/icon.png`,
+  logoLight: `${DIR}/logo-on-dark.png`, // white text, for dark backgrounds
+  logoDark: `${DIR}/logo-on-light.png`, // green text, for light backgrounds
+  icon: `${DIR}/leaf-icon.png`,
   heroDesktop: `${DIR}/hero-desktop.webp`,
   heroMobile: `${DIR}/hero-mobile.webp`,
   hero2Desktop: `${DIR}/hero-2-desktop.webp`,
@@ -24,12 +24,21 @@ export const ASSETS = {
     pumpkin: `${DIR}/category-pumpkin.webp`,
     chia: `${DIR}/category-chia.webp`,
     sunflower: `${DIR}/category-sunflower.webp`,
+    flax: `${DIR}/category-flax.webp`,
+    sesame: `${DIR}/category-sesame.webp`,
+    quinoa: `${DIR}/category-quinoa.webp`,
+    halim: `${DIR}/category-halim.webp`,
     other: `${DIR}/category-other.webp`,
   },
   products: {
-    pumpkin: `${DIR}/product-pumpkin.webp`,
-    chia: `${DIR}/product-chia.webp`,
-    sunflower: `${DIR}/product-sunflower.webp`,
+    pumpkin: `${DIR}/pack-pumpkin.webp`,
+    chia: `${DIR}/pack-chia.webp`,
+    sunflower: `${DIR}/pack-sunflower.webp`,
+    flax: `${DIR}/pack-flax.webp`,
+    sesame: `${DIR}/pack-sesame.webp`,
+    quinoa: `${DIR}/pack-quinoa.webp`,
+    halim: `${DIR}/pack-halim.webp`,
+    mix: `${DIR}/pack-mix.webp`,
   },
   recipes: {
     smoothie: `${DIR}/recipe-smoothie.webp`,

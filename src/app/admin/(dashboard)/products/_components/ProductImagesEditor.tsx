@@ -95,7 +95,7 @@ export function ProductImagesEditor({
               type="button"
               onClick={open}
               disabled={isUploading || isPending}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-orange-600 hover:bg-orange-700 rounded-xl shadow-xs disabled:opacity-50 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-leaf hover:bg-forest rounded-xl shadow-xs disabled:opacity-50 transition-colors cursor-pointer"
             >
               {isUploading || isPending ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -109,8 +109,8 @@ export function ProductImagesEditor({
       </div>
 
       {uploadMsg && (
-        <div className="p-3 rounded-xl bg-orange-50 border border-orange-200 text-xs text-orange-800 flex items-center gap-2">
-          <Loader2 className="w-3.5 h-3.5 animate-spin text-orange-600" />
+        <div className="p-3 rounded-xl bg-gold-soft border border-gold-line text-xs text-gold-text flex items-center gap-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-gold-text" />
           <span>{uploadMsg}</span>
         </div>
       )}
@@ -123,7 +123,7 @@ export function ProductImagesEditor({
               key={img.id}
               className={`relative group aspect-square rounded-2xl overflow-hidden border-2 transition-all ${
                 isFeatured
-                  ? 'border-orange-500 ring-2 ring-orange-500/20 shadow-md'
+                  ? 'border-leaf ring-2 ring-leaf/20 shadow-md'
                   : 'border-stone-200 bg-stone-50 hover:border-stone-300 shadow-xs'
               }`}
             >
@@ -138,7 +138,7 @@ export function ProductImagesEditor({
               {/* Status Pill Badge */}
               <div className="absolute top-2 left-2 z-10">
                 {isFeatured ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold text-white bg-orange-600 rounded-full shadow-sm">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 text-[10px] font-bold text-white bg-leaf rounded-full shadow-sm">
                     <Sparkles className="w-3 h-3 fill-current" />
                     Primary Card Image
                   </span>
@@ -169,13 +169,13 @@ export function ProductImagesEditor({
                       type="button"
                       onClick={() => handleSetFeatured(img.image_url)}
                       disabled={isPending}
-                      className="px-3 py-1.5 text-xs font-semibold text-stone-900 bg-white rounded-full shadow-md hover:bg-orange-50 hover:text-orange-700 transition-colors cursor-pointer flex items-center gap-1.5"
+                      className="px-3 py-1.5 text-xs font-semibold text-stone-900 bg-white rounded-full shadow-md hover:bg-gold-soft hover:text-gold-text transition-colors cursor-pointer flex items-center gap-1.5"
                     >
-                      <Star className="w-3.5 h-3.5 text-orange-500" />
+                      <Star className="w-3.5 h-3.5 text-gold-text" />
                       Set as Card Image
                     </button>
                   ) : (
-                    <span className="px-3 py-1 text-xs font-bold text-orange-400 bg-stone-900/80 rounded-full flex items-center gap-1">
+                    <span className="px-3 py-1 text-xs font-bold text-gold-light bg-stone-900/80 rounded-full flex items-center gap-1">
                       <Star className="w-3.5 h-3.5 fill-current" />
                       Card Cover
                     </span>

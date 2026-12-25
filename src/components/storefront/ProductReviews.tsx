@@ -89,7 +89,7 @@ export function ProductReviews({ productId, isAuthenticated, reviews }: ReviewPr
                         <Star 
                           className={`w-7 h-7 sm:w-8 sm:h-8 ${
                             star <= (hoveredRating || rating) 
-                              ? 'fill-orange-400 text-orange-400' 
+                              ? 'fill-leaf text-gold-light' 
                               : 'text-stone-300'
                           }`} 
                         />
@@ -138,7 +138,7 @@ export function ProductReviews({ productId, isAuthenticated, reviews }: ReviewPr
                 {[...Array(5)].map((_, i) => (
                   <Star 
                     key={i} 
-                    className={`w-4 h-4 ${i < review.rating ? 'fill-orange-400 text-orange-400' : 'text-stone-200'}`} 
+                    className={`w-4 h-4 ${i < review.rating ? 'fill-leaf text-gold-light' : 'text-stone-200'}`} 
                   />
                 ))}
               </div>

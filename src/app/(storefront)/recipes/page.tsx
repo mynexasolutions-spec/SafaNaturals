@@ -24,8 +24,8 @@ export default function RecipesPage() {
                   <Image src={recipe.image} alt={recipe.name} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 290px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
                 </span>
                 <span className="block p-5">
-                  <span className="block font-serif text-xl font-bold leading-tight text-[#1E120D]">{recipe.name}</span>
-                  <span className="mt-2 flex items-center gap-1.5 text-sm text-[#5A433B]">
+                  <span className="block font-serif text-xl font-bold leading-tight text-forest">{recipe.name}</span>
+                  <span className="mt-2 flex items-center gap-1.5 text-sm text-body">
                     <Clock className="h-4 w-4" /> {recipe.time}
                   </span>
                 </span>

@@ -3,7 +3,7 @@ import { PolicyPage } from '@/components/storefront/InfoPage'
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
-  description: 'What personal information SAFA Naturals collects, why we need it and how it is protected.',
+  description: 'What personal information SAFA NATURALS collects, why we need it and how it is protected.',
   alternates: { canonical: '/privacy' },
 }
 

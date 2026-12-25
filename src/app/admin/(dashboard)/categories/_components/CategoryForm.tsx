@@ -53,7 +53,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             maxLength={100}
             defaultValue={category?.name || ''}
             placeholder="e.g. Pumpkin Seeds"
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
           <p className="text-xs text-stone-400 mt-1.5">
             A URL-friendly slug will be auto-generated from the name.
@@ -75,7 +75,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             maxLength={1000}
             defaultValue={category?.description || ''}
             placeholder="Optional description for this category"
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200 resize-none"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200 resize-none"
           />
         </div>
 
@@ -94,7 +94,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             maxLength={24}
             defaultValue={category?.badge_text || ''}
             placeholder="e.g. 100% Pure, Royal Recipes, New"
-            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-500/40 focus:border-orange-500 transition-all duration-200"
+            className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
           <p className="mt-1.5 text-xs text-stone-500">
             Small label shown next to the category name in the website menu. Leave empty for no tag.
@@ -137,10 +137,10 @@ export default function CategoryForm({ category }: CategoryFormProps) {
                   type="button"
                   onClick={open}
                   disabled={uploading || pending}
-                  className="w-full max-w-sm aspect-video flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 text-stone-500 hover:bg-stone-100 hover:border-orange-400 hover:text-orange-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="w-full max-w-sm aspect-video flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 text-stone-500 hover:bg-stone-100 hover:border-leaf hover:text-gold-text transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                   {uploading ? (
-                    <Loader2 className="w-6 h-6 animate-spin text-orange-500" />
+                    <Loader2 className="w-6 h-6 animate-spin text-gold-text" />
                   ) : (
                     <ImageIcon className="w-6 h-6" />
                   )}
@@ -158,7 +158,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             name="is_active"
             type="checkbox"
             defaultChecked={category?.is_active ?? true}
-            className="w-4 h-4 rounded border-stone-300 text-orange-600 focus:ring-orange-500"
+            className="w-4 h-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
           />
           <label
             htmlFor="category-active"
@@ -180,7 +180,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-orange-500 to-orange-600 text-white text-sm font-semibold rounded-xl shadow-md shadow-orange-500/20 hover:shadow-lg hover:from-orange-600 hover:to-orange-700 focus:outline-none focus:ring-2 focus:ring-orange-500/40 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200"
+          className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-leaf to-leaf text-white text-sm font-semibold rounded-xl shadow-md shadow-leaf/20 hover:shadow-lg hover:from-leaf hover:to-forest focus:outline-none focus:ring-2 focus:ring-leaf/40 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-200"
         >
           {pending ? (
             <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

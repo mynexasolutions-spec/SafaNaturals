@@ -61,15 +61,15 @@ export function ProductCard({ product }: { product: CardProduct }) {
   }
 
   return (
-    <article className="relative flex h-full flex-col overflow-hidden rounded-[1.6rem] bg-white shadow-[0_8px_26px_rgba(30,18,13,0.10)]">
-      <div className="relative aspect-square overflow-hidden rounded-[1.4rem] bg-[#1E120D]">
+    <article className="relative flex h-full flex-col overflow-hidden rounded-[1.6rem] bg-white shadow-[0_8px_26px_rgba(11,61,11,0.10)]">
+      <div className="relative aspect-square overflow-hidden rounded-[1.4rem] bg-white">
         <Link href={`/product/${slug}`} aria-label={name} className="absolute inset-0">
           <Image
             src={product.image}
             alt={`${name} pouch`}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-700 hover:scale-105"
+            className="object-contain p-[9%] transition-transform duration-700 hover:scale-105"
           />
         </Link>
         <button
@@ -77,18 +77,18 @@ export function ProductCard({ product }: { product: CardProduct }) {
           onClick={() => setWishlisted(toggleWishlistProduct(id, slug))}
           aria-pressed={wishlisted}
           aria-label={wishlisted ? `Remove ${name} from wishlist` : `Add ${name} to wishlist`}
-          className="absolute right-1.5 top-1.5 flex h-11 w-11 cursor-pointer items-center justify-center text-white"
+          className="absolute right-0 top-0 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-forest sm:right-1.5 sm:top-1.5 sm:bg-white/90 sm:shadow-sm"
         >
-          <Heart className={`h-6 w-6 drop-shadow ${wishlisted ? 'fill-[#E9A93A] text-[#E9A93A]' : ''}`} />
+          <Heart className={`h-6 w-6 ${wishlisted ? 'fill-gold text-gold' : ''}`} />
         </button>
       </div>
 
       <div className="flex flex-1 flex-col gap-1.5 p-2.5 pt-2 sm:gap-2 sm:p-3 2xl:p-4">
         <div>
-          <h3 className="line-clamp-2 text-base font-bold 2xl:text-lg leading-tight text-[#1E120D]">
+          <h3 className="line-clamp-2 text-base font-bold 2xl:text-lg leading-tight text-forest">
             <Link href={`/product/${slug}`}>{name}</Link>
           </h3>
-          {product.type && <p className="text-sm text-[#5A433B]">({product.type})</p>}
+          {product.type && <p className="text-sm text-body">({product.type})</p>}
         </div>
 
         {/* Phones: pack size dropdown and price share one row */}
@@ -99,7 +99,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
                 aria-label={`Pack size for ${name}`}
                 value={variant.id}
                 onChange={(e) => setVariantIndex(product.variants.findIndex((v) => v.id === e.target.value))}
-                className="h-11 w-full cursor-pointer appearance-none truncate rounded-xl border border-[#E6D3C0] bg-white pl-1.5 pr-4 font-semibold text-[#1E120D]"
+                className="h-11 w-full cursor-pointer appearance-none truncate rounded-xl border border-line bg-white pl-1.5 pr-4 font-semibold text-forest"
               >
                 {product.variants.map((v) => (
                   <option key={v.id} value={v.id}>
@@ -107,15 +107,15 @@ export function ProductCard({ product }: { product: CardProduct }) {
                   </option>
                 ))}
               </select>
-              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6E5951]" />
+              <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
             </div>
             <div className="min-w-0 flex-1 leading-tight">
-              <span className="block text-base font-extrabold leading-tight text-[#1E120D]">₹{variant.price}</span>
+              <span className="block text-base font-extrabold leading-tight text-forest">₹{variant.price}</span>
               {/* One line only: on very narrow cards the percentage drops out instead of being cut */}
               {discount > 0 && (
                 <span className="flex h-4 flex-wrap gap-x-[3px] overflow-hidden text-[0.75rem] leading-4">
-                  <span className="text-[#7A6458] line-through">₹{variant.originalPrice}</span>
-                  <span className="font-bold text-[#2F7D1B]">-{discount}%</span>
+                  <span className="text-muted line-through">₹{variant.originalPrice}</span>
+                  <span className="font-bold text-leaf">-{discount}%</span>
                 </span>
               )}
             </div>
@@ -131,7 +131,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
                 aria-pressed={i === variantIndex}
                 onClick={() => setVariantIndex(i)}
                 className={`min-h-11 min-w-0 lg:min-h-8 flex-1 cursor-pointer whitespace-nowrap rounded-full border px-1 text-xs font-semibold sm:text-sm transition-colors ${
-                  i === variantIndex ? 'border-[#1E120D] bg-[#1E120D] text-white' : 'border-[#E6D3C0] text-[#1E120D] hover:border-[#9A5F08]'
+                  i === variantIndex ? 'border-forest bg-forest text-white' : 'border-line text-forest hover:border-leaf'
                 }`}
               >
                 {v.name}
@@ -142,19 +142,19 @@ export function ProductCard({ product }: { product: CardProduct }) {
 
         {variant && (
           <div className="hidden flex-wrap items-center gap-x-2 sm:flex">
-            <span className="text-base font-extrabold leading-tight text-[#1E120D] sm:text-xl">₹{variant.price}</span>
+            <span className="text-base font-extrabold leading-tight text-forest sm:text-xl">₹{variant.price}</span>
             {discount > 0 && (
               <>
-                <span className="text-sm text-[#7A6458] line-through">₹{variant.originalPrice}</span>
-                <span className="whitespace-nowrap text-xs font-bold text-[#2F7D1B] sm:ml-auto">{discount}% OFF</span>
+                <span className="text-sm text-muted line-through">₹{variant.originalPrice}</span>
+                <span className="whitespace-nowrap text-xs font-bold text-leaf sm:ml-auto">{discount}% OFF</span>
               </>
             )}
           </div>
         )}
 
         {product.reviewCount > 0 && (
-          <p className="flex items-center gap-1.5 text-sm text-[#4A352B]">
-            <Star className="h-4 w-4 fill-[#F5A623] text-[#F5A623]" />
+          <p className="flex items-center gap-1.5 text-sm text-body">
+            <Star className="h-4 w-4 fill-gold text-gold" />
             <strong>{product.rating.toFixed(1)}</strong>
             <span>
               ({product.reviewCount} {product.reviewCount === 1 ? 'Review' : 'Reviews'})
@@ -170,7 +170,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
             aria-label={`Add ${name} to cart`}
             title="Add to Cart"
             className={`flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border transition-colors disabled:cursor-default disabled:opacity-60 ${
-              status === 'added' ? 'border-[#2F7D1B] bg-[#2F7D1B] text-white' : 'border-[#1E120D] text-[#1E120D] hover:bg-[#FDF6EF]'
+              status === 'added' ? 'border-leaf bg-leaf text-white' : 'border-forest text-forest hover:bg-page'
             }`}
           >
             {status === 'adding' ? <Loader2 className="h-5 w-5 animate-spin" /> : status === 'added' ? <Check className="tick-pop h-5 w-5" /> : <ShoppingCart className="h-5 w-5" />}
@@ -179,7 +179,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
             type="button"
             onClick={() => addPack(true)}
             disabled={soldOut || busy}
-            className="flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-[#1E120D] px-2 text-sm font-bold text-white transition-colors hover:bg-[#4A2C1D] disabled:cursor-default disabled:opacity-60"
+            className="flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-forest px-2 text-sm font-bold text-white transition-colors hover:bg-forest-soft disabled:cursor-default disabled:opacity-60"
           >
             {status === 'buying' && <Loader2 className="h-4 w-4 animate-spin" />}
             {soldOut ? 'Sold Out' : 'Buy Now'}

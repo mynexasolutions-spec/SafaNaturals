@@ -23,7 +23,7 @@ import {
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Dashboard | Admin | SAFA Naturals',
+  title: 'Dashboard | Admin | SAFA NATURALS',
 }
 
 export const dynamic = 'force-dynamic'
@@ -214,11 +214,11 @@ const statusColors: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-800 border border-amber-200',
   processing: 'bg-blue-50 text-blue-800 border border-blue-200',
   shipped: 'bg-indigo-50 text-indigo-800 border border-indigo-200',
-  delivered: 'bg-[#EBF3ED] text-[#144D29] border border-[#CFE3D3]',
+  delivered: 'bg-leaf-soft text-forest-soft border border-leaf-line',
   cancelled: 'bg-red-50 text-red-800 border border-red-200',
 }
 
-const cardClass = 'bg-white rounded-[5px] border border-[#EDE4D9] shadow-2xs'
+const cardClass = 'bg-white rounded-[5px] border border-line shadow-2xs'
 
 export default async function AdminDashboardPage() {
   const d = await getDashboardData()
@@ -274,17 +274,17 @@ export default async function AdminDashboardPage() {
       label: 'Total Revenue',
       value: inr(d.totalRevenue),
       icon: IndianRupee,
-      bgColor: 'bg-[#FFF8F2]',
-      iconColor: 'text-[#E07B0C]',
-      borderColor: 'border-[#E07B0C]/30',
+      bgColor: 'bg-surface',
+      iconColor: 'text-gold-text',
+      borderColor: 'border-leaf/30',
     },
     {
       label: 'Total Orders',
       value: d.totalOrders.toString(),
       icon: ShoppingCart,
-      bgColor: 'bg-[#EBF3ED]',
-      iconColor: 'text-[#144D29]',
-      borderColor: 'border-[#CFE3D3]',
+      bgColor: 'bg-leaf-soft',
+      iconColor: 'text-forest-soft',
+      borderColor: 'border-leaf-line',
     },
     {
       label: 'Registered Customers',
@@ -299,9 +299,9 @@ export default async function AdminDashboardPage() {
       value: `${d.activeProducts}`,
       sub: d.totalProducts > d.activeProducts ? `of ${d.totalProducts} total` : undefined,
       icon: Package,
-      bgColor: 'bg-[#FAF4ED]',
-      iconColor: 'text-[#B85D08]',
-      borderColor: 'border-[#EBDBC9]',
+      bgColor: 'bg-gold-soft',
+      iconColor: 'text-gold-text',
+      borderColor: 'border-gold-line',
     },
   ]
 
@@ -322,12 +322,12 @@ export default async function AdminDashboardPage() {
       {/* Page Title */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-[#14361F]">Store Overview</h1>
-          <p className="text-[#615147] text-xs sm:text-sm mt-1">
+          <h1 className="font-serif text-2xl sm:text-3xl font-bold text-forest">Store Overview</h1>
+          <p className="text-muted text-xs sm:text-sm mt-1">
             Welcome back! Here&apos;s what needs your attention and how the store is doing.
           </p>
         </div>
-        <p suppressHydrationWarning className="text-xs font-semibold text-[#7A6458]">
+        <p suppressHydrationWarning className="text-xs font-semibold text-muted">
           {new Date().toLocaleDateString('en-IN', {
             weekday: 'long',
             day: 'numeric',
@@ -355,21 +355,21 @@ export default async function AdminDashboardPage() {
               >
                 <div
                   className={`w-9 h-9 sm:w-11 sm:h-11 rounded-[5px] border flex items-center justify-center shrink-0 ${
-                    active ? tone.box : 'bg-[#EBF3ED] border-[#CFE3D3]'
+                    active ? tone.box : 'bg-leaf-soft border-leaf-line'
                   }`}
                 >
                   {active ? (
                     <Icon className={`w-5 h-5 ${tone.icon}`} />
                   ) : (
-                    <CheckCircle2 className="w-5 h-5 text-[#144D29]" />
+                    <CheckCircle2 className="w-5 h-5 text-forest-soft" />
                   )}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className={`font-serif text-2xl font-extrabold leading-none ${active ? tone.num : 'text-[#14361F]'}`}>
+                  <p className={`font-serif text-2xl font-extrabold leading-none ${active ? tone.num : 'text-forest'}`}>
                     {item.value}
                   </p>
-                  <p className="text-xs font-bold text-[#14361F] mt-1 leading-tight">{item.label}</p>
-                  <p className="text-[11px] text-[#7A6458] leading-tight sm:truncate">{item.hint}</p>
+                  <p className="text-xs font-bold text-forest mt-1 leading-tight">{item.label}</p>
+                  <p className="text-[11px] text-muted leading-tight sm:truncate">{item.hint}</p>
                 </div>
               </Link>
             )
@@ -390,11 +390,11 @@ export default async function AdminDashboardPage() {
                   <Icon className={`w-5 h-5 ${card.iconColor}`} />
                 </div>
               </div>
-              <p className="font-serif text-xl sm:text-3xl font-extrabold text-[#14361F]">
+              <p className="font-serif text-xl sm:text-3xl font-extrabold text-forest">
                 {card.value}
-                {card.sub && <span className="ml-1.5 text-xs font-semibold text-[#7A6458]">{card.sub}</span>}
+                {card.sub && <span className="ml-1.5 text-xs font-semibold text-muted">{card.sub}</span>}
               </p>
-              <p className="text-xs sm:text-[13px] font-semibold text-[#7A6458] mt-1">{card.label}</p>
+              <p className="text-xs sm:text-[13px] font-semibold text-muted mt-1">{card.label}</p>
             </div>
           )
         })}
@@ -405,8 +405,8 @@ export default async function AdminDashboardPage() {
         <div className={`${cardClass} lg:col-span-2 p-4 sm:p-6`}>
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-4.5 h-4.5 text-[#E07B0C]" />
-              <h2 className="font-serif text-base sm:text-lg font-bold text-[#14361F]">Sales, last {CHART_DAYS} days</h2>
+              <TrendingUp className="w-4.5 h-4.5 text-gold-text" />
+              <h2 className="font-serif text-base sm:text-lg font-bold text-forest">Sales, last {CHART_DAYS} days</h2>
             </div>
             <div className="grid w-full grid-cols-3 gap-3 text-left sm:flex sm:w-auto sm:gap-4 sm:text-right">
               {[
@@ -415,8 +415,8 @@ export default async function AdminDashboardPage() {
                 { label: '30 days', v: d.last30 },
               ].map((w) => (
                 <div key={w.label}>
-                  <p className="text-sm font-extrabold text-[#14361F]">{inr(w.v.revenue)}</p>
-                  <p className="text-[11px] leading-tight text-[#7A6458]">
+                  <p className="text-sm font-extrabold text-forest">{inr(w.v.revenue)}</p>
+                  <p className="text-[11px] leading-tight text-muted">
                     {w.label}
                     <span className="block sm:inline"> · {w.v.orders} {w.v.orders === 1 ? 'order' : 'orders'}</span>
                   </p>
@@ -436,16 +436,16 @@ export default async function AdminDashboardPage() {
                       title={`${c.label}: ${inr(c.revenue)} from ${c.orders} ${c.orders === 1 ? 'order' : 'orders'}`}
                       className={`w-full rounded-t-[3px] transition-colors ${
                         c.revenue === 0
-                          ? 'h-[3px] bg-[#EDE4D9]'
+                          ? 'h-[3px] bg-line'
                           : isToday
-                            ? 'bg-[#E07B0C]'
-                            : 'bg-[#F0A95A] group-hover:bg-[#E07B0C]'
+                            ? 'bg-leaf'
+                            : 'bg-gold group-hover:bg-leaf'
                       }`}
                       style={c.revenue > 0 ? { height: `${height}%` } : undefined}
                     />
                   </div>
                   <span
-                    className={`text-[9px] sm:text-[10px] text-[#7A6458] whitespace-nowrap ${
+                    className={`text-[9px] sm:text-[10px] text-muted whitespace-nowrap ${
                       i % 3 === 1 ? '' : 'invisible sm:visible'
                     }`}
                   >
@@ -455,35 +455,35 @@ export default async function AdminDashboardPage() {
               )
             })}
           </div>
-          <p className="mt-3 text-[11px] text-[#7A6458]">
-            Average order value (30 days): <strong className="text-[#14361F]">{inr(aov)}</strong>. Cancelled and refunded orders are excluded.
+          <p className="mt-3 text-[11px] text-muted">
+            Average order value (30 days): <strong className="text-forest">{inr(aov)}</strong>. Cancelled and refunded orders are excluded.
           </p>
         </div>
 
         {/* Top products */}
         <div className={`${cardClass} p-5 sm:p-6`}>
           <div className="flex items-center gap-2 mb-4">
-            <Package className="w-4.5 h-4.5 text-[#E07B0C]" />
-            <h2 className="font-serif text-base sm:text-lg font-bold text-[#14361F]">Top products</h2>
-            <span className="ml-auto text-[11px] text-[#7A6458]">last 30 days</span>
+            <Package className="w-4.5 h-4.5 text-gold-text" />
+            <h2 className="font-serif text-base sm:text-lg font-bold text-forest">Top products</h2>
+            <span className="ml-auto text-[11px] text-muted">last 30 days</span>
           </div>
           {d.topProducts.length === 0 ? (
-            <p className="py-8 text-center text-xs text-[#7A6458]">No sales in the last 30 days yet.</p>
+            <p className="py-8 text-center text-xs text-muted">No sales in the last 30 days yet.</p>
           ) : (
             <ol className="space-y-3.5">
               {d.topProducts.map((p, i) => (
                 <li key={p.name}>
                   <div className="flex items-baseline justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate font-semibold text-[#14361F]">
-                      <span className="text-[#8C766E] mr-1.5">{i + 1}.</span>
+                    <span className="min-w-0 truncate font-semibold text-forest">
+                      <span className="text-muted mr-1.5">{i + 1}.</span>
                       {p.name}
                     </span>
-                    <span className="shrink-0 font-extrabold text-[#E07B0C]">{inr(p.revenue)}</span>
+                    <span className="shrink-0 font-extrabold text-gold-text">{inr(p.revenue)}</span>
                   </div>
-                  <div className="mt-1.5 h-1.5 rounded-full bg-[#F3EBE1] overflow-hidden">
-                    <div className="h-full rounded-full bg-[#E07B0C]" style={{ width: `${(p.revenue / topMax) * 100}%` }} />
+                  <div className="mt-1.5 h-1.5 rounded-full bg-line overflow-hidden">
+                    <div className="h-full rounded-full bg-leaf" style={{ width: `${(p.revenue / topMax) * 100}%` }} />
                   </div>
-                  <p className="mt-1 text-[11px] text-[#7A6458]">
+                  <p className="mt-1 text-[11px] text-muted">
                     {p.units} {p.units === 1 ? 'pack' : 'packs'} sold
                   </p>
                 </li>
@@ -496,28 +496,28 @@ export default async function AdminDashboardPage() {
       {/* Low stock + quick links */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
         <div className={`${cardClass} lg:col-span-2 overflow-hidden`}>
-          <div className="px-5 sm:px-6 py-4 border-b border-[#EDE4D9] bg-[#FAF7F2]/50 flex items-center justify-between">
+          <div className="px-5 sm:px-6 py-4 border-b border-line bg-page/50 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <AlertTriangle className="w-4.5 h-4.5 text-[#E07B0C]" />
-              <h2 className="font-serif text-base sm:text-lg font-bold text-[#14361F]">Low stock</h2>
+              <AlertTriangle className="w-4.5 h-4.5 text-gold-text" />
+              <h2 className="font-serif text-base sm:text-lg font-bold text-forest">Low stock</h2>
             </div>
-            <Link href="/admin/products" className="text-xs font-bold text-[#E07B0C] hover:underline">
+            <Link href="/admin/products" className="text-xs font-bold text-gold-text hover:underline">
               Manage products
             </Link>
           </div>
           {d.lowStock.length === 0 ? (
             <div className="p-8 text-center">
-              <CheckCircle2 className="w-8 h-8 text-[#144D29] mx-auto mb-2" />
-              <p className="text-sm font-bold text-[#14361F]">Stock looks healthy</p>
-              <p className="text-xs text-[#7A6458] mt-1">Variants with {LOW_STOCK_LIMIT} or fewer packs left will show up here.</p>
+              <CheckCircle2 className="w-8 h-8 text-forest-soft mx-auto mb-2" />
+              <p className="text-sm font-bold text-forest">Stock looks healthy</p>
+              <p className="text-xs text-muted mt-1">Variants with {LOW_STOCK_LIMIT} or fewer packs left will show up here.</p>
             </div>
           ) : (
-            <ul className="divide-y divide-[#EDE4D9]">
+            <ul className="divide-y divide-line">
               {d.lowStock.map((v) => (
                 <li key={v.id} className="px-5 sm:px-6 py-3 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-[#14361F] truncate">{v.productName}</p>
-                    <p className="text-xs text-[#7A6458]">{v.variantName}</p>
+                    <p className="text-sm font-semibold text-forest truncate">{v.productName}</p>
+                    <p className="text-xs text-muted">{v.variantName}</p>
                   </div>
                   <span
                     className={`shrink-0 inline-flex items-center px-2.5 py-0.5 rounded-[5px] text-xs font-bold border ${
@@ -535,7 +535,7 @@ export default async function AdminDashboardPage() {
         </div>
 
         <div className={`${cardClass} p-5 sm:p-6`}>
-          <h2 className="font-serif text-base sm:text-lg font-bold text-[#14361F] mb-3">Quick actions</h2>
+          <h2 className="font-serif text-base sm:text-lg font-bold text-forest mb-3">Quick actions</h2>
           <div className="grid grid-cols-1 gap-2">
             {quickLinks.map((q) => {
               const Icon = q.icon
@@ -543,9 +543,9 @@ export default async function AdminDashboardPage() {
                 <Link
                   key={q.href}
                   href={q.href}
-                  className="flex items-center gap-3 rounded-[5px] border border-[#EDE4D9] px-3.5 py-2.5 text-sm font-semibold text-[#14361F] hover:bg-[#FAF7F2] hover:border-[#E07B0C]/40 transition-colors group"
+                  className="flex items-center gap-3 rounded-[5px] border border-line px-3.5 py-2.5 text-sm font-semibold text-forest hover:bg-page hover:border-leaf/40 transition-colors group"
                 >
-                  <Icon className="w-4 h-4 text-[#E07B0C]" />
+                  <Icon className="w-4 h-4 text-gold-text" />
                   <span className="flex-1">{q.label}</span>
                 </Link>
               )
@@ -556,50 +556,50 @@ export default async function AdminDashboardPage() {
 
       {/* Recent Orders Card */}
       <div className={`${cardClass} overflow-hidden`}>
-        <div className="px-4 sm:px-6 py-4 border-b border-[#EDE4D9] bg-[#FAF7F2]/50 flex flex-wrap items-center justify-between gap-2">
+        <div className="px-4 sm:px-6 py-4 border-b border-line bg-page/50 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Clock className="w-4.5 h-4.5 text-[#E07B0C]" />
-            <h2 className="font-serif text-base sm:text-lg font-bold text-[#14361F]">Recent Customer Orders</h2>
+            <Clock className="w-4.5 h-4.5 text-gold-text" />
+            <h2 className="font-serif text-base sm:text-lg font-bold text-forest">Recent Customer Orders</h2>
           </div>
-          <Link href="/admin/orders" className="text-xs font-bold text-[#E07B0C] hover:underline">
+          <Link href="/admin/orders" className="text-xs font-bold text-gold-text hover:underline">
             View all orders
           </Link>
         </div>
 
         {d.recentOrders.length === 0 ? (
           <div className="p-12 text-center">
-            <ShoppingCart className="w-10 h-10 text-[#8C766E] mx-auto mb-3 opacity-60" />
-            <p className="text-[#14361F] text-sm font-bold">No orders placed yet</p>
-            <p className="text-[#7A6458] text-xs mt-1">
+            <ShoppingCart className="w-10 h-10 text-muted mx-auto mb-3 opacity-60" />
+            <p className="text-forest text-sm font-bold">No orders placed yet</p>
+            <p className="text-muted text-xs mt-1">
               Customer orders will appear here in real-time as they are placed.
             </p>
           </div>
         ) : (
           <>
             {/* Phones: one row per order */}
-            <ul className="divide-y divide-[#EDE4D9] md:hidden">
+            <ul className="divide-y divide-line md:hidden">
               {d.recentOrders.map((order) => (
                 <li key={order.id} className="space-y-2 px-4 py-3">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="block truncate font-mono text-sm font-bold text-[#14361F] hover:text-[#E07B0C]"
+                        className="block truncate font-mono text-sm font-bold text-forest hover:text-gold-text"
                       >
                         #{order.order_number}
                       </Link>
-                      <p suppressHydrationWarning className="text-xs text-[#7A6458]">
+                      <p suppressHydrationWarning className="text-xs text-muted">
                         {new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
-                    <span className="shrink-0 text-sm font-extrabold text-[#E07B0C]">
+                    <span className="shrink-0 text-sm font-extrabold text-gold-text">
                       ₹{Number(order.total_amount).toLocaleString('en-IN')}
                     </span>
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-[5px] text-xs font-bold capitalize ${
-                        statusColors[order.order_status] || 'bg-[#FAF7F2] text-[#615147] border border-[#EDE4D9]'
+                        statusColors[order.order_status] || 'bg-page text-muted border border-line'
                       }`}
                     >
                       {order.order_status}
@@ -607,7 +607,7 @@ export default async function AdminDashboardPage() {
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-[5px] text-xs font-bold capitalize ${
                         order.payment_status === 'paid'
-                          ? 'bg-[#EBF3ED] text-[#144D29] border border-[#CFE3D3]'
+                          ? 'bg-leaf-soft text-forest-soft border border-leaf-line'
                           : order.payment_status === 'failed'
                             ? 'bg-red-50 text-red-700 border border-red-200'
                             : 'bg-amber-50 text-amber-800 border border-amber-200'
@@ -623,29 +623,29 @@ export default async function AdminDashboardPage() {
             <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[560px]">
               <thead>
-                <tr className="bg-[#FAF7F2] border-b border-[#EDE4D9]">
+                <tr className="bg-page border-b border-line">
                   {['Order Number', 'Total Amount', 'Order Status', 'Payment', 'Date'].map((h) => (
-                    <th key={h} className="text-left text-xs font-bold text-[#14361F] uppercase tracking-wider px-6 py-3">
+                    <th key={h} className="text-left text-xs font-bold text-forest uppercase tracking-wider px-6 py-3">
                       {h}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDE4D9]">
+              <tbody className="divide-y divide-line">
                 {d.recentOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-[#FAF7F2]/70 transition-colors">
-                    <td className="px-6 py-3.5 text-xs sm:text-sm font-bold text-[#14361F] font-mono">
-                      <Link href={`/admin/orders/${order.id}`} className="hover:text-[#E07B0C] hover:underline">
+                  <tr key={order.id} className="hover:bg-page/70 transition-colors">
+                    <td className="px-6 py-3.5 text-xs sm:text-sm font-bold text-forest font-mono">
+                      <Link href={`/admin/orders/${order.id}`} className="hover:text-gold-text hover:underline">
                         #{order.order_number}
                       </Link>
                     </td>
-                    <td className="px-6 py-3.5 text-xs sm:text-sm font-extrabold text-[#E07B0C]">
+                    <td className="px-6 py-3.5 text-xs sm:text-sm font-extrabold text-gold-text">
                       ₹{Number(order.total_amount).toLocaleString('en-IN')}
                     </td>
                     <td className="px-6 py-3.5">
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-[5px] text-xs font-bold capitalize ${
-                          statusColors[order.order_status] || 'bg-[#FAF7F2] text-[#615147] border border-[#EDE4D9]'
+                          statusColors[order.order_status] || 'bg-page text-muted border border-line'
                         }`}
                       >
                         {order.order_status}
@@ -655,7 +655,7 @@ export default async function AdminDashboardPage() {
                       <span
                         className={`inline-flex items-center px-2.5 py-0.5 rounded-[5px] text-xs font-bold capitalize ${
                           order.payment_status === 'paid'
-                            ? 'bg-[#EBF3ED] text-[#144D29] border border-[#CFE3D3]'
+                            ? 'bg-leaf-soft text-forest-soft border border-leaf-line'
                             : order.payment_status === 'failed'
                               ? 'bg-red-50 text-red-700 border border-red-200'
                               : 'bg-amber-50 text-amber-800 border border-amber-200'
@@ -664,7 +664,7 @@ export default async function AdminDashboardPage() {
                         {paymentTag(order).label.toLowerCase()}
                       </span>
                     </td>
-                    <td className="px-6 py-3.5 text-xs text-[#615147]">
+                    <td className="px-6 py-3.5 text-xs text-muted">
                       {new Date(order.created_at).toLocaleDateString('en-IN', {
                         day: 'numeric',
                         month: 'short',

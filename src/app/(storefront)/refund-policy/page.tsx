@@ -3,7 +3,7 @@ import { PolicyPage } from '@/components/storefront/InfoPage'
 
 export const metadata: Metadata = {
   title: 'Return & Refund Policy',
-  description: 'When you can get a free replacement or full refund from SAFA Naturals, and how to claim it.',
+  description: 'When you can get a free replacement or full refund from SAFA NATURALS, and how to claim it.',
   alternates: { canonical: '/refund-policy' },
 }
 

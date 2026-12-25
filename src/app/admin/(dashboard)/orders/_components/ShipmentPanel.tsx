@@ -21,7 +21,7 @@ type Props = {
 }
 
 const FIELD =
-  'w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 pr-9 text-sm text-stone-900 focus:border-orange-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20'
+  'w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 pr-9 text-sm text-stone-900 focus:border-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20'
 
 function DimensionInput({
   label,
@@ -209,7 +209,7 @@ export function ShipmentPanel({
             <button
               type="button"
               onClick={() => setDims(toFields(defaults))}
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500 hover:text-orange-600 cursor-pointer"
+              className="inline-flex items-center gap-1 text-[11px] font-semibold text-stone-500 hover:text-gold-text cursor-pointer"
             >
               <RotateCcw className="h-3 w-3" />
               Reset to product defaults
@@ -230,7 +230,7 @@ export function ShipmentPanel({
           type="button"
           onClick={handleCreate}
           disabled={pending}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:opacity-60 cursor-pointer"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-leaf px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forest disabled:opacity-60 cursor-pointer"
         >
           {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Truck className="h-4 w-4" />}
           {pending ? 'Generating AWB...' : shipmentStatus === 'failed' ? 'Retry shipment' : 'Create shipment'}

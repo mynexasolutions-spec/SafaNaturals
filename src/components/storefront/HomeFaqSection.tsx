@@ -50,7 +50,7 @@ export function HomeFaqSection({
   }
 
   return (
-    <section id="faqs" className="relative overflow-hidden bg-[#FAF4EA] py-14 sm:py-20 lg:py-24 text-[#1E120D]">
+    <section id="faqs" className="relative overflow-hidden bg-tint py-14 sm:py-20 lg:py-24 text-forest">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* Ambient saffron + herbal glows with a faint dotted texture */}
@@ -58,9 +58,9 @@ export function HomeFaqSection({
         className="pointer-events-none absolute inset-0"
         style={{
           backgroundImage: `
-            radial-gradient(circle at 0% 8%, rgba(240, 152, 25, 0.16) 0%, transparent 42%),
-            radial-gradient(circle at 100% 95%, rgba(30,18,13, 0.12) 0%, transparent 45%),
-            radial-gradient(rgba(30,18,13, 0.07) 1px, transparent 1px)
+            radial-gradient(circle at 0% 8%, rgba(243,188,36, 0.16) 0%, transparent 42%),
+            radial-gradient(circle at 100% 95%, rgba(11,61,11, 0.12) 0%, transparent 45%),
+            radial-gradient(rgba(11,61,11, 0.07) 1px, transparent 1px)
           `,
           backgroundSize: 'auto, auto, 22px 22px',
         }}
@@ -68,7 +68,7 @@ export function HomeFaqSection({
 
       {/* Giant faded question mark */}
       <HelpCircle
-        className="pointer-events-none absolute -left-16 bottom-4 hidden h-72 w-72 text-[#3A2015]/[0.045] lg:block"
+        className="pointer-events-none absolute -left-16 bottom-4 hidden h-72 w-72 text-forest-soft/[0.045] lg:block"
         strokeWidth={1}
       />
 
@@ -77,7 +77,7 @@ export function HomeFaqSection({
           {/* Left: heading, trust badges, help card */}
           <div className="lg:col-span-5">
             <div data-reveal="each" className="space-y-5 text-center lg:text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#CFE4D4] bg-[#EAF3EC] px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-[#3A2015]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-leaf-line bg-leaf-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-forest-soft">
                 <HelpCircle className="h-3.5 w-3.5" />
                 <span>{content.badge}</span>
               </div>
@@ -85,12 +85,12 @@ export function HomeFaqSection({
               <h2 className="font-serif text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                 {content.titleLine1} <br className="hidden sm:block" />
                 {content.titleLine2}{' '}
-                <span className="relative inline-block text-[#9A5F08]">
+                <span className="relative inline-block text-gold-text">
                   {content.titleHighlight}
                   <svg
                     viewBox="0 0 120 10"
                     preserveAspectRatio="none"
-                    className="absolute -bottom-1 left-0 h-2 w-full text-[#E9A93A]"
+                    className="absolute -bottom-1 left-0 h-2 w-full text-gold"
                     fill="none"
                     aria-hidden="true"
                   >
@@ -99,7 +99,7 @@ export function HomeFaqSection({
                 </span>
               </h2>
 
-              <p className="text-base mx-auto max-w-md font-medium leading-relaxed text-[#5A453D] lg:mx-0">
+              <p className="text-base mx-auto max-w-md font-medium leading-relaxed text-body lg:mx-0">
                 {content.subtitle}
               </p>
 
@@ -110,9 +110,9 @@ export function HomeFaqSection({
                   return (
                   <span
                     key={`${label}-${index}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[#E8DCC8] bg-white/80 px-3 py-1.5 text-xs font-bold text-[#3A2015] shadow-sm backdrop-blur-sm"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white/80 px-3 py-1.5 text-xs font-bold text-forest-soft shadow-sm backdrop-blur-sm"
                   >
-                    <Icon className="h-3.5 w-3.5 text-[#9A5F08]" />
+                    <Icon className="h-3.5 w-3.5 text-gold-text" />
                     {label}
                   </span>
                   )
@@ -120,14 +120,14 @@ export function HomeFaqSection({
               </div>
 
               {/* Help card */}
-              <div className="relative mx-auto mt-3 max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-[#1B6B38] via-[#3A2015] to-[#1E120D] p-6 text-left text-white shadow-2xl shadow-[#3A2015]/25 lg:mx-0">
-                <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#E9A93A]/20 blur-2xl" />
+              <div className="relative mx-auto mt-3 max-w-md overflow-hidden rounded-3xl bg-gradient-to-br from-leaf via-forest-soft to-forest p-6 text-left text-white shadow-2xl shadow-forest-soft/25 lg:mx-0">
+                <div className="pointer-events-none absolute -right-10 -top-10 h-36 w-36 rounded-full bg-gold/20 blur-2xl" />
                 <div className="pointer-events-none absolute -bottom-12 -left-8 h-32 w-32 rounded-full bg-white/10 blur-2xl" />
 
                 <div className="relative">
                   <p className="font-serif text-xl font-bold">{content.helpTitle}</p>
                   <p className="mt-1.5 flex items-center gap-1.5 text-sm text-white/75">
-                    <Clock className="h-3.5 w-3.5 shrink-0 text-[#F2C56B]" />
+                    <Clock className="h-3.5 w-3.5 shrink-0 text-gold-light" />
                     {content.helpHours}
                   </p>
 
@@ -164,13 +164,13 @@ export function HomeFaqSection({
                   key={faq.id}
                   className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 ${
                     isOpen
-                      ? 'border-[#3A2015] bg-gradient-to-br from-[#4A2C1D] to-[#2A1710] shadow-2xl shadow-[#3A2015]/25'
-                      : 'border-[#EADFCB] bg-white shadow-sm hover:-translate-y-0.5 hover:border-[#9A5F08]/40 hover:shadow-lg'
+                      ? 'border-forest-soft bg-gradient-to-br from-forest-soft to-forest-deep shadow-2xl shadow-forest-soft/25'
+                      : 'border-line bg-white shadow-sm hover:-translate-y-0.5 hover:border-leaf/40 hover:shadow-lg'
                   }`}
                 >
                   {/* Saffron accent bar */}
                   <span
-                    className={`absolute inset-y-0 left-0 w-1 bg-[#9A5F08] transition-opacity duration-300 ${
+                    className={`absolute inset-y-0 left-0 w-1 bg-leaf transition-opacity duration-300 ${
                       isOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
                     }`}
                   />
@@ -185,8 +185,8 @@ export function HomeFaqSection({
                     <span
                       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-300 ${
                         isOpen
-                          ? 'bg-[#9A5F08] text-white'
-                          : 'bg-[#EAF3EC] text-[#3A2015] group-hover:bg-[#FFF1DC] group-hover:text-[#9A5F08]'
+                          ? 'bg-leaf text-white'
+                          : 'bg-leaf-soft text-forest-soft group-hover:bg-gold-soft group-hover:text-gold-text'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
@@ -195,14 +195,14 @@ export function HomeFaqSection({
                     <span className="min-w-0 flex-1">
                       <span
                         className={`block text-xs font-bold uppercase tracking-[0.18em] ${
-                          isOpen ? 'text-[#F2C56B]' : 'text-[#9A5F08]'
+                          isOpen ? 'text-gold-light' : 'text-gold-text'
                         }`}
                       >
                         Q{String(index + 1).padStart(2, '0')}
                       </span>
                       <span
                         className={`mt-0.5 block font-serif text-base font-bold leading-snug sm:text-lg ${
-                          isOpen ? 'text-white' : 'text-[#1E120D]'
+                          isOpen ? 'text-white' : 'text-forest'
                         }`}
                       >
                         {faq.question}
@@ -213,7 +213,7 @@ export function HomeFaqSection({
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ${
                         isOpen
                           ? 'rotate-45 border-white/30 bg-white/15 text-white'
-                          : 'border-[#EADFCB] text-[#9A5F08] group-hover:border-[#9A5F08] group-hover:bg-[#9A5F08] group-hover:text-white'
+                          : 'border-line text-leaf group-hover:border-leaf group-hover:bg-leaf group-hover:text-white'
                       }`}
                     >
                       <Plus className="h-4 w-4" />

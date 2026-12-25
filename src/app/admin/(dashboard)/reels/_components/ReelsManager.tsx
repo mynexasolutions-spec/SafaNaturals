@@ -20,7 +20,7 @@ import { ReelPreview } from './ReelPreview'
 import { getReelPoster, MAX_CAPTION_LENGTH, MAX_REELS, MAX_VIDEO_MB, type Reel } from '@/lib/reels'
 
 const inputClass =
-  'w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all text-stone-900 resize-none'
+  'w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-900 resize-none'
 
 export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
   const router = useRouter()
@@ -109,7 +109,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
       {/* Summary + capacity */}
       <div className="bg-white rounded-2xl shadow-sm border border-stone-200/60 p-4 sm:p-6">
         <div className="flex items-center gap-2">
-          <Clapperboard className="w-5 h-5 text-orange-500" />
+          <Clapperboard className="w-5 h-5 text-gold-text" />
           <h2 className="text-lg font-bold text-stone-900">
             Reels ({reels.length}/{MAX_REELS})
           </h2>
@@ -119,7 +119,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
         </p>
         <div className="mt-3 h-1.5 rounded-full bg-stone-100 overflow-hidden">
           <div
-            className="h-full bg-orange-500 transition-all"
+            className="h-full bg-leaf transition-all"
             style={{ width: `${(reels.length / MAX_REELS) * 100}%` }}
           />
         </div>
@@ -138,9 +138,9 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
           You have reached the limit of {MAX_REELS} reels. Delete one to add a new video.
         </div>
       ) : (
-        <div className="bg-orange-50/50 rounded-2xl border-2 border-orange-200 p-4 sm:p-6">
+        <div className="bg-gold-soft/50 rounded-2xl border-2 border-gold-line p-4 sm:p-6">
           <h3 className="text-base font-bold text-stone-900 flex items-center gap-2 mb-4">
-            <Plus className="w-4 h-4 text-orange-500" />
+            <Plus className="w-4 h-4 text-gold-text" />
             Add a new reel
           </h3>
 
@@ -152,7 +152,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
                     type="button"
                     onClick={open}
                     disabled={isUploading || isPending}
-                    className="relative aspect-[9/16] w-full max-w-[160px] rounded-xl overflow-hidden bg-stone-100 border-2 border-dashed border-stone-300 hover:border-orange-400 transition-colors flex items-center justify-center cursor-pointer disabled:cursor-wait"
+                    className="relative aspect-[9/16] w-full max-w-[160px] rounded-xl overflow-hidden bg-stone-100 border-2 border-dashed border-stone-300 hover:border-leaf transition-colors flex items-center justify-center cursor-pointer disabled:cursor-wait"
                   >
                     {newVideo ? (
                       <video
@@ -165,7 +165,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
                       />
                     ) : (
                       <span className="flex flex-col items-center gap-1.5 px-2 text-center text-xs font-semibold text-stone-500">
-                        {isUploading ? <Loader2 className="w-6 h-6 animate-spin text-orange-500" /> : <UploadCloud className="w-6 h-6 text-orange-500" />}
+                        {isUploading ? <Loader2 className="w-6 h-6 animate-spin text-gold-text" /> : <UploadCloud className="w-6 h-6 text-gold-text" />}
                         {isUploading ? `Uploading ${progress}%` : 'Upload video'}
                       </span>
                     )}
@@ -176,7 +176,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
                     )}
                   </button>
                   {newVideo && !isUploading && (
-                    <button type="button" onClick={open} className="text-xs font-semibold text-orange-600 hover:underline cursor-pointer inline-flex items-center gap-1">
+                    <button type="button" onClick={open} className="text-xs font-semibold text-gold-text hover:underline cursor-pointer inline-flex items-center gap-1">
                       <RefreshCw className="w-3 h-3" /> Replace video
                     </button>
                   )}
@@ -205,7 +205,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
                 type="button"
                 onClick={handleAdd}
                 disabled={isPending || !newVideo}
-                className="w-full sm:w-auto justify-center px-5 py-2.5 bg-orange-500 text-white text-sm font-bold rounded-xl hover:bg-orange-600 transition-colors disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                className="w-full sm:w-auto justify-center px-5 py-2.5 bg-leaf text-white text-sm font-bold rounded-xl hover:bg-leaf transition-colors disabled:opacity-50 flex items-center gap-2 cursor-pointer"
               >
                 {isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 Publish reel
