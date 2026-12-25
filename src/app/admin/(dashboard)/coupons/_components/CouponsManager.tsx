@@ -506,7 +506,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
                         <dt className="text-stone-400">Validity</dt>
                         <dd className="font-medium text-stone-700" suppressHydrationWarning>
                           {c.expires_at
-                            ? `Until ${new Date(c.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`
+                            ? `Until ${new Date(c.expires_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}`
                             : 'No expiry'}
                         </dd>
                       </div>
@@ -586,11 +586,11 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
                       </td>
                       <td className="px-5 py-3.5 text-xs text-stone-500">
                         <p suppressHydrationWarning>
-                          {c.starts_at ? `From ${new Date(c.starts_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Starts now'}
+                          {c.starts_at ? `From ${new Date(c.starts_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short' })}` : 'Starts now'}
                         </p>
                         <p suppressHydrationWarning>
                           {c.expires_at
-                            ? `Until ${new Date(c.expires_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}`
+                            ? `Until ${new Date(c.expires_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}`
                             : 'No expiry'}
                         </p>
                       </td>

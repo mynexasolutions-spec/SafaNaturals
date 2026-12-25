@@ -1,6 +1,6 @@
 /**
- * Email codes (OTP) for sign-up and sign-in. They need Brevo, so they stay off for now and customers use
- * email + password. Set NEXT_PUBLIC_EMAIL_OTP=true together with the Brevo keys to switch them on.
+ * Email codes (OTP) for sign-up and sign-in. They need the Brevo keys and NEXT_PUBLIC_EMAIL_OTP=true;
+ * without it customers sign up with email + password only.
  */
 export const EMAIL_OTP_ENABLED = process.env.NEXT_PUBLIC_EMAIL_OTP === 'true'
 

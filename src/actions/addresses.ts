@@ -1,5 +1,6 @@
 'use server'
 
+import { ADDRESS_TOO_SHORT, isAddressTooShort } from '@/lib/addressRules'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getEffectiveUser } from '@/lib/userAuth'
 import { revalidatePath } from 'next/cache'
@@ -38,13 +39,8 @@ export async function addAddress(formData: FormData) {
     }
   }
 
-  // 3. Street Address: Minimum 4 characters
-  if (addressLine1.trim().length < 4) {
-    return { 
-      success: false, 
-      error: 'Please enter a complete street address.' 
-    }
-  }
+  // 3. Street Address: long enough for the courier
+  if (isAddressTooShort(addressLine1, addressLine2)) return { success: false, error: ADDRESS_TOO_SHORT }
 
   if (!/^\d{6}$/.test(postalCode.trim())) {
     return { success: false, error: 'Please enter a valid 6-digit Indian PIN code.' }
@@ -113,6 +109,8 @@ export async function updateAddress(id: string, formData: FormData) {
       error: 'Please enter a valid 10-digit Indian mobile number.' 
     }
   }
+
+  if (isAddressTooShort(addressLine1, addressLine2)) return { success: false, error: ADDRESS_TOO_SHORT }
 
   if (!/^\d{6}$/.test(postalCode.trim())) {
     return { success: false, error: 'Please enter a valid 6-digit Indian PIN code.' }

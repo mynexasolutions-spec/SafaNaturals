@@ -6,8 +6,10 @@ try {
 } catch {}
 
 type SendEmailPayload = {
-  toEmail: string
+  /** Several addresses only for our own team: they can see each other */
+  toEmail: string | string[]
   toName?: string
+  replyTo?: string
   subject: string
   htmlContent: string
 }
@@ -15,11 +17,13 @@ type SendEmailPayload = {
 export async function sendBrevoEmail({
   toEmail,
   toName,
+  replyTo,
   subject,
   htmlContent,
 }: SendEmailPayload): Promise<{ success: boolean; messageId?: string; error?: string; simulated?: boolean }> {
   const apiKey = process.env.BREVO_API_KEY?.trim()
-  let senderEmail = process.env.BREVO_SENDER_EMAIL?.trim() || ''
+  const recipients = Array.isArray(toEmail) ? toEmail : [toEmail]
+  let senderEmail = (process.env.BREVO_SENDER_EMAIL || process.env.BREVO_SENDER_MAIL)?.trim() || ''
   let senderName = process.env.BREVO_SENDER_NAME?.trim().replace(/^safa naturals$/i, 'SAFA NATURALS') || 'SAFA NATURALS'
 
   // Clean sender email if formatted as "Name <email@domain.com>"
@@ -34,9 +38,14 @@ export async function sendBrevoEmail({
 
   // Dev fallback when keys are not configured yet
   if (!apiKey || !senderEmail) {
+    // On the live site a missing key must show as an error, not as "code sent"
+    if (process.env.NODE_ENV === 'production') {
+      console.error('[Brevo] BREVO_API_KEY or BREVO_SENDER_EMAIL is not configured.')
+      return { success: false, error: 'Emails are not available right now. Please try again later.' }
+    }
     console.warn('\n============================================================')
     console.warn('⚠️  [BREVO DEV FALLBACK] Brevo API Key or Sender Email is missing!')
-    console.warn(`📩  To: ${toEmail} (${toName || 'Customer'})`)
+    console.warn(`📩  To: ${recipients.join(', ')} (${toName || 'Customer'})`)
     console.warn(`📌  Subject: ${subject}`)
     console.warn('💡  Add BREVO_API_KEY and BREVO_SENDER_EMAIL in .env.local to send live emails.')
     console.warn('============================================================\n')
@@ -46,6 +55,7 @@ export async function sendBrevoEmail({
   try {
     const response = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
+      signal: AbortSignal.timeout(10000),
       headers: {
         accept: 'application/json',
         'api-key': apiKey,
@@ -56,12 +66,8 @@ export async function sendBrevoEmail({
           name: senderName,
           email: senderEmail,
         },
-        to: [
-          {
-            email: toEmail,
-            name: toName || toEmail.split('@')[0],
-          },
-        ],
+        to: recipients.map((email) => ({ email, name: toName || email.split('@')[0] })),
+        ...(replyTo ? { replyTo: { email: replyTo } } : {}),
         subject,
         htmlContent,
       }),
@@ -377,13 +383,8 @@ export type OrderEmailData = {
   orderDate?: string
 }
 
-export async function sendOrderConfirmationEmail(data: OrderEmailData) {
-  const isPaidOnline = data.paymentStatus === 'paid'
-  const subject = `Order confirmed: #${data.orderNumber} - SAFA NATURALS`
-  const formattedDate =
-    data.orderDate ||
-    new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
-
+/** Items, totals and delivery address of an order */
+function orderDetailsHtml(data: OrderEmailData, paymentNote: string) {
   const fullAddress = [
     esc(data.shippingAddress.address_line_1),
     esc(data.shippingAddress.address_line_2),
@@ -416,34 +417,7 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
         <td align="right" width="110" style="padding: 5px 8px; font-size: ${strong ? 15 : 13}px; ${strong ? 'font-weight: 700; color: #0B3D0B;' : 'color: #0B3D0B;'}">${value}</td>
       </tr>`
 
-  const paymentLabel = isPaidOnline ? 'Paid online (Razorpay)' : 'Cash on delivery'
-  const paymentNote = isPaidOnline
-    ? 'Payment received. Thank you.'
-    : `Please keep ${inr(data.totalAmount)} ready to pay at delivery.`
-
-  const metaRow = (label: string, value: string) => `
-      <tr>
-        <td style="padding: 5px 0; font-size: 13px; color: #55624F; width: 110px;">${label}</td>
-        <td style="padding: 5px 0; font-size: 13px; color: #0B3D0B; font-weight: 600;">${value}</td>
-      </tr>`
-
-  const content = `
-    ${emailHeading('Thank you for your order')}
-    ${emailParagraph(`Hi ${esc(data.customerName) || 'there'},`)}
-    ${emailParagraph('We have received your order and our team is packing it. We will email you again once it ships.', { mb: 20 })}
-
-    <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="background-color: #FAFAF2; border: 1px solid #DFE5D3; border-radius: 8px; margin-bottom: 24px;">
-      <tr>
-        <td style="padding: 14px 18px;">
-          <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%">
-            ${metaRow('Order number', `#${esc(data.orderNumber)}`)}
-            ${metaRow('Order date', esc(formattedDate))}
-            ${metaRow('Payment', paymentLabel)}
-          </table>
-        </td>
-      </tr>
-    </table>
-
+  return `
     <div style="font-size: 12px; font-weight: 700; color: #0B3D0B; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px;">Order summary</div>
     <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="border-collapse: collapse;">
       <thead>
@@ -478,6 +452,45 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
         </td>
       </tr>
     </table>
+  `
+}
+
+const metaRow = (label: string, value: string) => `
+    <tr>
+      <td style="padding: 5px 0; font-size: 13px; color: #55624F; width: 110px;">${label}</td>
+      <td style="padding: 5px 0; font-size: 13px; color: #0B3D0B; font-weight: 600;">${value}</td>
+    </tr>`
+
+export async function sendOrderConfirmationEmail(data: OrderEmailData) {
+  const isPaidOnline = data.paymentStatus === 'paid'
+  const subject = `Order confirmed: #${data.orderNumber} - SAFA NATURALS`
+  const formattedDate =
+    data.orderDate ||
+    new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
+
+  const paymentLabel = isPaidOnline ? 'Paid online (Razorpay)' : 'Cash on delivery'
+  const paymentNote = isPaidOnline
+    ? 'Payment received. Thank you.'
+    : `Please keep ${inr(data.totalAmount)} ready to pay at delivery.`
+
+  const content = `
+    ${emailHeading('Thank you for your order')}
+    ${emailParagraph(`Hi ${esc(data.customerName) || 'there'},`)}
+    ${emailParagraph('We have received your order and our team is packing it. You can follow it any time under My Orders.', { mb: 20 })}
+
+    <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="background-color: #FAFAF2; border: 1px solid #DFE5D3; border-radius: 8px; margin-bottom: 24px;">
+      <tr>
+        <td style="padding: 14px 18px;">
+          <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%">
+            ${metaRow('Order number', `#${esc(data.orderNumber)}`)}
+            ${metaRow('Order date', esc(formattedDate))}
+            ${metaRow('Payment', paymentLabel)}
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    ${orderDetailsHtml(data, paymentNote)}
 
     ${emailButton('View My Order', `${SITE_URL}/account/orders`)}
 
@@ -496,4 +509,54 @@ export async function sendOrderConfirmationEmail(data: OrderEmailData) {
     subject,
     htmlContent,
   })
+}
+
+/**
+ * 4. New order email for the shop (addresses from Admin > Email Settings)
+ */
+export async function sendAdminOrderEmail(data: OrderEmailData, orderId: string, toEmails: string[]) {
+  if (toEmails.length === 0) return { success: false, error: 'No address is set for new orders.' }
+
+  const isPaidOnline = data.paymentStatus === 'paid'
+  const amount = Number(data.totalAmount).toLocaleString('en-IN')
+  const payment = isPaidOnline ? 'Paid online' : 'Cash on delivery'
+  const subject = `New order #${data.orderNumber} - Rs. ${amount} (${payment})`
+
+  const content = `
+    ${emailHeading('New order received')}
+    <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%" style="background-color: #FAFAF2; border: 1px solid #DFE5D3; border-radius: 8px; margin-bottom: 24px;">
+      <tr>
+        <td style="padding: 14px 18px;">
+          <table role="presentation" border="0" cellspacing="0" cellpadding="0" width="100%">
+            ${metaRow('Order number', `#${esc(data.orderNumber)}`)}
+            ${metaRow('Payment', payment)}
+            ${metaRow('Customer', esc(data.customerName))}
+            ${data.customerPhone ? metaRow('Phone', esc(data.customerPhone)) : ''}
+            ${data.customerEmail ? metaRow('Email', esc(data.customerEmail)) : ''}
+          </table>
+        </td>
+      </tr>
+    </table>
+
+    ${orderDetailsHtml(data, isPaidOnline ? 'Already paid online.' : `To collect at delivery: ${inr(data.totalAmount)}`)}
+
+    ${emailButton('Open Order', `${SITE_URL}/admin/orders/${orderId}`)}
+  `
+
+  return sendBrevoEmail({
+    toEmail: toEmails,
+    replyTo: data.customerEmail || undefined,
+    subject,
+    htmlContent: emailLayout({ subject, preheader: `${data.customerName}, Rs. ${amount}, ${payment}`, content }),
+  })
+}
+
+/** 5. Test from Admin > Email Settings */
+export async function sendTestEmail(toEmails: string[]) {
+  const subject = 'Test email from SAFA NATURALS'
+  const content = `
+    ${emailHeading('Emails are working')}
+    ${emailParagraph('This is a test from Admin, Email Settings. New orders will be sent to this address.', { mb: 0 })}
+  `
+  return sendBrevoEmail({ toEmail: toEmails, subject, htmlContent: emailLayout({ subject, preheader: 'New orders will be sent to this address.', content }) })
 }

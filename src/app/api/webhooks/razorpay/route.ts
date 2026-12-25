@@ -14,6 +14,20 @@ function isValidSignature(rawBody: string, signature: string, secret: string) {
   return a.length === b.length && crypto.timingSafeEqual(a, b)
 }
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+/**
+ * Finds our order by its Razorpay order id. Falls back to the internal id we put in the notes, but only
+ * for an order that has no Razorpay order id saved, so a payment can never land on another order.
+ */
+async function findOrder(admin: ReturnType<typeof createAdminClient>, rzpOrderId: string, internalId: unknown) {
+  const columns = 'id, order_number, total_amount, payment_status'
+  const byRazorpayId = await admin.from('orders').select(columns).eq('razorpay_order_id', rzpOrderId).maybeSingle()
+  if (byRazorpayId.data || byRazorpayId.error) return byRazorpayId
+  if (typeof internalId !== 'string' || !UUID.test(internalId)) return byRazorpayId
+  return admin.from('orders').select(columns).eq('id', internalId).is('razorpay_order_id', null).maybeSingle()
+}
+
 function refreshOrderPages() {
   revalidatePath('/admin/orders')
   revalidatePath('/account/orders')
@@ -55,11 +69,8 @@ export async function POST(req: NextRequest) {
           return NextResponse.json({ received: true, note: 'No payment found' })
         }
 
-        const { data: order, error } = await admin
-          .from('orders')
-          .select('id, order_number, total_amount, payment_status')
-          .eq('razorpay_order_id', rzpOrderId)
-          .maybeSingle()
+        const internalId = payment.notes?.internal_order_id || payload?.order?.entity?.notes?.internal_order_id
+        const { data: order, error } = await findOrder(admin, rzpOrderId, internalId)
 
         if (error) {
           console.error('[Razorpay Webhook] Order lookup failed:', error.message)
@@ -100,11 +111,11 @@ export async function POST(req: NextRequest) {
       case 'payment.failed': {
         const payment = payload?.payment?.entity
         if (payment?.order_id) {
-          const { data: order } = await admin
-            .from('orders')
-            .select('id')
-            .eq('razorpay_order_id', payment.order_id)
-            .maybeSingle()
+          const { data: order, error: lookupError } = await findOrder(admin, payment.order_id, payment.notes?.internal_order_id)
+          if (lookupError) {
+            console.error('[Razorpay Webhook] Order lookup failed:', lookupError.message)
+            return NextResponse.json({ error: 'Lookup failed' }, { status: 500 }) // Razorpay retries
+          }
 
           if (order) {
             const { error } = await markOrderFailed(admin, order.id)

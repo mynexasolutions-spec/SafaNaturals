@@ -104,7 +104,7 @@ export function InquiriesList({ initialInquiries }: { initialInquiries: any[] })
               
               <div className="flex items-center justify-between gap-4 pl-[3.25rem] sm:ml-4 sm:justify-end sm:pl-0">
                 <span suppressHydrationWarning className="text-xs text-stone-400 font-medium whitespace-nowrap">
-                  {new Date(inquiry.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {new Date(inquiry.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
                 </span>
                 <div className="flex items-center gap-1" onClick={e => e.stopPropagation()}>
                   <button
@@ -178,6 +178,7 @@ export function InquiriesList({ initialInquiries }: { initialInquiries: any[] })
                   <h3 className="truncate text-base font-bold text-stone-900">{displayName(viewing)}</h3>
                   <p suppressHydrationWarning className="text-xs text-stone-400">
                     {new Date(viewing.created_at).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
                       day: 'numeric',
                       month: 'short',
                       year: 'numeric',

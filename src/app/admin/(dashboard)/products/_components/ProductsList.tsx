@@ -26,7 +26,7 @@ type StockFilter = 'all' | 'in' | 'low' | 'out'
 type SortKey = 'newest' | 'oldest' | 'name' | 'price_asc' | 'price_desc' | 'stock_asc'
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
 const inr = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`
 
 // Everything the list needs from a product's variants

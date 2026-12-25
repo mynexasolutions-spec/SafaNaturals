@@ -77,6 +77,7 @@ async function getDashboardData() {
     supabase
       .from('orders')
       .select('id, order_number, total_amount, order_status, payment_method, payment_status, created_at')
+      .or(REAL_ORDER_FILTER)
       .order('created_at', { ascending: false })
       .limit(6),
     fetchAll((from, to) =>
@@ -597,7 +598,7 @@ export default async function AdminDashboardPage() {
                         #{order.order_number}
                       </Link>
                       <p suppressHydrationWarning className="text-xs text-muted">
-                        {new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {new Date(order.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
                       </p>
                     </div>
                     <span className="shrink-0 text-sm font-extrabold text-gold-text">
@@ -674,6 +675,7 @@ export default async function AdminDashboardPage() {
                     </td>
                     <td className="px-6 py-3.5 text-xs text-muted">
                       {new Date(order.created_at).toLocaleDateString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',

@@ -24,6 +24,7 @@ import {
   UtensilsCrossed,
   Images,
   KeyRound,
+  BellRing,
   X,
 } from 'lucide-react'
 import { useAdminNav } from '@/contexts/AdminNavContext'
@@ -38,6 +39,7 @@ const navGroups = [
       { label: 'Categories', href: '/admin/categories', icon: FolderTree },
       { label: 'Coupons', href: '/admin/coupons', icon: Ticket },
       { label: 'Delivery Settings', href: '/admin/delivery-settings', icon: Truck },
+      { label: 'Email Settings', href: '/admin/email-settings', icon: BellRing },
     ],
   },
   {

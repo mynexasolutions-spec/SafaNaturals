@@ -4,15 +4,15 @@ import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { getEffectiveUser } from '@/lib/userAuth'
-import { createIthinkShipment, trackIthinkShipment, type ShipmentTracking } from '@/lib/ithink'
+import { createShipment, getLabelUrl, schedulePickup, trackShipment, type ShipmentTracking } from '@/lib/shiprocket'
 
-export type CreateShipmentResult = { success: true; waybill: string } | { error: string }
+export type CreateShipmentResult = { success: true; waybill: string; pickupError: string | null } | { error: string }
 export type TrackShipmentResult = { success: true; tracking: ShipmentTracking } | { error: string }
 
-// Positive number within a sane range, as a string iThink accepts
-function parseDimension(value: FormDataEntryValue | null, min: number, max: number): string | null {
+// Positive number within a sane range
+function parseDimension(value: FormDataEntryValue | null, min: number, max: number): number | null {
   const n = Number(String(value ?? '').trim())
-  return Number.isFinite(n) && n >= min && n <= max ? String(n) : null
+  return Number.isFinite(n) && n >= min && n <= max ? n : null
 }
 
 function readParcel(formData: FormData) {
@@ -24,6 +24,12 @@ function readParcel(formData: FormData) {
   return { length, width, height, weight }
 }
 
+function refreshOrder(orderId: string) {
+  revalidatePath('/admin/orders')
+  revalidatePath(`/admin/orders/${orderId}`)
+  revalidatePath('/account/orders')
+}
+
 const PARCEL_ERROR = 'Enter a valid weight (0.05-100 kg) and length/width/height (1-200 cm).'
 
 export async function createShipmentAction(orderId: string, formData: FormData): Promise<CreateShipmentResult> {
@@ -33,21 +39,18 @@ export async function createShipmentAction(orderId: string, formData: FormData):
   if (!parcel) return { error: PARCEL_ERROR }
 
   try {
-    const result = await createIthinkShipment(orderId, parcel)
-
-    revalidatePath('/admin/orders')
-    revalidatePath(`/admin/orders/${orderId}`)
-    revalidatePath('/account/orders')
+    const result = await createShipment(orderId, parcel)
+    refreshOrder(orderId)
 
     switch (result.status) {
       case 'created':
-        return { success: true, waybill: result.waybill }
+        return { success: true, waybill: result.waybill, pickupError: result.pickupError }
       case 'already_created':
         return { error: 'A shipment already exists for this order.' }
       case 'already_processing':
         return { error: 'A shipment request for this order is already in progress. Try again in a moment.' }
       case 'not_configured':
-        return { error: 'iThink Logistics API credentials are not configured on the server.' }
+        return { error: 'Shiprocket is not configured on the server.' }
       case 'failed':
         return { error: result.error }
     }
@@ -56,8 +59,32 @@ export async function createShipmentAction(orderId: string, formData: FormData):
   }
 }
 
+export async function schedulePickupAction(orderId: string): Promise<{ success: true } | { error: string }> {
+  if (!(await isAdminAuthenticated())) return { error: UNAUTHORIZED_ERROR }
+
+  const { error } = await schedulePickup(orderId)
+  refreshOrder(orderId)
+  return error ? { error } : { success: true }
+}
+
+export async function getShippingLabelAction(orderId: string): Promise<{ success: true; url: string } | { error: string }> {
+  if (!(await isAdminAuthenticated())) return { error: UNAUTHORIZED_ERROR }
+
+  try {
+    const { data: order } = await createAdminClient()
+      .from('orders')
+      .select('shipment_id, awb_number')
+      .eq('id', orderId)
+      .maybeSingle()
+    if (!order?.shipment_id || !order.awb_number) return { error: 'Create the shipment first.' }
+    return { success: true, url: await getLabelUrl(order.shipment_id) }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Could not get the label.' }
+  }
+}
+
 // Tracking is looked up by ORDER, never by a caller-supplied AWB, so nobody can use our
-// iThink credentials to query arbitrary shipments. Admins can track any order; customers
+// Shiprocket credentials to query arbitrary shipments. Admins can track any order; customers
 // only their own.
 export async function trackOrderShipmentAction(orderId: string): Promise<TrackShipmentResult> {
   try {
@@ -76,7 +103,7 @@ export async function trackOrderShipmentAction(orderId: string): Promise<TrackSh
       if (!isOwner) return { error: 'You do not have access to this shipment.' }
     }
 
-    const tracking = await trackIthinkShipment(order.awb_number)
+    const tracking = await trackShipment(order.awb_number)
     return { success: true, tracking }
   } catch (error) {
     return { error: error instanceof Error ? error.message : 'Could not fetch tracking details.' }

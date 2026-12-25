@@ -140,6 +140,7 @@ export async function createProduct(
       original_price: originalPrice,
       stock_quantity: stockQuantity,
       is_active: true,
+      ...defaultParcelFor(variantName),
     })
 
     if (variantError) {
@@ -208,9 +209,9 @@ export async function updateProduct(
   if (galleryImagesRaw) {
     try {
       const parsedGallery: string[] = JSON.parse(galleryImagesRaw)
-      // Delete old product images and re-insert
-      const { error: deleteImagesError } = await supabase.from('product_images').delete().eq('product_id', id)
-      if (deleteImagesError) return { error: deleteImagesError.message }
+      // The new rows go in before the old ones are removed, so a failed save loses nothing
+      const { data: oldImages, error: readImagesError } = await supabase.from('product_images').select('id').eq('product_id', id)
+      if (readImagesError) return { error: readImagesError.message }
 
       const imagesToInsert: { product_id: string; image_url: string; sort_order: number }[] = []
       if (featuredImageUrl) {
@@ -234,6 +235,11 @@ export async function updateProduct(
       if (imagesToInsert.length > 0) {
         const { error: insertImagesError } = await supabase.from('product_images').insert(imagesToInsert)
         if (insertImagesError) return { error: insertImagesError.message }
+      }
+
+      if (oldImages.length > 0) {
+        const { error: deleteImagesError } = await supabase.from('product_images').delete().in('id', oldImages.map((image) => image.id))
+        if (deleteImagesError) return { error: deleteImagesError.message }
       }
     } catch {
       return { error: 'Gallery images must be valid JSON.' }
@@ -274,15 +280,9 @@ export async function saveProductInformation(
   }
   const supabase = createAdminClient()
 
-  // Delete existing items and re-insert
-  const { error: deleteError } = await supabase
-    .from('product_information')
-    .delete()
-    .eq('product_id', productId)
-
-  if (deleteError) {
-    return { error: deleteError.message }
-  }
+  // The new rows go in before the old ones are removed, so a failed save loses nothing
+  const { data: oldRows, error: readError } = await supabase.from('product_information').select('id').eq('product_id', productId)
+  if (readError) return { error: readError.message }
 
   if (items.length > 0) {
     const rows = items.map((item, index) => ({
@@ -299,6 +299,11 @@ export async function saveProductInformation(
     if (insertError) {
       return { error: insertError.message }
     }
+  }
+
+  if (oldRows.length > 0) {
+    const { error: deleteError } = await supabase.from('product_information').delete().in('id', oldRows.map((row) => row.id))
+    if (deleteError) return { error: deleteError.message }
   }
 
   revalidatePath(`/admin/products/${productId}/edit`)
@@ -632,15 +637,9 @@ export async function saveProductFaqs(
   }
   const supabase = createAdminClient()
 
-  // Delete existing FAQs and re-insert
-  const { error: deleteError } = await supabase
-    .from('product_faqs')
-    .delete()
-    .eq('product_id', productId)
-
-  if (deleteError) {
-    return { error: deleteError.message }
-  }
+  // The new rows go in before the old ones are removed, so a failed save loses nothing
+  const { data: oldRows, error: readError } = await supabase.from('product_faqs').select('id').eq('product_id', productId)
+  if (readError) return { error: readError.message }
 
   if (items.length > 0) {
     const rows = items.map((item, index) => ({
@@ -657,6 +656,11 @@ export async function saveProductFaqs(
     if (insertError) {
       return { error: insertError.message }
     }
+  }
+
+  if (oldRows.length > 0) {
+    const { error: deleteError } = await supabase.from('product_faqs').delete().in('id', oldRows.map((row) => row.id))
+    if (deleteError) return { error: deleteError.message }
   }
 
   revalidatePath(`/admin/products/${productId}/edit`)

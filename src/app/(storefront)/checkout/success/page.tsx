@@ -183,6 +183,7 @@ export default async function CheckoutSuccessPage({
                     <dt className="text-muted">{tx('Paid on')}</dt>
                     <dd className="font-semibold text-forest text-right">
                       {new Date(payment.paidAt).toLocaleString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
                         day: 'numeric',
                         month: 'short',
                         year: 'numeric',

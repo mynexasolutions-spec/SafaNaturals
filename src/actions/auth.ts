@@ -7,7 +7,7 @@ import { hashPassword, verifyPassword } from '@/lib/password'
 import { setUserSession, clearUserSession } from '@/lib/userAuth'
 import { getCurrentAdmin, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createAdminToken } from '@/lib/adminSession'
-import { clearLoginFailures, loginBlocked, recordLoginFailure, SIGNUP_LIMIT, tooManyRequests } from '@/lib/loginLimit'
+import { clearLoginFailures, loginBlocked, OTP_LIMIT, recordLoginFailure, SIGNUP_LIMIT, tooManyRequests } from '@/lib/loginLimit'
 import { EMAIL_OTP_ENABLED, MIN_PASSWORD_LENGTH } from '@/lib/authConfig'
 import { sendSignupOtpEmail, sendLoginOtpEmail, sendPasswordResetEmail } from '@/lib/brevo'
 import { redirect } from 'next/navigation'
@@ -74,6 +74,20 @@ const OTP_OFF: AuthResult = { error: 'Email codes are not available yet. Please 
 
 function generateOtp() {
   return crypto.randomInt(100000, 1000000).toString()
+}
+
+/**
+ * Counts the attempt before the code is compared. Only one of several requests sent at the same moment gets
+ * through, so guessing in parallel cannot get around the limit.
+ */
+async function countOtpAttempt(table: 'auth_signup_otps' | 'auth_login_otps', record: { id: string; attempts: number }) {
+  const { data } = await createAdminClient()
+    .from(table)
+    .update({ attempts: record.attempts + 1 })
+    .eq('id', record.id)
+    .eq('attempts', record.attempts)
+    .select('id')
+  return Boolean(data?.length)
 }
 
 function resendWaitSeconds(createdAt?: string | null) {
@@ -234,7 +248,7 @@ export async function requestSignupOtp(
   const adminClient = createAdminClient()
 
   // Account already exists?
-  if (await findAccountByEmail(email)) {
+  if (email === process.env.ADMIN_EMAIL?.trim().toLowerCase() || (await findAccountByEmail(email))) {
     return { error: 'An account with this email already exists. Please sign in.' }
   }
 
@@ -251,6 +265,8 @@ export async function requestSignupOtp(
   if (wait > 0) {
     return { error: `Please wait ${wait}s before requesting a new code.`, retryAfter: wait }
   }
+
+  if (await tooManyRequests(OTP_LIMIT)) return { error: 'Too many requests from your network. Please try again in an hour.' }
 
   const otpCode = generateOtp()
   const passwordHash = await hashPassword(password)
@@ -315,7 +331,6 @@ export async function verifySignupOtp(
   }
 
   if ((record.attempts || 0) >= OTP_MAX_ATTEMPTS) {
-    await adminClient.from('auth_signup_otps').delete().eq('id', record.id)
     return { error: 'Too many incorrect attempts. Please request a new code.' }
   }
 
@@ -323,12 +338,8 @@ export async function verifySignupOtp(
     return { error: 'Verification code has expired. Please request a new code.' }
   }
 
+  if (!(await countOtpAttempt('auth_signup_otps', record))) return { error: 'Please try again.' }
   if (record.otp_code !== token) {
-    await adminClient
-      .from('auth_signup_otps')
-      .update({ attempts: (record.attempts || 0) + 1 })
-      .eq('id', record.id)
-
     return { error: 'Invalid verification code. Please enter the 6-digit code sent to your email.' }
   }
 
@@ -425,6 +436,8 @@ export async function requestLoginOtp(
     return { error: `Please wait ${wait}s before requesting a new code.`, retryAfter: wait }
   }
 
+  if (await tooManyRequests(OTP_LIMIT)) return { error: 'Too many requests from your network. Please try again in an hour.' }
+
   const otpCode = generateOtp()
   const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString()
 
@@ -483,7 +496,6 @@ export async function verifyLoginOtp(
   }
 
   if ((record.attempts || 0) >= OTP_MAX_ATTEMPTS) {
-    await adminClient.from('auth_login_otps').delete().eq('id', record.id)
     return { error: 'Too many incorrect attempts. Please request a new code.' }
   }
 
@@ -491,12 +503,8 @@ export async function verifyLoginOtp(
     return { error: 'Login code has expired. Please request a new code.' }
   }
 
+  if (!(await countOtpAttempt('auth_login_otps', record))) return { error: 'Please try again.' }
   if (record.otp_code !== token) {
-    await adminClient
-      .from('auth_login_otps')
-      .update({ attempts: (record.attempts || 0) + 1 })
-      .eq('id', record.id)
-
     return { error: 'Invalid login code. Please enter the 6-digit code sent to your email.' }
   }
 

@@ -10,7 +10,7 @@ import { ShipmentPanel } from '../_components/ShipmentPanel'
 import { getOrderParcel } from '@/lib/orderParcel'
 import { describeRazorpayMethod } from '@/lib/razorpay'
 import CopyText from '@/components/storefront/CopyText'
-import { isIthinkConfigured, isCodPayment, syncOrderStatusesFromIthink } from '@/lib/ithink'
+import { isShiprocketConfigured, isCodPayment, shipmentData, syncOrderStatuses } from '@/lib/shiprocket'
 
 export const metadata = {
   title: 'Order Details | Admin Dashboard',
@@ -43,7 +43,7 @@ export default async function AdminOrderDetailsPage({
   }
 
   // Pull the courier's live status into the order (throttled), then reflect it below
-  const syncPatches = await syncOrderStatusesFromIthink([order], `admin:${orderId}`)
+  const syncPatches = await syncOrderStatuses([order], `admin:${orderId}`)
   Object.assign(order, syncPatches[order.id] || {})
 
   const defaultParcel = await getOrderParcel(order.id)
@@ -102,6 +102,7 @@ export default async function AdminOrderDetailsPage({
             </div>
             <p className="text-sm text-stone-500 mt-1">
               Placed on {new Date(order.created_at).toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
                 day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
               })}
             </p>
@@ -114,6 +115,13 @@ export default async function AdminOrderDetailsPage({
           redirectTo="/admin/orders"
         />
       </div>
+
+      {order.order_status === 'cancelled' && order.payment_status === 'paid' && !isCodPayment(order.payment_method) && (
+        <p className="max-w-none rounded-2xl border border-red-200 bg-red-50 p-4 text-base text-red-800">
+          This order is cancelled, but the customer has paid online. Refund the payment in the Razorpay dashboard and then set
+          the payment status to refunded, or reopen the order.
+        </p>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
@@ -300,7 +308,8 @@ export default async function AdminOrderDetailsPage({
                   }
                 : null
             }
-            configured={isIthinkConfigured()}
+            details={shipmentData(order.shipment_response)}
+            configured={isShiprocketConfigured()}
             blockedReason={shipmentBlockedReason}
           />
 
@@ -363,6 +372,7 @@ export default async function AdminOrderDetailsPage({
                     <span className="text-stone-500">Paid on</span>
                     <span className="font-medium text-stone-900 text-right">
                       {new Date(order.paid_at).toLocaleString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
                         day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'
                       })}
                     </span>
@@ -406,6 +416,7 @@ export default async function AdminOrderDetailsPage({
                 <span className="text-stone-500">Order Placed</span>
                 <span className="font-medium text-stone-900">
                   {new Date(order.created_at).toLocaleString('en-IN', {
+                    timeZone: 'Asia/Kolkata',
                     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
                   })}
                 </span>
@@ -415,6 +426,7 @@ export default async function AdminOrderDetailsPage({
                   <span className="text-stone-500">Paid</span>
                   <span className="font-medium text-stone-900">
                     {new Date(order.paid_at).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
                       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
                     })}
                   </span>
@@ -425,6 +437,7 @@ export default async function AdminOrderDetailsPage({
                   <span className="text-stone-500">Shipped</span>
                   <span className="font-medium text-stone-900">
                     {new Date(order.shipped_at).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
                       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
                     })}
                   </span>
@@ -435,6 +448,7 @@ export default async function AdminOrderDetailsPage({
                   <span className="text-stone-500">Delivered</span>
                   <span className="font-medium text-stone-900">
                     {new Date(order.delivered_at).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
                       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
                     })}
                   </span>
@@ -445,6 +459,7 @@ export default async function AdminOrderDetailsPage({
                   <span>Cancelled</span>
                   <span className="font-medium">
                     {new Date(order.cancelled_at).toLocaleString('en-IN', {
+                      timeZone: 'Asia/Kolkata',
                       day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'
                     })}
                   </span>

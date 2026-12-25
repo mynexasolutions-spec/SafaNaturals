@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Package, Truck, CheckCircle2, MapPin, MessageCircle } from 'lucide-react'
 import { getEffectiveUser } from '@/lib/userAuth'
-import { syncOrderStatusesFromIthink } from '@/lib/ithink'
+import { syncOrderStatuses } from '@/lib/shiprocket'
 import { REAL_ORDER_FILTER } from '@/lib/orderVisibility'
 import TrackShipmentModal from '@/components/shipping/TrackShipmentModal'
 import CopyAwb from '@/components/shipping/CopyAwb'
@@ -68,7 +68,7 @@ export default async function AccountOrdersPage({
   const orders = myOrders || []
 
   // Refresh shipped/delivered status from the courier for the orders being shown (throttled)
-  const syncPatches = await syncOrderStatusesFromIthink(orders, `account:${user.id}`)
+  const syncPatches = await syncOrderStatuses(orders, `account:${user.id}`)
   for (const order of orders) Object.assign(order, syncPatches[order.id] || {})
 
   // Product pictures for the order lines (order_items only stores the product id)
@@ -193,6 +193,7 @@ export default async function AccountOrdersPage({
                         </span>
                         <p className="text-xs sm:text-sm font-bold text-forest mt-0.5">
                           {new Date(order.created_at).toLocaleDateString('en-IN', {
+                            timeZone: 'Asia/Kolkata',
                             day: 'numeric', month: 'short'
                           })}
                         </p>

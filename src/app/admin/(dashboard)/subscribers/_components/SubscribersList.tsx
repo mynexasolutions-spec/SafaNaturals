@@ -13,7 +13,7 @@ export type Subscriber = {
 }
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
 
 export function SubscribersList({ initialSubscribers }: { initialSubscribers: Subscriber[] }) {
   const router = useRouter()

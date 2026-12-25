@@ -2,7 +2,7 @@
 // is applied exactly once no matter which of them arrives first.
 
 import { createAdminClient } from '@/lib/supabase/admin'
-import { sendOrderConfirmationEmail } from '@/lib/brevo'
+import { sendOrderEmails } from '@/lib/orderNotifications'
 
 type AdminClient = ReturnType<typeof createAdminClient>
 
@@ -29,7 +29,7 @@ async function decrementVariantStock(admin: AdminClient, variantId: string, quan
   console.error(`[orderPayment] Could not decrement stock for variant ${variantId}`)
 }
 
-async function sendPaidOrderEmail(admin: AdminClient, order: any) {
+async function sendPaidOrderEmails(admin: AdminClient, order: any) {
   const { data: orderItems } = await admin.from('order_items').select('*').eq('order_id', order.id)
 
   let customerEmail: string | undefined = order.shipping_address?.email
@@ -47,9 +47,7 @@ async function sendPaidOrderEmail(admin: AdminClient, order: any) {
     }
   }
 
-  if (!customerEmail) return
-
-  await sendOrderConfirmationEmail({
+  await sendOrderEmails(order.id, {
     orderNumber: order.order_number,
     customerName,
     customerEmail,
@@ -82,25 +80,37 @@ async function sendPaidOrderEmail(admin: AdminClient, order: any) {
  * single atomic gate: only the caller that wins it deducts stock, clears the
  * cart and sends the confirmation email. Stock is deducted from the order's own
  * saved items, never from client-supplied data.
+ *
+ * An order the admin already cancelled stays cancelled: only the payment is recorded, so the admin
+ * can refund it. It takes no stock and sends no confirmation.
  */
 export async function markOrderPaid(admin: AdminClient, orderId: string, razorpayPaymentId: string) {
   const now = new Date().toISOString()
 
+  const payment = { payment_status: 'paid', razorpay_payment_id: razorpayPaymentId, paid_at: now, updated_at: now }
+
   const { data: updated, error } = await admin
     .from('orders')
-    .update({
-      payment_status: 'paid',
-      order_status: 'processing',
-      razorpay_payment_id: razorpayPaymentId,
-      paid_at: now,
-      updated_at: now,
-    })
+    .update({ ...payment, order_status: 'processing' })
     .eq('id', orderId)
     .in('payment_status', ['pending', 'failed'])
+    .neq('order_status', 'cancelled')
     .select('*')
 
   if (error) return { applied: false, error: error.message }
-  if (!updated || updated.length === 0) return { applied: false, alreadyPaid: true }
+  if (!updated || updated.length === 0) {
+    const { data: cancelled, error: cancelledError } = await admin
+      .from('orders')
+      .update(payment)
+      .eq('id', orderId)
+      .in('payment_status', ['pending', 'failed'])
+      .eq('order_status', 'cancelled')
+      .select('order_number')
+    if (cancelledError) return { applied: false, error: cancelledError.message }
+    if (!cancelled?.length) return { applied: false, alreadyPaid: true }
+    console.error(`[orderPayment] Cancelled order ${cancelled[0].order_number} was paid and needs a refund`)
+    return { applied: true }
+  }
 
   const order = updated[0]
 
@@ -118,7 +128,7 @@ export async function markOrderPaid(admin: AdminClient, orderId: string, razorpa
   }
 
   try {
-    await sendPaidOrderEmail(admin, order)
+    await sendPaidOrderEmails(admin, order)
   } catch (emailErr) {
     // Never let an email problem break payment confirmation
     console.error('[orderPayment] Failed to send confirmation email:', emailErr)

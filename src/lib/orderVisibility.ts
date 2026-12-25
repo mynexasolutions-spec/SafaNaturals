@@ -8,5 +8,5 @@
 export const REAL_ORDER_FILTER =
   'payment_method.ilike.*cash on delivery*,payment_status.in.(paid,refunded)'
 
-// Admin screens do NOT use this filter: the admin sees every order, with unpaid / failed online orders
-// tagged (see paymentTag). Revenue, counts and the customer's own order list use REAL_ORDER_FILTER.
+// The admin order list loads every order but shows unpaid / failed online ones only under their own filters
+// (see isUnpaidOnlineOrder). The dashboard, revenue, counts and the customer's order list use REAL_ORDER_FILTER.

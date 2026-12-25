@@ -11,7 +11,7 @@ interface CustomerListProps {
 }
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function CustomerList({ initialCustomers }: CustomerListProps) {
   const [customers, setCustomers] = useState(initialCustomers)

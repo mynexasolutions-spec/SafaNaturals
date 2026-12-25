@@ -169,7 +169,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                 </span>
               )}
               <span suppressHydrationWarning className="text-xs text-stone-400">
-                {new Date(review.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                {new Date(review.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
               </span>
             </div>
 
@@ -320,7 +320,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                     </button>
                   )}
                   <div suppressHydrationWarning className="text-xs text-stone-400 mt-1">
-                    {new Date(review.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                    {new Date(review.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
                   </div>
                 </td>
                 <td className="p-4 text-right">
@@ -412,7 +412,7 @@ export function ReviewList({ initialReviews }: { initialReviews: Review[] }) {
                   ))}
                 </div>
                 <p suppressHydrationWarning className="mt-1 text-xs text-stone-400">
-                  {new Date(viewing.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                  {new Date(viewing.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
                 </p>
               </div>
             </div>

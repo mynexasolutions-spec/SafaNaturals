@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { Eye, Search, Filter, AlertTriangle, Clock } from 'lucide-react'
-import { paymentTag, isOnlineOrder, PAYMENT_TAG_CLASSES } from '@/lib/paymentTag'
+import { paymentTag, isOnlineOrder, isUnpaidOnlineOrder, PAYMENT_TAG_CLASSES } from '@/lib/paymentTag'
 import { DeleteOrderButton } from './DeleteOrderButton'
 import { ViewToggle, useViewMode } from '@/components/admin/ViewToggle'
 
@@ -21,6 +21,8 @@ export function OrdersTable({ orders }: { orders: any[] }) {
   const [query, setQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
 
+  const unpaidCount = useMemo(() => orders.filter(isUnpaidOnlineOrder).length, [orders])
+
   const filteredOrders = useMemo(() => {
     const term = query.trim().toLowerCase()
 
@@ -29,6 +31,9 @@ export function OrdersTable({ orders }: { orders: any[] }) {
         if (order.payment_status !== 'failed') return false
       } else if (statusFilter === 'payment_incomplete') {
         if (!(isOnlineOrder(order) && order.payment_status === 'pending')) return false
+      } else if (isUnpaidOnlineOrder(order)) {
+        // Not a real order until it is paid: only listed under the two payment filters
+        return false
       } else if (statusFilter !== 'all' && order.order_status !== statusFilter) {
         return false
       }
@@ -74,7 +79,7 @@ export function OrdersTable({ orders }: { orders: any[] }) {
             {ORDER_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {status === 'all'
-                  ? 'All Statuses'
+                  ? 'All orders'
                   : status === 'payment_failed'
                     ? 'Payment failed'
                     : status === 'payment_incomplete'
@@ -89,6 +94,8 @@ export function OrdersTable({ orders }: { orders: any[] }) {
       <div className="flex items-center justify-between gap-3">
         <p className="text-xs text-stone-500">
           {filteredOrders.length} {filteredOrders.length === 1 ? 'order' : 'orders'}
+          {unpaidCount > 0 && !statusFilter.startsWith('payment_') &&
+            `. ${unpaidCount} unpaid online ${unpaidCount === 1 ? 'attempt is' : 'attempts are'} hidden, see the "Payment not completed" and "Payment failed" filters.`}
         </p>
         <ViewToggle view={view} onChange={setView} />
       </div>
@@ -110,7 +117,7 @@ export function OrdersTable({ orders }: { orders: any[] }) {
                       {order.order_number}
                     </Link>
                     <p suppressHydrationWarning className="text-xs text-stone-400">
-                      {new Date(order.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      {new Date(order.created_at).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })}
                     </p>
                   </div>
                   <span className="shrink-0 text-base font-bold text-stone-900">₹{order.total_amount}</span>
@@ -182,6 +189,7 @@ export function OrdersTable({ orders }: { orders: any[] }) {
                     </td>
                     <td className="px-6 py-4 text-stone-600">
                       {new Date(order.created_at).toLocaleDateString('en-IN', {
+                        timeZone: 'Asia/Kolkata',
                         day: 'numeric', month: 'short', year: 'numeric'
                       })}
                     </td>

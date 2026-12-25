@@ -58,3 +58,6 @@ next-env.d.ts
 # temporary testing folders
 .playwright-mcp/
 .playwright/
+
+# Razorpay key downloads (contain the live secret)
+rzp-key*.csv

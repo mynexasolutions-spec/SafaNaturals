@@ -24,6 +24,15 @@ export function OrderStatusManager({
   const [orderStatus, setOrderStatus] = useState(initialOrderStatus)
   const [paymentStatus, setPaymentStatus] = useState(initialPaymentStatus)
 
+  // A courier booking or sync can change the order elsewhere on this page: follow the saved values
+  const saved = `${initialOrderStatus}/${initialPaymentStatus}`
+  const [seen, setSeen] = useState(saved)
+  if (seen !== saved) {
+    setSeen(saved)
+    setOrderStatus(initialOrderStatus)
+    setPaymentStatus(initialPaymentStatus)
+  }
+
   const handleStatusChange = (type: 'order' | 'payment', value: string) => {
     setError(null)
     setSuccess(false)

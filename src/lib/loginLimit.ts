@@ -46,6 +46,7 @@ type RequestLimit = { action: string; perHour: number }
 
 // Generous on purpose: on mobile data many real customers share one network address
 export const SIGNUP_LIMIT: RequestLimit = { action: 'signup', perHour: 20 }
+export const OTP_LIMIT: RequestLimit = { action: 'otp', perHour: 20 }
 export const ORDER_LIMIT: RequestLimit = { action: 'order', perHour: 20 }
 export const MESSAGE_LIMIT: RequestLimit = { action: 'message', perHour: 10 }
 export const NEWSLETTER_LIMIT: RequestLimit = { action: 'newsletter', perHour: 20 }

@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 import { AlertTriangle, Calendar, CheckCircle2, MapPin, Navigation, Package, PackageCheck, Truck } from 'lucide-react'
-import type { ShipmentTracking } from '@/lib/ithink'
+import type { ShipmentTracking } from '@/lib/shiprocket'
 
 const STAGES = [
   { label: 'Booked', icon: Package },
@@ -10,13 +10,15 @@ const STAGES = [
   { label: 'Delivered', icon: CheckCircle2 },
 ] as const
 
-// iThink gives free-text courier statuses, so the stage is inferred from keywords.
+// Couriers send free-text statuses, so the stage is inferred from keywords.
 function stageOf(status: string): { stage: number; exception: boolean } {
   const s = status.toLowerCase()
   // Exceptions stop the progress bar where the problem happened
   if (/cancel/.test(s)) return { stage: 0, exception: true }
   if (/undeliver|not delivered|delivery failed|attempt/.test(s)) return { stage: 3, exception: true }
   if (/rto|return|lost|damag|failed/.test(s)) return { stage: 2, exception: true }
+  // "Pickup scheduled", "Out for pickup": not collected yet
+  if (/pickup|ready to ship/.test(s)) return { stage: 0, exception: false }
   if (/out for delivery|ofd/.test(s)) return { stage: 3, exception: false }
   if (/deliver/.test(s)) return { stage: 4, exception: false }
   if (/transit|reached|arrived|hub|dispatch|shipped|forward|depart|bagged|connected/.test(s)) return { stage: 2, exception: false }
@@ -52,7 +54,7 @@ export default function ShipmentTimeline({ tracking }: { tracking: ShipmentTrack
   const { stage, exception } = stageOf(tracking.currentStatus)
   const delivered = stage === 4 && !exception
 
-  // Before pickup iThink returns no scan list, only the current status; show that as the first entry.
+  // Before pickup Shiprocket returns no scan list, only the current status; show that as the first entry.
   const history: Scan[] =
     tracking.history.length > 0
       ? tracking.history
@@ -60,7 +62,7 @@ export default function ShipmentTimeline({ tracking }: { tracking: ShipmentTrack
         ? [{ status: tracking.currentStatus, location: tracking.lastLocation ?? '', dateTime: tracking.lastUpdate ?? '' }]
         : []
 
-  // Newest first when every date is readable, otherwise keep iThink's order
+  // Newest first when every date is readable, otherwise keep Shiprocket's order
   const dated = history.map((scan) => ({ scan, date: parseDate(scan.dateTime) }))
   const sortable = dated.length > 1 && dated.every((d) => d.date)
   const ordered = sortable ? [...dated].sort((a, b) => (b.date as Date).getTime() - (a.date as Date).getTime()) : dated

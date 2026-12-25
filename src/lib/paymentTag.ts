@@ -10,6 +10,11 @@ export function isOnlineOrder(order: Pick<PaymentLike, 'payment_method'>) {
   return !/cash on delivery/i.test(order.payment_method || '')
 }
 
+/** The customer closed the payment window or the payment failed: no money came in, so it is not a real order (yet). */
+export function isUnpaidOnlineOrder(order: PaymentLike) {
+  return isOnlineOrder(order) && (order.payment_status === 'pending' || order.payment_status === 'failed')
+}
+
 export function paymentTag(order: PaymentLike): { label: string; tone: 'green' | 'red' | 'amber' | 'stone' } {
   if (order.payment_status === 'paid') return { label: 'PAID', tone: 'green' }
   if (order.payment_status === 'failed') return { label: 'PAYMENT FAILED', tone: 'red' }

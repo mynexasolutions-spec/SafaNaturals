@@ -42,6 +42,7 @@ export async function getActiveReels(): Promise<Reel[]> {
 
 /** Every reel (active or not) for the admin page. */
 export async function getAllReels(): Promise<{ reels: Reel[]; tableMissing: boolean }> {
+  if (!(await isAdminAuthenticated())) return { reels: [], tableMissing: false }
   const adminSupabase = createAdminClient()
   const { data, error } = await adminSupabase
     .from('reels')

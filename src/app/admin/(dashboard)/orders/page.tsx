@@ -2,7 +2,7 @@ import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { fetchAll } from '@/lib/supabase/fetchAll'
 import { OrdersTable } from './_components/OrdersTable'
-import { syncOrderStatusesFromIthink } from '@/lib/ithink'
+import { syncOrderStatuses } from '@/lib/shiprocket'
 
 export const metadata = {
   title: 'Orders | Admin Dashboard',
@@ -20,7 +20,7 @@ export default async function AdminOrdersPage() {
   )
 
   // Refresh shipped/delivered status from the courier (throttled to once a minute)
-  const syncPatches = await syncOrderStatusesFromIthink(orders, 'admin:all')
+  const syncPatches = await syncOrderStatuses(orders, 'admin:all')
   for (const order of orders) Object.assign(order, syncPatches[order.id] || {})
 
   return (

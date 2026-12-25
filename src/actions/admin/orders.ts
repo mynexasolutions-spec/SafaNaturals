@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
 import { returnStock, takeStock, type StockLine } from '@/lib/stock'
-import { cancelIthinkShipment, isIthinkConfigured } from '@/lib/ithink'
+import { CANCELLED_SHIPMENT, cancelShipment, hasLiveShipment } from '@/lib/shiprocket'
 
 const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
 const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded']
@@ -56,25 +56,19 @@ export async function updateOrderStatus(
     return { success: false, error: 'Order not found.' }
   }
 
-  // Cancelling an order that already has a courier booking: cancel it with iThink FIRST.
-  // If iThink refuses (e.g. the parcel is already in transit) the order stays as it is, so we
+  // Cancelling an order that already has a courier booking: cancel it with Shiprocket FIRST.
+  // If that is refused (e.g. the parcel is already in transit) the order stays as it is, so we
   // never end up with a cancelled order whose parcel is still on its way to the customer.
-  let cancelledWithIthink = false
-  if (
-    status === 'cancelled' &&
-    current.order_status !== 'cancelled' &&
-    current.awb_number &&
-    current.shipment_status === 'created' &&
-    isIthinkConfigured()
-  ) {
-    const cancelResult = await cancelIthinkShipment(current.awb_number)
+  let shipmentCancelled = false
+  if (status === 'cancelled' && current.order_status !== 'cancelled') {
+    const cancelResult = await cancelShipment(current)
     if (!cancelResult.ok) {
       return {
         success: false,
-        error: `iThink did not cancel the shipment (${cancelResult.error}). The order was NOT cancelled.`
+        error: `The shipment was not cancelled: ${cancelResult.error}. The order was NOT cancelled.`
       }
     }
-    cancelledWithIthink = true
+    shipmentCancelled = cancelResult.cancelled
   }
 
   const updateData: any = {
@@ -92,7 +86,7 @@ export async function updateOrderStatus(
     updateData.cancelled_at = null
   } else if (status === 'cancelled') {
     updateData.cancelled_at = now
-    if (cancelledWithIthink) updateData.shipment_status = 'cancelled'
+    if (shipmentCancelled) Object.assign(updateData, CANCELLED_SHIPMENT)
   } else {
     updateData.shipped_at = null
     updateData.delivered_at = null
@@ -109,9 +103,15 @@ export async function updateOrderStatus(
     return { success: false, error: 'There is not enough stock to reopen this order. Add stock first.' }
   }
 
-  // Only if the status is still the one we read, so two clicks can never move the stock twice
+  // Only if both statuses are still the ones we read, so two clicks (or a payment coming in) can never move the stock twice
   const save = (data: Record<string, unknown>) =>
-    adminClient.from('orders').update(data).eq('id', orderId).eq('order_status', current.order_status).select('id')
+    adminClient
+      .from('orders')
+      .update(data)
+      .eq('id', orderId)
+      .eq('order_status', current.order_status)
+      .eq('payment_status', current.payment_status)
+      .select('id')
 
   let { data: saved, error } = await save(updateData)
   if (isMissingColumnError(error)) ({ data: saved, error } = await save({ order_status: status, updated_at: now }))
@@ -134,7 +134,10 @@ export async function updateOrderStatus(
   }
 }
 
-export async function updatePaymentStatus(orderId: string, status: string) {
+export async function updatePaymentStatus(
+  orderId: string,
+  status: string
+): Promise<{ success: boolean; error?: string; warning?: string }> {
   if (!(await isAdminAuthenticated())) {
     return { success: false, error: UNAUTHORIZED_ERROR }
   }
@@ -148,7 +151,7 @@ export async function updatePaymentStatus(orderId: string, status: string) {
 
   const { data: current } = await adminClient
     .from('orders')
-    .select('*')
+    .select('*, order_items (variant_id, quantity)')
     .eq('id', orderId)
     .maybeSingle()
 
@@ -167,26 +170,47 @@ export async function updatePaymentStatus(orderId: string, status: string) {
     updateData.paid_at = null
   }
 
-  let { error } = await adminClient
-    .from('orders')
-    .update(updateData)
-    .eq('id', orderId)
+  // An online order holds stock only once it is paid, so marking it paid (or unpaid) by hand moves the stock too.
+  // A cancelled order holds none.
+  const lines: StockLine[] = current.order_items || []
+  const active = current.order_status !== 'cancelled'
+  const heldStock = active && tookStock(current)
+  const holdsStock = active && tookStock({ ...current, payment_status: status })
+  const taking = holdsStock && !heldStock
 
-  if (isMissingColumnError(error)) {
-    const retry = await adminClient
-      .from('orders')
-      .update({ payment_status: status, updated_at: now })
-      .eq('id', orderId)
-    error = retry.error
+  if (taking && !(await takeStock(adminClient, lines))) {
+    return { success: false, error: 'There is not enough stock for this order. Add stock first, then change the payment status.' }
   }
+
+  // Only if both statuses are still the ones we read: the payment may be confirmed by Razorpay at this very moment
+  const save = (data: Record<string, unknown>) =>
+    adminClient
+      .from('orders')
+      .update(data)
+      .eq('id', orderId)
+      .eq('order_status', current.order_status)
+      .eq('payment_status', current.payment_status)
+      .select('id')
+
+  let { data: saved, error } = await save(updateData)
+  if (isMissingColumnError(error)) ({ data: saved, error } = await save({ payment_status: status, updated_at: now }))
+
+  if ((error || !saved?.length) && taking) await returnStock(adminClient, lines)
 
   if (error) {
     console.error('Failed to update payment status:', error)
     return { success: false, error: error.message }
   }
 
+  if (!saved?.length) return { success: false, error: 'This order was just changed somewhere else. Please refresh the page.' }
+
+  const failed = heldStock && !holdsStock ? (await returnStock(adminClient, lines)).failed : 0
+
   revalidateOrderConsumers(orderId)
-  return { success: true }
+  return {
+    success: true,
+    ...(failed ? { warning: `The status was saved, but ${failed} pack(s) could not be added back to stock. Please adjust the stock by hand.` } : {}),
+  }
 }
 
 // ─────────────────────────── Delete an order ───────────────────────────
@@ -199,6 +223,7 @@ type DeletableOrder = {
   payment_method: string | null
   total_amount: number | string
   awb_number: string | null
+  shipment_id: string | null
   shipment_status: string | null
   shipping_address: { full_name?: string } | null
   order_items: { product_name: string; variant_name: string; quantity: number; variant_id: string | null }[] | null
@@ -217,8 +242,7 @@ function describeDeletion(order: DeletableOrder) {
   // Cancelling already gave the packs back
   const stockDeducted = order.order_status !== 'cancelled' && tookStock(order)
 
-  const hasActiveShipment =
-    !!order.awb_number && order.shipment_status === 'created' && order.order_status !== 'cancelled'
+  const hasActiveShipment = hasLiveShipment(order) && order.order_status !== 'cancelled'
 
   const items = order.order_items || []
   return {
@@ -233,7 +257,7 @@ function describeDeletion(order: DeletableOrder) {
     units: items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0),
     stockDeducted,
     blockedReason: hasActiveShipment
-      ? `This order has an active courier shipment (AWB ${order.awb_number}). Cancel the order first (that cancels the shipment), then delete it.`
+      ? `This order has an active courier shipment${order.awb_number ? ` (AWB ${order.awb_number})` : ' on Shiprocket'}. Cancel the order first (that cancels the shipment), then delete it.`
       : null,
   }
 }
@@ -265,8 +289,15 @@ export async function deleteOrder(
   const info = describeDeletion(order)
   if (info.blockedReason) return { success: false, error: info.blockedReason }
 
-  // Only if the status is still the one we read: cancelling in another tab may have returned the stock already
-  const { data: deleted, error } = await admin.from('orders').delete().eq('id', orderId).eq('order_status', order.order_status).select('id')
+  // Only if both statuses are still the ones we read: cancelling in another tab may have returned the stock
+  // already, or the customer may just have paid
+  const { data: deleted, error } = await admin
+    .from('orders')
+    .delete()
+    .eq('id', orderId)
+    .eq('order_status', order.order_status)
+    .eq('payment_status', order.payment_status)
+    .select('id')
   if (error) {
     console.error('Failed to delete order:', error)
     return { success: false, error: error.message }

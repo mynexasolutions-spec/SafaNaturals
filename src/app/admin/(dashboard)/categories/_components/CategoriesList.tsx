@@ -26,7 +26,7 @@ type ProductsFilter = 'all' | 'with' | 'empty'
 type SortKey = 'newest' | 'oldest' | 'name' | 'most' | 'fewest'
 
 const formatDate = (iso: string) =>
-  new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })
+  new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function CategoriesList({ categories }: { categories: CategoryItem[] }) {
   const router = useRouter()

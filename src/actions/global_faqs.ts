@@ -185,6 +185,7 @@ export async function setGlobalFaqActive(id: string, isActive: boolean) {
 
 /** How many products currently pull in the global FAQs. */
 export async function getGlobalFaqUsage(): Promise<{ using: number; total: number }> {
+  if (!(await isAdminAuthenticated())) return { using: 0, total: 0 }
   const supabase = createAdminClient()
   const [{ count: total }, { count: using }] = await Promise.all([
     supabase.from('products').select('id', { count: 'exact', head: true }),

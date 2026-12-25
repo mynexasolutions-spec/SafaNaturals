@@ -1,5 +1,6 @@
 'use client'
 
+import { ADDRESS_TOO_SHORT, isAddressTooShort } from '@/lib/addressRules'
 import { useSite, useT } from '@/contexts/SiteContext'
 import React, { useState } from 'react'
 import { ONLINE_PAYMENT_ENABLED } from '@/lib/paymentConfig'
@@ -218,9 +219,9 @@ export function CheckoutClient({
         return
       }
 
-      // 3. Street Address: Minimum 6 characters
-      if (formData.address_line_1.trim().length < 6) {
-        setError('Please enter a complete street address (House/Flat No., Building & Street - minimum 6 characters).')
+      // 3. Street Address: long enough for the courier
+      if (isAddressTooShort(formData.address_line_1, formData.address_line_2)) {
+        setError(ADDRESS_TOO_SHORT)
         return
       }
 

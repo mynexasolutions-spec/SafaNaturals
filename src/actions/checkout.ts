@@ -10,7 +10,8 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import Razorpay from 'razorpay'
 import crypto from 'crypto'
-import { sendOrderConfirmationEmail } from '@/lib/brevo'
+import { sendOrderEmails } from '@/lib/orderNotifications'
+import { ADDRESS_TOO_SHORT, isAddressTooShort } from '@/lib/addressRules'
 import { markOrderPaid, markOrderFailed, expectedAmountPaise } from '@/lib/orderPayment'
 import { createReceiptToken } from '@/lib/receiptToken'
 import { takeStock } from '@/lib/stock'
@@ -93,6 +94,10 @@ export async function createOrder(
         return { success: false, error: 'Invalid shipping address selected.' }
       }
 
+      if (isAddressTooShort(address.address_line_1, address.address_line_2)) {
+        return { success: false, error: ADDRESS_TOO_SHORT }
+      }
+
       shippingAddressSnapshot = {
         full_name: address.full_name,
         phone: address.phone,
@@ -128,13 +133,10 @@ export async function createOrder(
         }
       }
 
-      // 3. Street Address validation: Minimum 6 characters
+      // 3. Street Address validation: long enough for the courier
       const trimmedAddress1 = (addressInput.address_line_1 || '').trim()
-      if (trimmedAddress1.length < 6) {
-        return { 
-          success: false, 
-          error: 'Please enter a complete street address (House/Flat No., Building & Street - minimum 6 characters).' 
-        }
+      if (isAddressTooShort(trimmedAddress1, addressInput.address_line_2)) {
+        return { success: false, error: ADDRESS_TOO_SHORT }
       }
 
       // 4. PIN code validation
@@ -274,6 +276,11 @@ export async function createOrder(
 
     const total_amount = subtotal - discount_amount + shipping_cost
 
+    // Razorpay does not accept less than 1 rupee, e.g. after a 100% coupon
+    if (paymentMethod === 'RAZORPAY' && total_amount < 1) {
+      return { success: false, error: 'There is nothing to pay online for this order. Please select Cash on Delivery (COD) to place it.' }
+    }
+
     if (await tooManyRequests(ORDER_LIMIT)) {
       return { success: false, error: 'Too many orders were placed from your network. Please try again in an hour or contact us.' }
     }
@@ -351,15 +358,20 @@ export async function createOrder(
           currency: 'INR',
           receipt: order.id,
           payment_capture: 1,
+          // Lets the webhook find the order even without the saved Razorpay order id
+          notes: { internal_order_id: order.id, order_number: order.order_number },
         }
 
         const rzpOrder = await razorpayInstance.orders.create(options)
 
         // Save razorpay_order_id immediately so webhook and callbacks can match it reliably
-        await adminClient
+        const { error: linkError } = await adminClient
           .from('orders')
           .update({ razorpay_order_id: rzpOrder.id })
           .eq('id', order.id)
+
+        // Never open the payment window for an order we could not match the payment to
+        if (linkError) throw new Error(`Could not save the Razorpay order id: ${linkError.message}`)
 
         return {
           success: true,
@@ -398,40 +410,33 @@ export async function createOrder(
       console.warn('Could not clear guest cart cookie:', e)
     }
 
-    // 10. Send Brevo Confirmation Email for COD Order
-    const recipientEmail = shippingAddressSnapshot?.email || user?.email
-    if (recipientEmail) {
-      try {
-        await sendOrderConfirmationEmail({
-          orderNumber: order.order_number,
-          customerName: shippingAddressSnapshot?.full_name || 'Valued Customer',
-          customerEmail: recipientEmail,
-          customerPhone: shippingAddressSnapshot?.phone,
-          shippingAddress: shippingAddressSnapshot || {
-            address_line_1: '',
-            city: '',
-            state: '',
-            postal_code: '',
-          },
-          items: orderItemsToInsert.map(item => ({
-            product_name: item.product_name,
-            variant_name: item.variant_name,
-            quantity: item.quantity,
-            price_at_purchase: item.price_at_purchase,
-            line_total: item.line_total,
-          })),
-          subtotal,
-          discountAmount: discount_amount,
-          couponCode,
-          shippingCost: shipping_cost,
-          totalAmount: total_amount,
-          paymentMethod: 'Cash on Delivery (COD)',
-          paymentStatus: 'pending',
-        })
-      } catch (emailErr) {
-        console.error('Failed to send COD confirmation email:', emailErr)
-      }
-    }
+    // 10. Emails for the customer and the shop
+    await sendOrderEmails(order.id, {
+      orderNumber: order.order_number,
+      customerName: shippingAddressSnapshot?.full_name || 'Valued Customer',
+      customerEmail: shippingAddressSnapshot?.email || user?.email,
+      customerPhone: shippingAddressSnapshot?.phone,
+      shippingAddress: shippingAddressSnapshot || {
+        address_line_1: '',
+        city: '',
+        state: '',
+        postal_code: '',
+      },
+      items: orderItemsToInsert.map(item => ({
+        product_name: item.product_name,
+        variant_name: item.variant_name,
+        quantity: item.quantity,
+        price_at_purchase: item.price_at_purchase,
+        line_total: item.line_total,
+      })),
+      subtotal,
+      discountAmount: discount_amount,
+      couponCode,
+      shippingCost: shipping_cost,
+      totalAmount: total_amount,
+      paymentMethod: 'Cash on Delivery (COD)',
+      paymentStatus: 'pending',
+    })
 
     revalidatePath('/cart')
     revalidatePath('/checkout')

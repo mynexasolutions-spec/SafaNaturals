@@ -4,8 +4,8 @@ import { useEffect, useState, useTransition } from 'react'
 import { Route, X, Copy, Check, ExternalLink, RefreshCw, AlertCircle } from 'lucide-react'
 import { trackOrderShipmentAction } from '@/actions/shipments'
 import ShipmentTimeline from '@/components/shipping/ShipmentTimeline'
-import type { ShipmentTracking } from '@/lib/ithink'
-import { ithinkTrackingUrl } from '@/lib/trackingLinks'
+import type { ShipmentTracking } from '@/lib/shiprocket'
+import { shiprocketTrackingUrl } from '@/lib/trackingLinks'
 
 function TrackingSkeleton() {
   return (
@@ -92,7 +92,7 @@ export default function TrackShipmentModal({
     setTimeout(() => setCopied(false), 1600)
   }
 
-  // Two equal-height buttons: a filled primary "Track" and an outlined "Open on iThink"
+  // Two equal-height buttons: a filled primary "Track" and an outlined "Open on Shiprocket"
   const base =
     'inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] px-4 text-xs font-bold transition-all cursor-pointer active:scale-[0.98]'
   const primaryClass =
@@ -111,9 +111,9 @@ export default function TrackShipmentModal({
           <Route className="h-3.5 w-3.5" />
           {variant === 'admin' ? 'Track Parcel' : 'Track Shipment'}
         </button>
-        <a href={ithinkTrackingUrl(awb)} target="_blank" rel="noopener noreferrer" className={secondaryClass}>
+        <a href={shiprocketTrackingUrl(awb)} target="_blank" rel="noopener noreferrer" className={secondaryClass}>
           <ExternalLink className="h-3.5 w-3.5" />
-          Open on iThink
+          Open on Shiprocket
         </a>
       </div>
 
@@ -196,12 +196,12 @@ export default function TrackShipmentModal({
                 {pending ? 'Refreshing...' : 'Refresh'}
               </button>
               <a
-                href={ithinkTrackingUrl(awb)}
+                href={shiprocketTrackingUrl(awb)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-stone-500 transition-colors hover:text-gold-text"
               >
-                Open on iThink
+                Open on Shiprocket
                 <ExternalLink className="h-3.5 w-3.5" />
               </a>
             </div>

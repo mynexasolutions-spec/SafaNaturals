@@ -225,7 +225,7 @@ function LoginForm() {
     })
   }
 
-  // 3. Signup. The email code step comes back when NEXT_PUBLIC_EMAIL_OTP is switched on.
+  // 3. Signup. The email code step runs when NEXT_PUBLIC_EMAIL_OTP is switched on.
   const handleSignup = (e: React.FormEvent) => {
     e.preventDefault()
     if (EMAIL_OTP_ENABLED) return sendSignupCode()

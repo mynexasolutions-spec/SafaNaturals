@@ -2,8 +2,9 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { Truck, Check, CheckCircle2, AlertCircle, Box, Loader2, RotateCcw, Copy } from 'lucide-react'
-import { createShipmentAction } from '@/actions/shipments'
+import { Truck, Check, CheckCircle2, AlertCircle, Box, Loader2, RotateCcw, Copy, FileText, CalendarClock } from 'lucide-react'
+import { createShipmentAction, getShippingLabelAction, schedulePickupAction } from '@/actions/shipments'
+import type { ShipmentData } from '@/lib/shiprocket'
 import TrackShipmentModal from '@/components/shipping/TrackShipmentModal'
 
 type Parcel = { weight_kg: number; length_cm: number; width_cm: number; height_cm: number }
@@ -16,12 +17,16 @@ type Props = {
   courierName: string | null
   shipmentError: string | null
   booked: Parcel | null
+  details: ShipmentData
   configured: boolean
   blockedReason: string | null
 }
 
 const FIELD =
   'w-full rounded-lg border border-stone-200 bg-stone-50 px-3 py-2 pr-9 text-sm text-stone-900 focus:border-leaf focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20'
+
+const SECONDARY =
+  'flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-stone-200 bg-white px-4 text-sm font-semibold text-stone-700 transition hover:bg-stone-50 disabled:opacity-60 cursor-pointer'
 
 function DimensionInput({
   label,
@@ -57,6 +62,7 @@ export function ShipmentPanel({
   courierName,
   shipmentError,
   booked,
+  details,
   configured,
   blockedReason,
 }: Props) {
@@ -87,7 +93,33 @@ export function ShipmentPanel({
         setMessage({ error: result.error })
       } else {
         setMessage({ success: `Shipment created. AWB ${result.waybill}` })
-        router.refresh()
+      }
+      router.refresh()
+    })
+  }
+
+  const handlePickup = () => {
+    setMessage(null)
+    startTransition(async () => {
+      const result = await schedulePickupAction(orderId)
+      if ('error' in result) setMessage({ error: result.error })
+      router.refresh()
+    })
+  }
+
+  const handleLabel = () => {
+    setMessage(null)
+    // Opened right on the click, otherwise the browser blocks it as a popup
+    const tab = window.open('', '_blank')
+    startTransition(async () => {
+      const result = await getShippingLabelAction(orderId)
+      if ('error' in result) {
+        tab?.close()
+        setMessage({ error: result.error })
+      } else if (tab) {
+        tab.location.href = result.url
+      } else {
+        window.location.href = result.url
       }
     })
   }
@@ -140,6 +172,38 @@ export function ShipmentPanel({
               </span>
             </div>
           )}
+          {details.courier_status && (
+            <div className="flex justify-between gap-3 text-stone-600">
+              <span>Courier status</span>
+              <span className="text-right font-medium text-stone-900">{details.courier_status}</span>
+            </div>
+          )}
+          {details.pickup_scheduled ? (
+            <div className="flex justify-between gap-3 text-stone-600">
+              <span>Pickup</span>
+              <span className="text-right font-medium text-stone-900">{details.pickup_date || 'Scheduled'}</span>
+            </div>
+          ) : (
+            details.pickup_error && (
+              <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                <p>Pickup is not scheduled: {details.pickup_error}</p>
+                <button type="button" onClick={handlePickup} disabled={pending} className={SECONDARY}>
+                  <CalendarClock className="h-4 w-4" />
+                  Schedule pickup
+                </button>
+              </div>
+            )
+          )}
+          {message?.error && (
+            <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs font-medium text-red-700">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{message.error}</span>
+            </div>
+          )}
+          <button type="button" onClick={handleLabel} disabled={pending} className={SECONDARY}>
+            {pending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+            Download label
+          </button>
           <div className="pt-2">
             <TrackShipmentModal orderId={orderId} awb={awbNumber} variant="admin" />
           </div>
@@ -155,8 +219,8 @@ export function ShipmentPanel({
         <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>
-            iThink Logistics is not configured yet. Add <code>ITHINK_ACCESS_TOKEN</code>, <code>ITHINK_SECRET_KEY</code>{' '}
-            and <code>ITHINK_PICKUP_ADDRESS_ID</code> to the environment variables.
+            Shiprocket is not configured yet. Add <code>SHIPROCKET_MAIL</code>, <code>SHIPROCKET_SECRET</code> and{' '}
+            <code>SHIPROCKET_PICKUP_LOCATION</code> to the environment variables.
           </span>
         </div>
       </div>
@@ -180,10 +244,19 @@ export function ShipmentPanel({
       {heading}
 
       <div className="space-y-4">
-        {shipmentStatus === 'failed' && shipmentError && (
+        {shipmentStatus === 'cancelled' && (
+          <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <span>The last shipment was cancelled. You can book a new one below.</span>
+          </div>
+        )}
+        {shipmentStatus === 'failed' && shipmentError && !message?.error && (
           <div className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>Last attempt failed: {shipmentError}</span>
+            <span>
+              Last attempt failed: {shipmentError}
+              {details.order_id && ' The order is already on Shiprocket; a retry only assigns the courier.'}
+            </span>
           </div>
         )}
         {message?.error && (
@@ -236,7 +309,7 @@ export function ShipmentPanel({
           {pending ? 'Generating AWB...' : shipmentStatus === 'failed' ? 'Retry shipment' : 'Create shipment'}
         </button>
         <p className="text-center text-[11px] text-stone-400">
-          The courier is assigned by iThink using the Courier Priority set in your iThink dashboard.
+          Shiprocket picks the courier using the courier priority set in your dashboard. The charge is taken from your Shiprocket wallet.
         </p>
       </div>
     </div>
