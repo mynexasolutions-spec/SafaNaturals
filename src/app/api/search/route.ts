@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
-import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
+import { FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
 
 // Hindi names shoppers may type
 const SYNONYM_MAP: Record<string, string[]> = {
@@ -18,7 +18,9 @@ export async function GET(request: Request) {
       return NextResponse.json({ results: [] })
     }
 
-    const qLower = rawQuery.toLowerCase()
+    // , ( ) % * have a meaning in the database filter syntax
+    const qLower = rawQuery.toLowerCase().slice(0, 60).replace(/[,()%*\\"]/g, ' ').trim()
+    if (!qLower) return NextResponse.json({ results: [] })
 
     // Expand search terms with bilingual synonyms
     const termsToMatch = new Set<string>([qLower])
@@ -53,7 +55,7 @@ export async function GET(request: Request) {
         })
     }
 
-    // Try Supabase with a strict 1-second timeout so it never blocks or slows down
+    // Try Supabase with a timeout, so a slow database never leaves the search box waiting
     const fetchFromSupabase = async () => {
       const supabase = await createClient()
       const orClauses = Array.from(termsToMatch)
@@ -95,7 +97,7 @@ export async function GET(request: Request) {
       return null
     }
 
-    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 1000))
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000))
     const dbResults = await Promise.race([fetchFromSupabase().catch(() => null), timeout])
 
     if (dbResults && dbResults.length > 0) {

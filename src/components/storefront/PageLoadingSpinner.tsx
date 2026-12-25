@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { ASSETS } from '@/constants/assets'
+import { useSite } from '@/contexts/SiteContext'
 
 interface PageLoadingSpinnerProps {
   message?: string
@@ -9,9 +9,10 @@ interface PageLoadingSpinnerProps {
 }
 
 export function PageLoadingSpinner({
-  message = 'Premium Edible Seeds',
+  message,
   className = '',
 }: PageLoadingSpinnerProps) {
+  const { brand } = useSite()
   return (
     <div
       className={`flex flex-col items-center justify-center text-center select-none ${className}`}
@@ -56,8 +57,8 @@ export function PageLoadingSpinner({
 
         {/* Full brand logo. `sizes` matches the navbar logo so the cached file is reused. */}
         <Image
-          src={ASSETS.logoDark}
-          alt="SAFA NATURALS"
+          src={brand.logoImage}
+          alt={brand.siteName}
           width={960}
           height={234}
           sizes="230px"
@@ -69,7 +70,7 @@ export function PageLoadingSpinner({
       {/* ── Tagline Beneath Logo ── */}
       <div className="mt-4 sm:mt-5 space-y-1">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-          {message}
+          {message ?? brand.tagline}
         </p>
 
         {/* 3 Animated Micro-Dots */}

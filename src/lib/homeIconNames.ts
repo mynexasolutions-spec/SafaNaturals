@@ -96,6 +96,8 @@ export const HOME_ICON_NAMES = [
   'Megaphone',
   'Camera',
   'BookOpen',
+  'ScanSearch',
+  'RotateCcw',
 ] as const
 
 export type HomeIconName = (typeof HOME_ICON_NAMES)[number]

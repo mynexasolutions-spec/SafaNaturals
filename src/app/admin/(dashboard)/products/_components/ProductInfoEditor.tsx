@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { Plus, Trash2, Save, GripVertical } from 'lucide-react'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { saveProductInformation } from '@/actions/products'
 
 interface InfoItem {
@@ -23,6 +24,18 @@ export default function ProductInfoEditor({
       ? initialItems
       : [{ label: '', value: '', display_order: 0 }]
   )
+  usePreviewDraft({
+    rows: {
+      products: [
+        {
+          id: productId,
+          product_information: items
+            .map((item, i) => ({ id: item.id ?? `new-${i}`, label: item.label, value: item.value, display_order: i }))
+            .filter((item) => item.label.trim() && item.value.trim()),
+        },
+      ],
+    },
+  })
   const [isPending, startTransition] = useTransition()
   const [message, setMessage] = useState<{
     type: 'success' | 'error'
@@ -104,7 +117,7 @@ export default function ProductInfoEditor({
         {items.map((item, index) => (
           <div key={index} className="flex items-start gap-2">
             <GripVertical className="mt-2.5 hidden h-4 w-4 shrink-0 text-stone-300 sm:block" />
-            <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 @lg:grid-cols-2">
             <input
               type="text"
               maxLength={100}

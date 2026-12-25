@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
+import { NEWSLETTER_LIMIT, tooManyRequests } from '@/lib/loginLimit'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 
 const LEGACY_SUBSCRIBER_NAME = 'Purity Club Subscriber'
@@ -39,6 +40,7 @@ export async function subscribeNewsletter(email: string) {
   if (!isSupabaseConfigured) return { success: false, error: NOT_LIVE_YET.newsletter }
 
   try {
+    if (await tooManyRequests(NEWSLETTER_LIMIT)) return { success: false, error: 'Too many requests from your network. Please try again in an hour.' }
     const supabase = createAdminClient()
 
     const { error } = await supabase

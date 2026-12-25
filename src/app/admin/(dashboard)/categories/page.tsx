@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
@@ -11,13 +12,14 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function CategoriesPage() {
+  await requireAdmin()
   const supabase = createAdminClient()
 
   const { data: categories } = await supabase
     .from('categories')
     .select('*')
-    .not('slug', 'like', '__system_%')
-    .order('created_at', { ascending: false })
+    .order('display_order')
+    .order('name')
 
   // How many products each category holds
   const { data: productRows } = await supabase.from('products').select('category_id')

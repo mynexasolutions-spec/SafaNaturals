@@ -3,10 +3,13 @@
 import { SITE_URL } from '@/lib/seo'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
-import { createClient } from '@/lib/supabase/server'
-import { hashPassword, verifyPassword, setUserSession, clearUserSession, getAuthUser, AuthUser } from '@/lib/userAuth'
+import { hashPassword, verifyPassword } from '@/lib/password'
+import { setUserSession, clearUserSession } from '@/lib/userAuth'
+import { getCurrentAdmin, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
+import { ADMIN_COOKIE, ADMIN_SESSION_SECONDS, createAdminToken } from '@/lib/adminSession'
+import { clearLoginFailures, loginBlocked, recordLoginFailure, SIGNUP_LIMIT, tooManyRequests } from '@/lib/loginLimit'
+import { EMAIL_OTP_ENABLED, MIN_PASSWORD_LENGTH } from '@/lib/authConfig'
 import { sendSignupOtpEmail, sendLoginOtpEmail, sendPasswordResetEmail } from '@/lib/brevo'
-import { createAdminSessionValue } from '@/lib/adminSession'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
@@ -66,6 +69,8 @@ async function mergeGuestCart(userId: string) {
 const OTP_TTL_MS = 10 * 60 * 1000 // OTP valid for 10 minutes
 const OTP_RESEND_COOLDOWN_SEC = 60 // resend allowed 60s after the last send
 const OTP_MAX_ATTEMPTS = 5
+const TOO_MANY_ATTEMPTS = 'Too many failed attempts. Please wait 15 minutes and try again.'
+const OTP_OFF: AuthResult = { error: 'Email codes are not available yet. Please use your password.' }
 
 function generateOtp() {
   return crypto.randomInt(100000, 1000000).toString()
@@ -78,7 +83,7 @@ function resendWaitSeconds(createdAt?: string | null) {
 }
 
 function safeRedirectPath(path: string | null | undefined) {
-  return path && path.startsWith('/') && !path.startsWith('//') ? path : '/'
+  return path && /^\/(?![/\\])/.test(path) ? path : '/'
 }
 
 function getSiteUrl() {
@@ -92,14 +97,14 @@ async function findAccountByEmail(email: string) {
   const { data: userRecord } = await adminClient
     .from('users')
     .select('id, full_name, email, role, is_active')
-    .ilike('email', email)
+    .eq('email', email)
     .maybeSingle()
   if (userRecord) return userRecord
 
   const { data: profileRecord } = await adminClient
     .from('profiles')
     .select('id, full_name, email, role, is_active')
-    .ilike('email', email)
+    .eq('email', email)
     .maybeSingle()
   return profileRecord
 }
@@ -115,66 +120,80 @@ export async function customerPasswordLogin(
 
   const email = (formData.get('email') as string)?.trim().toLowerCase()
   const password = formData.get('password') as string
-  const redirectTo = (formData.get('redirectTo') as string) || '/'
+  const redirectTo = safeRedirectPath(formData.get('redirectTo') as string)
 
   if (!email || !password) {
     return { error: 'Email and password are required.' }
   }
 
-  const adminClient = createAdminClient()
+  if (await loginBlocked('customer', email)) return { error: TOO_MANY_ATTEMPTS }
 
-  // 1. Look up user in `users` table
-  let foundUser: any = null
-  const { data: userRecord } = await adminClient
+  const { data: user, error } = await createAdminClient()
     .from('users')
-    .select('id, full_name, email, password_hash, role, is_active')
-    .ilike('email', email)
+    .select('id, full_name, email, phone, password_hash, role, is_active')
+    .eq('email', email)
     .maybeSingle()
 
-  if (userRecord) {
-    foundUser = userRecord
-  } else {
-    // Fallback: check `profiles` table
-    const { data: profileRecord } = await adminClient
-      .from('profiles')
-      .select('id, full_name, email, password_hash, role, is_active')
-      .ilike('email', email)
-      .maybeSingle()
-
-    if (profileRecord) {
-      foundUser = profileRecord
-    }
+  if (error) {
+    console.error('Customer login failed:', error.message)
+    return { error: 'We could not sign you in right now. Please try again.' }
   }
 
-  // 2. If user not found in DB
-  if (!foundUser) {
-    return { error: 'No account found with this email address. Please register.' }
+  // One message for every case, so nobody can find out which emails have an account
+  if (!user || user.role !== 'customer' || !(await verifyPassword(password, user.password_hash))) {
+    await recordLoginFailure('customer', email)
+    return { error: 'Incorrect email or password.' }
   }
 
-  if (foundUser.is_active === false) {
+  if (user.is_active === false) {
     return { error: 'This account has been deactivated. Please contact support.' }
   }
 
-  // 3. Verify password
-  let isValidPassword = false
-  if (foundUser.password_hash) {
-    isValidPassword = verifyPassword(password, foundUser.password_hash)
+  await clearLoginFailures('customer', email)
+  await setUserSession(user)
+  await mergeGuestCart(user.id)
+
+  revalidatePath('/', 'layout')
+  redirect(redirectTo)
+}
+
+// =============================================================
+// 2b. SIGN UP WITH NAME, EMAIL AND PASSWORD
+//     Used until email codes are switched on (see lib/authConfig.ts)
+// =============================================================
+export async function customerSignup(_prevState: AuthResult, formData: FormData): Promise<AuthResult> {
+  if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
+  if (EMAIL_OTP_ENABLED) return { error: 'Please verify your email address to create an account.' }
+
+  const fullName = ((formData.get('full_name') as string) || '').trim().slice(0, 120)
+  const email = ((formData.get('email') as string) || '').trim().toLowerCase()
+  const password = (formData.get('password') as string) || ''
+  const redirectTo = safeRedirectPath(formData.get('redirectTo') as string)
+
+  if (fullName.length < 2) return { error: 'Please enter your full name (at least 2 characters).' }
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: 'Please enter a valid email address.' }
+  if (password.length < MIN_PASSWORD_LENGTH || password.length > 200) {
+    return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.` }
   }
 
-  if (!isValidPassword) {
-    return { error: 'Incorrect password. Please try again.' }
+  const taken = { error: 'An account with this email already exists. Please sign in.' }
+  if (email === process.env.ADMIN_EMAIL?.trim().toLowerCase()) return taken
+  if (await tooManyRequests(SIGNUP_LIMIT)) return { error: 'Too many requests from your network. Please try again in an hour.' }
+
+  const adminClient = createAdminClient()
+  const row = { full_name: fullName, email, password_hash: await hashPassword(password), role: 'customer', phone: '', is_active: true }
+  const { data: user, error } = await adminClient.from('users').insert(row).select('id').single()
+  if (error || !user) {
+    if (error?.code === '23505') return taken
+    console.error('Customer signup failed:', error?.message)
+    return { error: 'Could not create your account. Please try again.' }
   }
 
-  // 4. Set direct session cookie
-  const authUser: AuthUser = {
-    id: foundUser.id,
-    email: foundUser.email,
-    full_name: foundUser.full_name || 'Customer',
-    role: foundUser.role || 'customer',
-  }
+  // `profiles` holds the public details (names on reviews, customer list); the password stays in `users`
+  await adminClient.from('profiles').upsert({ id: user.id, full_name: fullName, email, role: 'customer', phone: '', is_active: true })
 
-  await setUserSession(authUser)
-  await mergeGuestCart(foundUser.id)
+  await setUserSession({ id: user.id, email, full_name: fullName, role: 'customer' })
+  await mergeGuestCart(user.id)
 
   revalidatePath('/', 'layout')
   redirect(redirectTo)
@@ -188,6 +207,7 @@ export async function requestSignupOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!EMAIL_OTP_ENABLED) return OTP_OFF
   if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
 
   const fullName = (formData.get('full_name') as string)?.trim()
@@ -207,8 +227,8 @@ export async function requestSignupOtp(
     return { error: 'Please provide a valid email address.' }
   }
 
-  if (password.length < 6) {
-    return { error: 'Password must be at least 6 characters long.' }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.` }
   }
 
   const adminClient = createAdminClient()
@@ -222,7 +242,7 @@ export async function requestSignupOtp(
   const { data: lastOtp } = await adminClient
     .from('auth_signup_otps')
     .select('created_at')
-    .ilike('email', email)
+    .eq('email', email)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
@@ -233,10 +253,10 @@ export async function requestSignupOtp(
   }
 
   const otpCode = generateOtp()
-  const passwordHash = hashPassword(password)
+  const passwordHash = await hashPassword(password)
   const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString()
 
-  await adminClient.from('auth_signup_otps').delete().ilike('email', email)
+  await adminClient.from('auth_signup_otps').delete().eq('email', email)
 
   const { error: insertError } = await adminClient.from('auth_signup_otps').insert([
     {
@@ -257,7 +277,7 @@ export async function requestSignupOtp(
   const emailRes = await sendSignupOtpEmail({ email, name: fullName, otp: otpCode })
 
   if (!emailRes.success && !emailRes.simulated) {
-    await adminClient.from('auth_signup_otps').delete().ilike('email', email)
+    await adminClient.from('auth_signup_otps').delete().eq('email', email)
     return { error: emailRes.error || 'Failed to send verification email. Please check your address.' }
   }
 
@@ -268,6 +288,7 @@ export async function verifySignupOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!EMAIL_OTP_ENABLED) return OTP_OFF
   if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
 
   const email = (formData.get('email') as string)?.trim().toLowerCase()
@@ -283,7 +304,7 @@ export async function verifySignupOtp(
   const { data: record, error: fetchError } = await adminClient
     .from('auth_signup_otps')
     .select('*')
-    .ilike('email', email)
+    .eq('email', email)
     .eq('verified', false)
     .order('created_at', { ascending: false })
     .limit(1)
@@ -342,7 +363,6 @@ export async function verifySignupOtp(
       id: userId,
       full_name: record.full_name,
       email: record.email,
-      password_hash: passwordHash,
       role: 'customer',
       phone: '',
       is_active: true,
@@ -371,6 +391,7 @@ export async function requestLoginOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!EMAIL_OTP_ENABLED) return OTP_OFF
   if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
 
   const email = (formData.get('email') as string)?.trim().toLowerCase()
@@ -394,7 +415,7 @@ export async function requestLoginOtp(
   const { data: lastOtp } = await adminClient
     .from('auth_login_otps')
     .select('created_at')
-    .ilike('email', email)
+    .eq('email', email)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
@@ -407,7 +428,7 @@ export async function requestLoginOtp(
   const otpCode = generateOtp()
   const expiresAt = new Date(Date.now() + OTP_TTL_MS).toISOString()
 
-  await adminClient.from('auth_login_otps').delete().ilike('email', email)
+  await adminClient.from('auth_login_otps').delete().eq('email', email)
 
   const { error: insertError } = await adminClient.from('auth_login_otps').insert([
     { email, otp_code: otpCode, expires_at: expiresAt },
@@ -425,7 +446,7 @@ export async function requestLoginOtp(
   })
 
   if (!emailRes.success && !emailRes.simulated) {
-    await adminClient.from('auth_login_otps').delete().ilike('email', email)
+    await adminClient.from('auth_login_otps').delete().eq('email', email)
     return { error: emailRes.error || 'Failed to send login code. Please try again.' }
   }
 
@@ -436,6 +457,7 @@ export async function verifyLoginOtp(
   _prevState: AuthResult,
   formData: FormData
 ): Promise<AuthResult> {
+  if (!EMAIL_OTP_ENABLED) return OTP_OFF
   if (!isSupabaseConfigured) return { error: NOT_LIVE_YET.account }
 
   const email = (formData.get('email') as string)?.trim().toLowerCase()
@@ -451,7 +473,7 @@ export async function verifyLoginOtp(
   const { data: record } = await adminClient
     .from('auth_login_otps')
     .select('*')
-    .ilike('email', email)
+    .eq('email', email)
     .order('created_at', { ascending: false })
     .limit(1)
     .maybeSingle()
@@ -522,11 +544,11 @@ export async function requestPasswordReset(
 
   // Verify account exists in users or profiles
   let profile: any = null
-  const { data: u } = await adminClient.from('users').select('id, full_name, email').ilike('email', email).maybeSingle()
+  const { data: u } = await adminClient.from('users').select('id, full_name, email').eq('email', email).maybeSingle()
   if (u) {
     profile = u
   } else {
-    const { data: p } = await adminClient.from('profiles').select('id, full_name, email').ilike('email', email).maybeSingle()
+    const { data: p } = await adminClient.from('profiles').select('id, full_name, email').eq('email', email).maybeSingle()
     profile = p
   }
 
@@ -538,7 +560,7 @@ export async function requestPasswordReset(
   const resetToken = crypto.randomBytes(32).toString('hex')
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString()
 
-  await adminClient.from('password_reset_tokens').delete().ilike('email', email)
+  await adminClient.from('password_reset_tokens').delete().eq('email', email)
   await adminClient.from('password_reset_tokens').insert([
     {
       email,
@@ -581,8 +603,8 @@ export async function resetPasswordWithToken(
     return { error: 'Please enter and confirm your new password.' }
   }
 
-  if (password.length < 6) {
-    return { error: 'Password must be at least 6 characters long.' }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return { error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters long.` }
   }
 
   if (password !== confirmPassword) {
@@ -607,17 +629,16 @@ export async function resetPasswordWithToken(
     return { error: 'This password reset link has expired. Please request a new one.' }
   }
 
-  const newHash = hashPassword(password)
+  const newHash = await hashPassword(password)
 
-  // Update password in users and profiles tables
-  await adminClient.from('users').update({ password_hash: newHash }).ilike('email', tokenRecord.email)
-  await adminClient.from('profiles').update({ password_hash: newHash }).ilike('email', tokenRecord.email)
+  // Update the password
+  await adminClient.from('users').update({ password_hash: newHash }).eq('email', tokenRecord.email)
 
   // Mark token used
   await adminClient.from('password_reset_tokens').update({ used: true }).eq('id', tokenRecord.id)
 
   // Fetch updated user to auto login
-  const { data: user } = await adminClient.from('users').select('*').ilike('email', tokenRecord.email).maybeSingle()
+  const { data: user } = await adminClient.from('users').select('*').eq('email', tokenRecord.email).maybeSingle()
 
   if (user) {
     await setUserSession({
@@ -646,67 +667,97 @@ export async function adminLogin(
     return { error: 'Email and password are required' }
   }
 
-  const defaultAdminEmail = (process.env.ADMIN_EMAIL || 'admin@safanaturals.in').trim().toLowerCase()
-  const defaultAdminPassword = process.env.ADMIN_PASSWORD || 'admin@123'
+  if (!isSupabaseConfigured) return { error: 'The database is not connected yet.' }
+  if (await loginBlocked('admin', email)) return { error: TOO_MANY_ATTEMPTS }
 
-  const isDefaultAdmin = email === defaultAdminEmail && password === defaultAdminPassword
+  await ensureFirstAdmin()
 
-  if (isDefaultAdmin) {
-    const cookieStore = await cookies()
-    cookieStore.set('admin_session', await createAdminSessionValue(), {
-      path: '/',
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    })
-    revalidatePath('/admin', 'layout')
-    redirect('/admin')
-  }
-
-  if (!isSupabaseConfigured) return { error: 'Incorrect email or password.' }
-
-  // Check admin user in DB
-  const adminClient = createAdminClient()
-  const { data: dbAdmin } = await adminClient
+  const { data: admin, error } = await createAdminClient()
     .from('users')
-    .select('*')
-    .ilike('email', email)
+    .select('id, password_hash, is_active')
+    .eq('email', email)
     .eq('role', 'admin')
     .maybeSingle()
 
-  if (
-    dbAdmin &&
-    dbAdmin.is_active !== false &&
-    dbAdmin.password_hash &&
-    verifyPassword(password, dbAdmin.password_hash)
-  ) {
-    const cookieStore = await cookies()
-    cookieStore.set('admin_session', await createAdminSessionValue(), {
-      path: '/',
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 7,
-    })
-    revalidatePath('/admin', 'layout')
-    redirect('/admin')
+  if (error) {
+    console.error('Admin login failed:', error.message)
+    return { error: 'Could not reach the database. Please try again.' }
   }
 
-  return { error: 'Invalid admin email or password' }
+  if (!admin || admin.is_active === false || !(await verifyPassword(password, admin.password_hash))) {
+    await recordLoginFailure('admin', email)
+    return { error: 'Invalid admin email or password' }
+  }
+
+  await clearLoginFailures('admin', email)
+  await setAdminCookie(admin)
+  revalidatePath('/admin', 'layout')
+  redirect('/admin')
+}
+
+async function setAdminCookie(admin: { id: string; password_hash: string }) {
+  ;(await cookies()).set(ADMIN_COOKIE, createAdminToken(admin), {
+    path: '/',
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    maxAge: ADMIN_SESSION_SECONDS,
+  })
+}
+
+/**
+ * ADMIN_EMAIL and ADMIN_PASSWORD are used once, to create the first admin account. From then on only the
+ * hash in the database counts, and the password is changed in Admin > My Account.
+ */
+async function ensureFirstAdmin() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase()
+  const password = process.env.ADMIN_PASSWORD
+  if (!email || !password) return
+
+  const adminClient = createAdminClient()
+  const { data, error } = await adminClient.from('users').select('id').eq('role', 'admin').limit(1)
+  if (error || data.length > 0) return
+
+  const { error: insertError } = await adminClient
+    .from('users')
+    .insert({ full_name: 'Admin', email, password_hash: await hashPassword(password), role: 'admin', is_active: true })
+  if (insertError) console.error('Could not create the first admin account:', insertError.message)
+}
+
+export async function changeAdminPassword(_prevState: AuthResult, formData: FormData): Promise<AuthResult> {
+  const admin = await getCurrentAdmin()
+  if (!admin) return { error: UNAUTHORIZED_ERROR }
+
+  const current = (formData.get('current_password') as string) || ''
+  const next = (formData.get('new_password') as string) || ''
+  if (next.length < 10 || next.length > 200) return { error: 'The new password must be at least 10 characters long.' }
+  if (next !== formData.get('confirm_password')) return { error: 'The new passwords do not match.' }
+  if (await loginBlocked('admin', admin.email)) return { error: TOO_MANY_ATTEMPTS }
+  if (!(await verifyPassword(current, admin.password_hash))) {
+    await recordLoginFailure('admin', admin.email)
+    return { error: 'Your current password is not correct.' }
+  }
+
+  const password_hash = await hashPassword(next)
+  const { error } = await createAdminClient()
+    .from('users')
+    .update({ password_hash, updated_at: new Date().toISOString() })
+    .eq('id', admin.id)
+  if (error) return { error: error.message }
+
+  // Every other device is signed out; this one gets a fresh session
+  await setAdminCookie({ id: admin.id, password_hash })
+  return { success: true }
 }
 
 export async function logout() {
   await clearUserSession()
-  try {
-    const cookieStore = await cookies()
-    cookieStore.delete('admin_session')
-    const supabase = await createClient()
-    await supabase.auth.signOut()
-  } catch {}
   revalidatePath('/', 'layout')
   redirect('/login')
 }
 
-export const sendOtp = requestSignupOtp
-export const verifyOtp = verifySignupOtp
+export async function adminLogout() {
+  ;(await cookies()).delete(ADMIN_COOKIE)
+  revalidatePath('/admin', 'layout')
+  redirect('/admin/login')
+}

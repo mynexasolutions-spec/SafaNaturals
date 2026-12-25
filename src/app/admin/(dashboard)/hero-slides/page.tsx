@@ -1,4 +1,7 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { getHeroSlides, getHeroConfig, getHeroLinkOptions } from '@/actions/admin/hero'
+import { LivePreview } from '@/components/admin/LivePreview'
+import { HeroConfigDraft } from './_components/HeroConfigDraft'
 import { GlobalHeroTextForm } from './_components/GlobalHeroTextForm'
 import { HeroSlideList } from './_components/HeroSlideList'
 import { TextModeToggle } from './_components/TextModeToggle'
@@ -12,6 +15,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminHeroSlidesPage() {
+  await requireAdmin()
   const [slides, heroConfig, linkOptions] = await Promise.all([getHeroSlides(), getHeroConfig(), getHeroLinkOptions()])
 
   const currentMode = heroConfig.text_mode
@@ -35,7 +39,9 @@ export default async function AdminHeroSlidesPage() {
         {showText && <TextModeToggle currentMode={currentMode} />}
       </div>
 
-      <div className="space-y-4">
+      <LivePreview path="/" version={JSON.stringify(slides)}>
+      <HeroConfigDraft config={heroConfig} />
+      <div className="space-y-6">
         <ShowTextToggle initialShowText={showText} />
 
         {/* The dark overlay only exists to keep text readable, so this only matters when text is shown */}
@@ -45,29 +51,13 @@ export default async function AdminHeroSlidesPage() {
             previewImage={slides.find((s: { is_active?: boolean }) => s.is_active)?.image_url ?? slides[0]?.image_url}
           />
         )}
+
+        {/* One text for all slides (only in this mode) */}
+        {showText && currentMode === 'global' && <GlobalHeroTextForm initialData={globalText} />}
+
+        <HeroSlideList initialSlides={slides} showText={showText} linkOptions={linkOptions} />
       </div>
-
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
-        
-        {/* Left Column: Global Text Overlay (only visible if mode is global) */}
-        {showText && currentMode === 'global' && (
-          <div className="xl:col-span-5">
-            <GlobalHeroTextForm initialData={globalText} />
-          </div>
-        )}
-
-        {/* Right Column: Background Images (Slides) */}
-        <div className={showText && currentMode === 'global' ? 'xl:col-span-7' : 'xl:col-span-12'}>
-          <HeroSlideList 
-            initialSlides={slides} 
-            globalText={globalText} 
-            textMode={currentMode} 
-            showText={showText}
-            linkOptions={linkOptions}
-          />
-        </div>
-
-      </div>
+      </LivePreview>
     </div>
   )
 }

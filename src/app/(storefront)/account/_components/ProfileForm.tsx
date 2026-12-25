@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useState, useTransition } from 'react'
 import { Save } from 'lucide-react'
 import { updateProfile } from '@/actions/profile'
@@ -13,6 +14,7 @@ export function ProfileForm({
   initialPhone: string
   email: string
 }) {
+  const tx = useT()
   const [isPending, startTransition] = useTransition()
   const [message, setMessage] = useState<{ type: 'success' | 'error', text: string } | null>(null)
 
@@ -44,7 +46,7 @@ export function ProfileForm({
 
       <div>
         <label htmlFor="email" className="block text-xs font-bold text-forest uppercase tracking-wider">
-          Email Address
+          {tx('Email Address')}
         </label>
         <div className="mt-1.5">
           <input
@@ -54,13 +56,13 @@ export function ProfileForm({
             readOnly
             className="block w-full rounded-[5px] border border-line-strong bg-page py-2.5 px-3.5 text-body text-xs sm:text-sm font-medium cursor-not-allowed"
           />
-          <p className="mt-1 text-xs text-muted">Registered email address (verified)</p>
+          <p className="mt-1 text-xs text-muted">{tx('Registered email address (verified)')}</p>
         </div>
       </div>
 
       <div>
         <label htmlFor="full_name" className="block text-xs font-bold text-forest uppercase tracking-wider">
-          Full Name <span className="text-gold-text">*</span>
+          {tx('Full Name')} <span className="text-gold-text">*</span>
         </label>
         <div className="mt-1.5">
           <input
@@ -77,7 +79,7 @@ export function ProfileForm({
 
       <div>
         <label htmlFor="phone" className="block text-xs font-bold text-forest uppercase tracking-wider">
-          Phone Number <span className="text-gold-text">*</span>
+          {tx('Phone Number')} <span className="text-gold-text">*</span>
         </label>
         <div className="mt-1.5">
           <input
@@ -87,7 +89,7 @@ export function ProfileForm({
             defaultValue={initialPhone}
             required
             autoComplete="tel"
-            placeholder="10-digit mobile number"
+            placeholder={tx('10-digit mobile number')}
             className="block w-full rounded-[5px] border border-line-strong bg-white py-2.5 px-3.5 text-forest focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf text-xs sm:text-sm shadow-xs transition-all"
           />
         </div>
@@ -104,7 +106,7 @@ export function ProfileForm({
           ) : (
             <Save className="w-4 h-4" />
           )}
-          <span>Save Changes</span>
+          <span>{tx('Save Changes')}</span>
         </button>
       </div>
     </form>

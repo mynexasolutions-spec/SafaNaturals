@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useRef, useState, useEffect } from 'react'
 import Link from 'next/link'
 import { Sparkles } from 'lucide-react'
@@ -7,6 +8,7 @@ import type { CardProduct } from '@/lib/productCard'
 import { ProductCard } from '@/components/storefront/ProductCard'
 
 export function RelatedProductsCarousel({ products }: { products: CardProduct[] }) {
+  const tx = useT()
   const carouselRef = useRef<HTMLDivElement>(null)
   const [canScrollLeft, setCanScrollLeft] = useState(false)
   const [canScrollRight, setCanScrollRight] = useState(true)
@@ -51,10 +53,10 @@ export function RelatedProductsCarousel({ products }: { products: CardProduct[] 
         <div>
           <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-text mb-1">
             <Sparkles className="w-3 h-3" />
-            <span>Recommended for You</span>
+            <span>{tx('Recommended for You')}</span>
           </div>
           <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest leading-tight">
-            You May Also Like
+            {tx('You May Also Like')}
           </h3>
         </div>
 
@@ -64,7 +66,7 @@ export function RelatedProductsCarousel({ products }: { products: CardProduct[] 
             href="/shop"
             className="text-xs sm:text-sm font-bold text-gold-text hover:text-gold-text hover:underline transition-colors"
           >
-            View All Seeds
+            {tx('View All Seeds')}
           </Link>
 
           {/* Only shown when there is something to scroll to */}
@@ -76,7 +78,7 @@ export function RelatedProductsCarousel({ products }: { products: CardProduct[] 
               aria-label="Previous products"
               className="h-11 px-4 text-sm font-bold rounded-[5px] bg-white border border-line hover:bg-tint text-forest hover:text-leaf hover:border-leaf/40 flex items-center justify-center transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95"
             >
-              Prev
+              {tx('Prev')}
             </button>
             <button
               type="button"
@@ -85,7 +87,7 @@ export function RelatedProductsCarousel({ products }: { products: CardProduct[] 
               aria-label="Next products"
               className="h-11 px-4 text-sm font-bold rounded-[5px] bg-white border border-line hover:bg-tint text-forest hover:text-leaf hover:border-leaf/40 flex items-center justify-center transition-all shadow-2xs disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95"
             >
-              Next
+              {tx('Next')}
             </button>
           </div>
         </div>

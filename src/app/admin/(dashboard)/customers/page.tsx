@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { getCustomers } from '@/actions/admin/customers'
 import CustomerList from './_components/CustomerList'
 
@@ -8,6 +9,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function CustomersPage() {
+  await requireAdmin()
   const customers = await getCustomers()
 
   // Calculate simple stats

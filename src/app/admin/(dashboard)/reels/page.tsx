@@ -1,4 +1,8 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { getAllReels } from '@/actions/admin/reels'
+import { HomeSectionPreview } from '@/components/admin/HomeSectionPreview'
+import { getHome } from '@/lib/site'
+import { LivePreview } from '@/components/admin/LivePreview'
 import { MAX_REELS } from '@/lib/reels'
 import { ReelsManager } from './_components/ReelsManager'
 
@@ -9,7 +13,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminReelsPage() {
-  const { reels, tableMissing } = await getAllReels()
+  await requireAdmin()
+  const [{ reels, tableMissing }, home] = await Promise.all([getAllReels(), getHome()])
 
   return (
     <div className="space-y-6">
@@ -30,7 +35,10 @@ export default async function AdminReelsPage() {
           </p>
         </div>
       ) : (
-        <ReelsManager initialReels={reels} />
+        <LivePreview path="/" anchor="reels" version={JSON.stringify(reels)}>
+          <HomeSectionPreview home={home} section="reels" />
+          <ReelsManager initialReels={reels} />
+        </LivePreview>
       )}
     </div>
   )

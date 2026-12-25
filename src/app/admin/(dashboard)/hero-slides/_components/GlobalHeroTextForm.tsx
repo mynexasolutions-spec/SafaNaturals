@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { updateGlobalHeroText } from '@/actions/admin/hero'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { Check, Loader2, Type } from 'lucide-react'
 
 export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
@@ -12,6 +13,8 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
     button_link: initialData.button_link || ''
   })
   
+  usePreviewDraft({ content: { hero_config: { global_text: data } } })
+
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -74,7 +77,7 @@ export function GlobalHeroTextForm({ initialData }: { initialData: any }) {
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 @md:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-bold text-stone-700 mb-1.5">Button Text</label>
             <input

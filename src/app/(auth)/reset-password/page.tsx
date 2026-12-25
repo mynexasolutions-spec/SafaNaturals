@@ -1,5 +1,7 @@
 'use client'
 
+import { MIN_PASSWORD_LENGTH } from '@/lib/authConfig'
+import { useSite, useT } from '@/contexts/SiteContext'
 import { Suspense, useState, useTransition } from 'react'
 import { resetPasswordWithToken } from '@/actions/auth'
 import { Lock, ShieldCheck, AlertCircle, Key, Loader2 } from 'lucide-react'
@@ -8,6 +10,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 function ResetPasswordForm() {
+  const tx = useT()
+  const { brand } = useSite()
   const searchParams = useSearchParams()
   const token = searchParams.get('token')
 
@@ -23,17 +27,17 @@ function ResetPasswordForm() {
           <AlertCircle className="w-6 h-6" />
         </div>
         <h1 className="font-serif text-lg sm:text-xl font-bold text-forest">
-          Invalid Password Reset Link
+          {tx('Invalid Password Reset Link')}
         </h1>
         <p className="text-base text-muted">
-          No security token was detected in your link. The link might be malformed or expired.
+          {tx('No security token was detected in your link. The link might be malformed or expired.')}
         </p>
         <div className="pt-2">
           <Link
             href="/forgot-password"
             className="inline-flex items-center justify-center gap-2 py-3 px-5 bg-leaf hover:bg-forest text-white font-bold text-xs sm:text-sm rounded-[5px] shadow-sm transition-all cursor-pointer active:scale-[0.98]"
           >
-            <span>Request a New Reset Link</span>
+            <span>{tx('Request a New Reset Link')}</span>
           </Link>
         </div>
       </div>
@@ -44,8 +48,8 @@ function ResetPasswordForm() {
     e.preventDefault()
     setError('')
 
-    if (password.length < 6) {
-      setError('Password must be at least 6 characters long.')
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      setError(`Password must be at least ${MIN_PASSWORD_LENGTH} characters long.`)
       return
     }
 
@@ -73,8 +77,8 @@ function ResetPasswordForm() {
       <div className="text-center mb-5 sm:mb-6">
         <Link href="/" className="inline-block mb-4 sm:mb-5">
           <Image
-            src="/images/safa/logo-on-light.png"
-            alt="SAFA NATURALS"
+            src={brand.logoImage}
+            alt={brand.siteName}
             width={960}
             height={234}
             sizes="240px"
@@ -84,10 +88,10 @@ function ResetPasswordForm() {
         </Link>
 
         <h1 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-forest leading-tight">
-          Set a New Password
+          {tx('Set a New Password')}
         </h1>
         <p className="text-base text-muted mt-1 leading-relaxed max-w-sm mx-auto">
-          Please enter your new password below to regain access to your account.
+          {tx('Please enter your new password below to regain access to your account.')}
         </p>
       </div>
 
@@ -101,14 +105,14 @@ function ResetPasswordForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label htmlFor="new-password" className="block text-xs sm:text-sm font-bold text-forest uppercase tracking-wider mb-1.5">
-            New Password <span className="text-muted font-normal lowercase">(min 6 chars)</span>
+            {tx('New Password')} <span className="text-muted font-normal lowercase">{tx('(min 8 chars)')}</span>
           </label>
           <div className="relative">
             <input
               id="new-password"
               type="password"
               required
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
@@ -121,14 +125,14 @@ function ResetPasswordForm() {
 
         <div>
           <label htmlFor="confirm-password" className="block text-xs sm:text-sm font-bold text-forest uppercase tracking-wider mb-1.5">
-            Confirm New Password
+            {tx('Confirm New Password')}
           </label>
           <div className="relative">
             <input
               id="confirm-password"
               type="password"
               required
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
@@ -146,12 +150,12 @@ function ResetPasswordForm() {
           {isPending ? (
             <>
               <Loader2 className="w-4.5 h-4.5 animate-spin text-white" />
-              <span>Updating Password...</span>
+              <span>{tx('Updating Password...')}</span>
             </>
           ) : (
             <>
               <ShieldCheck className="w-4.5 h-4.5" />
-              <span>Update Password &amp; Enter</span>
+              <span>{tx('Update Password & Enter')}</span>
             </>
           )}
         </button>
@@ -161,7 +165,7 @@ function ResetPasswordForm() {
             href="/login"
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-muted hover:text-gold-text transition-colors"
           >
-            <span>Cancel &amp; Back to Sign In</span>
+            <span>{tx('Cancel & Back to Sign In')}</span>
           </Link>
         </div>
       </form>
@@ -170,8 +174,9 @@ function ResetPasswordForm() {
 }
 
 export default function ResetPasswordPage() {
+  const tx = useT()
   return (
-    <Suspense fallback={<div className="p-6 text-center text-xs text-muted">Loading password reset screen...</div>}>
+    <Suspense fallback={<div className="p-6 text-center text-xs text-muted">{tx('Loading password reset screen...')}</div>}>
       <ResetPasswordForm />
     </Suspense>
   )

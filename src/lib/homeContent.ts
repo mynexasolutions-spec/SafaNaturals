@@ -1,6 +1,7 @@
 import { ASSETS } from '@/constants/assets'
-import { RECIPES } from '@/constants/journal'
-import { isHomeIconName } from '@/lib/homeIconNames'
+import { sanitizeLike } from '@/lib/sanitizeContent'
+
+export { MAX_LIST_ITEMS, sanitizeLike } from '@/lib/sanitizeContent'
 
 /**
  * Every editable piece of the storefront home page.
@@ -28,6 +29,7 @@ export const HOME_DEFAULTS = {
   shopByCategory: {
     badge: 'Explore Our Range',
     title: 'Shop by Category',
+    buttonText: 'View all',
     buttonLink: '/shop',
   },
 
@@ -78,7 +80,12 @@ export const HOME_DEFAULTS = {
     paragraph: 'Simple, delicious and healthy ways to include edible seeds in your everyday meals.',
     buttonText: 'Explore Recipes',
     buttonLink: '/recipes',
-    tiles: RECIPES.map((recipe) => ({ title: recipe.label, image: recipe.image, href: `/recipes/${recipe.slug}` })),
+    tiles: [
+      { title: 'Smoothies', image: ASSETS.recipes.smoothie, href: '/recipes/berry-chia-smoothie' },
+      { title: 'Salads', image: ASSETS.recipes.salad, href: '/recipes/crunchy-seed-salad' },
+      { title: 'Yogurt', image: ASSETS.recipes.yogurt, href: '/recipes/berry-seed-yogurt-bowl' },
+      { title: 'Oatmeals', image: ASSETS.recipes.oatmeal, href: '/recipes/creamy-seed-oatmeal' },
+    ],
   },
 
   reviews: {
@@ -128,70 +135,6 @@ export const HOME_SECTION_KEYS = Object.keys(HOME_DEFAULTS) as HomeSectionKey[]
 /** Sections that can be reordered / hidden on the home page (ids used in `layout`). */
 export const LAYOUT_SECTION_IDS = HOME_DEFAULTS.layout.map((item) => item.id)
 
-const MAX_TEXT_LENGTH = 1200
-/** Safety cap only: lists (photos, slides…) can hold this many items. */
-export const MAX_LIST_ITEMS = 100
-
-const isLinkKey = (key: string) => /(link|href)$/i.test(key)
-const isImageKey = (key: string) => /^(src|image)$|Image$/.test(key)
-const isIconKey = (key: string) => key === 'icon'
-
-/** Internal paths and http(s) links only; anything else (javascript:, data:, //evil) is dropped. */
-function safeLink(value: string) {
-  if (value === '') return ''
-  if (value.startsWith('/') && !value.startsWith('//')) return value
-  if (/^https?:\/\//i.test(value)) return value
-  return ''
-}
-
-/** Images must come from the site itself or from ImageKit (the only remote host next/image allows). */
-function safeImage(value: string, fallback: string) {
-  if (value.startsWith('/') && !value.startsWith('//')) return value
-  if (/^https:\/\/ik\.imagekit\.io\//i.test(value)) return value
-  return fallback
-}
-
-/**
- * Coerces `input` into the same shape and types as `template` (the matching default):
- * unknown keys are dropped, wrong types fall back to the default, text is trimmed and length-limited,
- * links and image URLs are validated, and lists keep their item shape.
- */
-export function sanitizeLike<T>(input: unknown, template: T, key = ''): T {
-  if (typeof template === 'string') {
-    const text = typeof input === 'string' ? input.trim().slice(0, MAX_TEXT_LENGTH) : template
-    if (isLinkKey(key)) return safeLink(text) as T
-    if (isImageKey(key)) return safeImage(text, template) as T
-    if (isIconKey(key)) return (isHomeIconName(text) ? text : template) as T
-    return text as T
-  }
-
-  if (typeof template === 'boolean') {
-    return (typeof input === 'boolean' ? input : template) as T
-  }
-
-  if (typeof template === 'number') {
-    return (typeof input === 'number' && Number.isFinite(input) ? input : template) as T
-  }
-
-  if (Array.isArray(template)) {
-    if (!Array.isArray(input)) return template
-    const itemTemplate = template[0]
-    if (itemTemplate === undefined) return [] as T
-    return input.slice(0, MAX_LIST_ITEMS).map((item) => sanitizeLike(item, itemTemplate, key)) as T
-  }
-
-  if (template && typeof template === 'object') {
-    const source = input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
-    const out: Record<string, unknown> = {}
-    for (const [childKey, childTemplate] of Object.entries(template as Record<string, unknown>)) {
-      out[childKey] = sanitizeLike(source[childKey], childTemplate, childKey)
-    }
-    return out as T
-  }
-
-  return template
-}
-
 /** Keeps each known section exactly once, in the admin's order, and appends any section that is missing. */
 export function normalizeLayout(layout: HomeContent['layout']): HomeContent['layout'] {
   const seen = new Set<string>()
@@ -210,6 +153,12 @@ export function normalizeLayout(layout: HomeContent['layout']): HomeContent['lay
 }
 
 /** Stored (possibly partial or outdated) content merged onto the defaults. */
+/** The same content with one section switched on, for the live preview. */
+export const showHomeSection = (home: HomeContent, id: string): HomeContent => ({
+  ...home,
+  layout: home.layout.map((item) => (item.id === id ? { ...item, visible: true } : item)),
+})
+
 export function mergeHomeContent(stored: unknown): HomeContent {
   const source = stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {}
   const merged = {} as Record<string, unknown>

@@ -19,29 +19,54 @@ import {
   Mail,
   Clapperboard,
   LayoutTemplate,
+  FileText,
+  BookOpen,
+  UtensilsCrossed,
+  Images,
+  KeyRound,
   X,
 } from 'lucide-react'
 import { useAdminNav } from '@/contexts/AdminNavContext'
 
-const navItems = [
-  { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
-  { label: 'Categories', href: '/admin/categories', icon: FolderTree },
-  { label: 'Products', href: '/admin/products', icon: Package },
-  { label: 'Orders', href: '/admin/orders', icon: ShoppingCart },
-  { label: 'Home Customization', href: '/admin/home-customization', icon: LayoutTemplate },
-  { label: 'Customers', href: '/admin/customers', icon: Users },
-  { label: 'Reviews', href: '/admin/reviews', icon: Star },
-  { label: 'Inquiries', href: '/admin/inquiries', icon: MessageSquare },
-  { label: 'Subscribers', href: '/admin/subscribers', icon: Mail },
-  { label: 'Hero Slides', href: '/admin/hero-slides', icon: ImageIcon },
-  { label: 'Reels', href: '/admin/reels', icon: Clapperboard },
-  { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
-  { label: 'Coupons', href: '/admin/coupons', icon: Ticket },
-  { label: 'Delivery Settings', href: '/admin/delivery-settings', icon: Truck },
-  { label: 'Global FAQs', href: '/admin/global-faqs', icon: HelpCircle },
+const navGroups = [
+  {
+    label: 'Store',
+    items: [
+      { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
+      { label: 'Orders', href: '/admin/orders', icon: ShoppingCart },
+      { label: 'Products', href: '/admin/products', icon: Package },
+      { label: 'Categories', href: '/admin/categories', icon: FolderTree },
+      { label: 'Coupons', href: '/admin/coupons', icon: Ticket },
+      { label: 'Delivery Settings', href: '/admin/delivery-settings', icon: Truck },
+    ],
+  },
+  {
+    label: 'Website',
+    items: [
+      { label: 'Home Customization', href: '/admin/home-customization', icon: LayoutTemplate },
+      { label: 'Hero Slides', href: '/admin/hero-slides', icon: ImageIcon },
+      { label: 'Website Pages', href: '/admin/website-pages', icon: FileText },
+      { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
+      { label: 'Recipes', href: '/admin/recipes', icon: UtensilsCrossed },
+      { label: 'Blog', href: '/admin/blog', icon: BookOpen },
+      { label: 'Reels', href: '/admin/reels', icon: Clapperboard },
+      { label: 'Global FAQs', href: '/admin/global-faqs', icon: HelpCircle },
+      { label: 'Media Library', href: '/admin/media', icon: Images },
+    ],
+  },
+  {
+    label: 'People',
+    items: [
+      { label: 'Customers', href: '/admin/customers', icon: Users },
+      { label: 'Reviews', href: '/admin/reviews', icon: Star },
+      { label: 'Inquiries', href: '/admin/inquiries', icon: MessageSquare },
+      { label: 'Subscribers', href: '/admin/subscribers', icon: Mail },
+      { label: 'My Account', href: '/admin/my-account', icon: KeyRound },
+    ],
+  },
 ]
 
-export default function AdminSidebar() {
+export default function AdminSidebar({ siteName, icon }: { siteName: string; icon: string }) {
   const pathname = usePathname()
   const { mobileOpen, setMobileOpen, collapsed, setCollapsed } = useAdminNav()
 
@@ -71,8 +96,8 @@ export default function AdminSidebar() {
           <div className="flex items-center gap-2.5 overflow-hidden">
             <div className="relative w-9 h-9 rounded-[5px] overflow-hidden border border-line shrink-0 shadow-2xs bg-page flex items-center justify-center p-0.5">
               <Image
-                src="/images/safa/leaf-icon.png"
-                alt="SAFA NATURALS Logo"
+                src={icon}
+                alt=""
                 fill
                 className="object-contain p-0.5"
                 sizes="36px"
@@ -81,7 +106,7 @@ export default function AdminSidebar() {
             {(!collapsed || mobileOpen) && (
               <div className="overflow-hidden">
                 <p className="font-serif text-forest font-bold text-sm leading-tight truncate">
-                  SAFA NATURALS
+                  {siteName}
                 </p>
                 <p className="text-gold-text text-[11px] font-semibold tracking-wider uppercase truncate">
                   Admin Panel
@@ -102,7 +127,14 @@ export default function AdminSidebar() {
 
         {/* Navigation */}
         <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
-          {navItems.map((item) => {
+          {navGroups.map((group, index) => (
+            <div key={group.label} className="space-y-1">
+              {!collapsed || mobileOpen ? (
+                <p className={`px-3 pb-1 text-xs font-bold text-muted ${index ? 'pt-4' : ''}`}>{group.label}</p>
+              ) : (
+                index > 0 && <hr className="my-3 border-line" />
+              )}
+              {group.items.map((item) => {
             const isActive =
               item.href === '/admin'
                 ? pathname === '/admin'
@@ -131,7 +163,9 @@ export default function AdminSidebar() {
                 {(!collapsed || mobileOpen) && <span className="truncate">{item.label}</span>}
               </Link>
             )
-          })}
+              })}
+            </div>
+          ))}
         </nav>
 
         {/* Desktop Collapse Toggle */}

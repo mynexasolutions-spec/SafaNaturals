@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
+import { withDraftRows } from '@/lib/preview'
 import { cleanFaqIcon } from '@/lib/faqIcons'
 
 function revalidateFaqConsumers() {
@@ -198,15 +199,14 @@ export async function getActiveGlobalFaqs(): Promise<
 > {
   try {
     const supabase = await createClient()
-    const query = (columns: string) =>
-      supabase.from('global_faqs').select(columns).eq('is_active', true).order('display_order', { ascending: true })
-
-    // If the icon column has not been added yet, fall back to the auto-picked icons instead of hiding the section.
-    let { data, error } = await query('id, question, answer, icon')
-    if (error) ({ data, error } = await query('id, question, answer'))
+    const { data, error } = await supabase
+      .from('global_faqs')
+      .select('id, question, answer, icon, is_active')
+      .eq('is_active', true)
+      .order('display_order', { ascending: true })
 
     if (error || !data) return []
-    return (data as unknown as { id: string; question: string; answer: string; icon?: string | null }[]).map((faq) => ({
+    return (await withDraftRows('global_faqs', data)).filter((faq) => faq.is_active).map((faq) => ({
       id: faq.id,
       question: sanitizeFaqText(faq.question),
       answer: sanitizeFaqText(faq.answer),

@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
-import { BLOG_POSTS, RECIPES } from '@/constants/journal'
+import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
+import { getBlogPosts, getRecipes } from '@/lib/journal'
 import { absoluteUrl } from '@/lib/seo'
 
 // Rebuilt at most once an hour, so new products reach Google without a redeploy
@@ -39,14 +39,14 @@ async function loadCategories(): Promise<Row[]> {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date()
-  const [products, categories] = await Promise.all([loadProducts(), loadCategories()])
+  const [products, categories, recipes, posts] = await Promise.all([loadProducts(), loadCategories(), getRecipes(), getBlogPosts()])
 
   const pages: MetadataRoute.Sitemap = [
     { url: absoluteUrl('/'), lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: absoluteUrl('/shop'), lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: absoluteUrl('/about'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
     { url: absoluteUrl('/contact'), lastModified: now, changeFrequency: 'monthly', priority: 0.6 },
-    ...['/benefits', '/recipes', '/blog', ...RECIPES.map((r) => `/recipes/${r.slug}`), ...BLOG_POSTS.map((p) => `/blog/${p.slug}`)].map((path) => ({
+    ...['/benefits', '/recipes', '/blog', ...recipes.map((r) => `/recipes/${r.slug}`), ...posts.map((p) => `/blog/${p.slug}`)].map((path) => ({
       url: absoluteUrl(path),
       lastModified: now,
       changeFrequency: 'monthly' as const,

@@ -1,13 +1,10 @@
-import { createClient } from '@/lib/supabase/server'
 import { LogOut, User } from 'lucide-react'
-import { logout } from '@/actions/auth'
+import { adminLogout } from '@/actions/auth'
+import { getCurrentAdmin } from '@/lib/adminAuth'
 import { MobileMenuTrigger } from './MobileMenuTrigger'
 
 export default async function AdminHeader() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const admin = await getCurrentAdmin()
 
   return (
     <header className="h-16 bg-white border-b border-line flex items-center justify-between px-4 sm:px-6 shrink-0 z-30 shadow-2xs">
@@ -26,14 +23,14 @@ export default async function AdminHeader() {
           </div>
           <div className="hidden sm:block">
             <p className="text-xs sm:text-sm font-bold text-forest leading-tight">
-              {user?.email || 'Admin'}
+              {admin?.email || 'Admin'}
             </p>
             <p className="text-[11px] text-muted">Administrator</p>
           </div>
         </div>
 
         {/* Logout */}
-        <form action={logout}>
+        <form action={adminLogout}>
           <button
             type="submit"
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-[5px] text-xs sm:text-sm font-semibold text-muted hover:text-red-700 hover:bg-red-50 border border-transparent hover:border-red-200 transition-all duration-200 cursor-pointer"

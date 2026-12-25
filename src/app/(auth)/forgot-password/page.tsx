@@ -1,5 +1,6 @@
 'use client'
 
+import { useSite, useT } from '@/contexts/SiteContext'
 import { useState, useTransition } from 'react'
 import { requestPasswordReset } from '@/actions/auth'
 import { Mail, Send, CheckCircle2, ShieldAlert, Loader2 } from 'lucide-react'
@@ -7,6 +8,8 @@ import Link from 'next/link'
 import Image from 'next/image'
 
 export default function ForgotPasswordPage() {
+  const tx = useT()
+  const { brand } = useSite()
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [isSuccess, setIsSuccess] = useState(false)
@@ -33,8 +36,8 @@ export default function ForgotPasswordPage() {
       <div className="text-center mb-5 sm:mb-6">
         <Link href="/" className="inline-block mb-4 sm:mb-5">
           <Image
-            src="/images/safa/logo-on-light.png"
-            alt="SAFA NATURALS"
+            src={brand.logoImage}
+            alt={brand.siteName}
             width={960}
             height={234}
             sizes="240px"
@@ -44,10 +47,10 @@ export default function ForgotPasswordPage() {
         </Link>
 
         <h1 className="font-serif text-xl sm:text-2xl lg:text-[26px] font-bold text-forest leading-tight">
-          Reset Your Password
+          {tx('Reset Your Password')}
         </h1>
         <p className="text-base text-muted mt-1 leading-relaxed max-w-sm mx-auto">
-          Enter your registered email address and we will send you a secure password reset link.
+          {tx('Enter your registered email address and we will send you a secure password reset link.')}
         </p>
       </div>
 
@@ -65,15 +68,15 @@ export default function ForgotPasswordPage() {
           </div>
 
           <h2 className="font-serif text-lg sm:text-xl font-bold text-forest">
-            Reset Link Sent!
+            {tx('Reset Link Sent!')}
           </h2>
 
           <div className="p-4 rounded-[5px] bg-page border border-line text-xs sm:text-sm text-muted text-left space-y-2">
             <p>
-              We have sent a secure password reset link to <strong className="text-forest">{email}</strong>.
+              {tx('We have sent a secure password reset link to')} <strong className="text-forest">{email}</strong>.
             </p>
             <p className="text-xs text-muted">
-              The link is valid for <strong>15 minutes</strong>. If you do not see it, please check your Spam or Promotions folder.
+              {tx('The link is valid for')} <strong>{tx('15 minutes')}</strong>{tx('. If you do not see it, please check your Spam or Promotions folder.')}
             </p>
           </div>
 
@@ -82,7 +85,7 @@ export default function ForgotPasswordPage() {
               href="/login"
               className="w-full inline-flex items-center justify-center gap-2 py-3 px-4 bg-leaf hover:bg-forest text-white font-bold text-sm sm:text-base rounded-[5px] transition-all cursor-pointer shadow-sm active:scale-[0.98]"
             >
-              <span>Back to Sign In</span>
+              <span>{tx('Back to Sign In')}</span>
             </Link>
           </div>
         </div>
@@ -90,7 +93,7 @@ export default function ForgotPasswordPage() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label htmlFor="reset-email" className="block text-xs sm:text-sm font-bold text-forest uppercase tracking-wider mb-1.5">
-              Account Email Address
+              {tx('Account Email Address')}
             </label>
             <div className="relative">
               <input
@@ -114,12 +117,12 @@ export default function ForgotPasswordPage() {
             {isPending ? (
               <>
                 <Loader2 className="w-4.5 h-4.5 animate-spin text-white" />
-                <span>Sending Reset Link...</span>
+                <span>{tx('Sending Reset Link...')}</span>
               </>
             ) : (
               <>
                 <Send className="w-4.5 h-4.5" />
-                <span>Send Reset Link</span>
+                <span>{tx('Send Reset Link')}</span>
               </>
             )}
           </button>
@@ -129,7 +132,7 @@ export default function ForgotPasswordPage() {
               href="/login"
               className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-muted hover:text-gold-text transition-colors"
             >
-              <span>Back to Sign In</span>
+              <span>{tx('Back to Sign In')}</span>
             </Link>
           </div>
         </form>

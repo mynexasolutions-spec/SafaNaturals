@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { CornerAccentImage, CornerAccentsProvider } from '@/components/storefront/CornerAccents'
-import { getCornerAccents } from '@/lib/cornerAccents'
+import { CornerAccentImage } from '@/components/storefront/CornerAccents'
+import { SiteShell } from '@/components/storefront/SiteShell'
+import { getSite, getT } from '@/lib/site'
 import { NO_INDEX } from '@/lib/seo'
 
 export const metadata: Metadata = {
@@ -15,10 +16,10 @@ export default async function AuthLayout({
 }: {
   children: React.ReactNode
 }) {
-  const cornerAccents = await getCornerAccents()
+  const [{ brand }, tx] = await Promise.all([getSite(), getT()])
 
   return (
-    <CornerAccentsProvider accents={cornerAccents}>
+    <SiteShell>
     <div className="fluid-type min-h-screen flex flex-col items-center justify-center relative overflow-hidden bg-page py-6 sm:py-10 px-4 sm:px-6">
       {/* ── Ambient Background Lighting Gradients (Matching Home Page) ── */}
       <div
@@ -50,11 +51,11 @@ export default async function AuthLayout({
           href="/"
           className="inline-flex items-center min-h-11 gap-1.5 text-sm font-bold text-forest hover:text-gold-text transition-colors rounded-[5px] bg-white border border-line px-3.5 py-1.5 shadow-2xs group"
         >
-          <span>Back to Store</span>
+          <span>{tx('Back to Store')}</span>
         </Link>
 
         <span className="hidden text-sm font-semibold sm:inline text-muted tracking-wide">
-          Premium Edible Seeds
+          {brand.tagline}
         </span>
       </div>
 
@@ -63,6 +64,6 @@ export default async function AuthLayout({
         {children}
       </div>
     </div>
-    </CornerAccentsProvider>
+    </SiteShell>
   )
 }

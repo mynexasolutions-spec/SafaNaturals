@@ -19,13 +19,24 @@ npm install
 npm run dev      # http://localhost:3000
 ```
 
-- **Environment:** copy `.env.example` to `.env.local` and fill it in. Never commit real keys. Set a strong `ADMIN_PASSWORD` before going live.
-- **Database:** run `supabase/complete_schema.sql` in a **new** Supabase project. Do not point this site at the database of another store.
+- **Environment:** copy `.env.example` to `.env` and fill it in. Never commit real keys.
+- **Database and images:** `npm run db:setup` creates the tables in the Supabase project of `DATABASE_URL`, uploads `public/images/safa` to ImageKit and adds the starting products and texts. It can be run again safely: existing content is never changed. Do not point it at the database of another store.
+- **Payments:** Cash on Delivery only until the Razorpay keys are set.
 - **Without a database** the storefront shows the built-in catalogue from `src/constants/fallbackProducts.ts`. Sign-in, orders and the admin panel need the database.
+
+## Sign-in
+
+- Customers register with name, email and password. Passwords are stored as scrypt hashes, sessions are signed JWT cookies (`AUTH_SECRET`).
+- The first login at `/admin` with `ADMIN_EMAIL` and `ADMIN_PASSWORD` creates the admin account. Later the password is changed in Admin > My Account, not in `.env`.
+- Forgotten admin password: delete the admin row in the Supabase table `users`, set `ADMIN_PASSWORD` and log in again.
+
+## Changing the website
 
 | What to change | Where |
 |---|---|
-| Phone, email, address, social links | `src/lib/seo.ts` |
-| Recipes and blog posts | `src/constants/journal.ts` |
-| Built-in images | `public/images/safa` |
-| Home page text and sections | Admin > Home Customization |
+| Home page | Admin > Home Customization, Hero Slides |
+| Logo, contact details, menu, footer, page texts, policies, Google texts, buttons and labels | Admin > Website Pages |
+| Recipes and articles | Admin > Recipes, Blog |
+| Products, prices, stock, categories, delivery fee | Admin > Products, Categories, Delivery Settings |
+
+The form for a new text comes from its default: add the field to `src/lib/siteContent.ts` or `src/lib/homeContent.ts`. A new small label is written as `tx('Text')` and listed in `src/constants/uiTexts.ts`.

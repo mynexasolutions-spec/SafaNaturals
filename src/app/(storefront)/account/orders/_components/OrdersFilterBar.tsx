@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useEffect, useRef, useState, useTransition } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Search, X } from 'lucide-react'
@@ -14,6 +15,7 @@ export const ORDER_STATUS_FILTERS = [
 ] as const
 
 export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) {
+  const tx = useT()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -62,7 +64,7 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
             type="search"
             value={query}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Search by order number or product"
+            placeholder={tx('Search by order number or product')}
             className="w-full pl-9 pr-9 py-2.5 rounded-[5px] border border-line bg-page text-sm text-forest placeholder:text-muted focus:bg-white focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf transition-all"
           />
           {query && (
@@ -88,10 +90,10 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
             aria-label="Sort orders"
             className="w-full px-3 py-2.5 rounded-[5px] border border-line bg-page text-sm font-semibold text-forest focus:bg-white focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf cursor-pointer"
           >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="amount_high">Amount: high to low</option>
-            <option value="amount_low">Amount: low to high</option>
+            <option value="newest">{tx('Newest first')}</option>
+            <option value="oldest">{tx('Oldest first')}</option>
+            <option value="amount_high">{tx('Amount: high to low')}</option>
+            <option value="amount_low">{tx('Amount: low to high')}</option>
           </select>
         </div>
       </div>
@@ -114,7 +116,7 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
                   : 'border-line bg-white text-body hover:border-leaf hover:text-leaf'
               }`}
             >
-              {label}
+              {tx(label)}
               <span
                 className={`rounded-full px-1.5 py-px text-xs font-bold ${
                   active ? 'bg-white/25 text-white' : 'bg-tint text-muted'
@@ -129,7 +131,7 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
 
       {(hasFilters || isPending) && (
         <div className="flex items-center justify-between text-xs text-muted">
-          <span>{isPending ? 'Updating...' : 'Filters applied'}</span>
+          <span>{isPending ? tx('Updating...') : tx('Filters applied')}</span>
           {hasFilters && (
             <button
               type="button"
@@ -139,7 +141,7 @@ export function OrdersFilterBar({ counts }: { counts: Record<string, number> }) 
               }}
               className="font-bold text-gold-text hover:underline cursor-pointer"
             >
-              Clear all filters
+              {tx('Clear all filters')}
             </button>
           )}
         </div>

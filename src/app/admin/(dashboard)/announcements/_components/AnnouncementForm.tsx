@@ -2,14 +2,17 @@
 
 import { useState, useTransition } from 'react'
 import { saveAnnouncement } from '@/actions/admin/announcements'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { Check, Loader2, Megaphone } from 'lucide-react'
 
-export function AnnouncementForm({ 
-  initialMessage, 
-  initialIsActive 
-}: { 
+export function AnnouncementForm({
+  id,
+  initialMessage,
+  initialIsActive,
+}: {
+  id: string
   initialMessage: string
-  initialIsActive: boolean 
+  initialIsActive: boolean
 }) {
   const [message, setMessage] = useState(initialMessage)
   const [isActive, setIsActive] = useState(initialIsActive)
@@ -17,6 +20,8 @@ export function AnnouncementForm({
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+
+  usePreviewDraft({ rows: { announcements: [{ id, message, is_active: isActive }] } })
 
   const handleSave = () => {
     if (!message.trim() && isActive) {
@@ -85,7 +90,7 @@ export function AnnouncementForm({
               className="w-full pl-12 pr-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all placeholder:text-stone-400"
             />
           </div>
-          <p className="text-xs text-stone-500 mt-2">Keep it short and engaging for the best results.</p>
+          <p className="text-xs text-stone-500 mt-2">Put | between separate points, for example: 100% Natural | Free Shipping Above ₹499</p>
         </div>
 
         {/* Save Button */}

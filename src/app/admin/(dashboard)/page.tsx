@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { fetchAll } from '@/lib/supabase/fetchAll'
 import { REAL_ORDER_FILTER } from '@/lib/orderVisibility'
 import { paymentTag } from '@/lib/paymentTag'
 import { isAdminAuthenticated } from '@/lib/adminAuth'
@@ -23,7 +24,7 @@ import {
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Dashboard | Admin | SAFA NATURALS',
+  title: 'Dashboard | Admin',
 }
 
 export const dynamic = 'force-dynamic'
@@ -56,9 +57,9 @@ async function getDashboardData() {
   const since30 = new Date(Date.now() - 30 * DAY_MS).toISOString()
 
   const [
-    allOrdersRes,
+    allOrders,
     recentOrdersRes,
-    orders30Res,
+    recentRows,
     customersRes,
     activeProductsRes,
     totalProductsRes,
@@ -68,20 +69,25 @@ async function getDashboardData() {
     lowStockRes,
     lowStockCountRes,
     outOfStockCountRes,
-    itemsRes,
+    itemRows,
   ] = await Promise.all([
-    supabase.from('orders').select('total_amount, order_status, payment_status').or(REAL_ORDER_FILTER),
+    fetchAll((from, to) =>
+      supabase.from('orders').select('total_amount, order_status, payment_status').or(REAL_ORDER_FILTER).order('id').range(from, to)
+    ),
     supabase
       .from('orders')
       .select('id, order_number, total_amount, order_status, payment_method, payment_status, created_at')
       .order('created_at', { ascending: false })
       .limit(6),
-    supabase
-      .from('orders')
-      .select('total_amount, order_status, payment_status, created_at')
-      .or(REAL_ORDER_FILTER)
-      .gte('created_at', since30)
-      .limit(5000),
+    fetchAll((from, to) =>
+      supabase
+        .from('orders')
+        .select('total_amount, order_status, payment_status, created_at')
+        .or(REAL_ORDER_FILTER)
+        .gte('created_at', since30)
+        .order('id')
+        .range(from, to)
+    ),
     supabase.from('users').select('id', { count: 'exact', head: true }).eq('role', 'customer'),
     supabase.from('products').select('id', { count: 'exact', head: true }).eq('is_active', true),
     supabase.from('products').select('id', { count: 'exact', head: true }),
@@ -109,22 +115,24 @@ async function getDashboardData() {
       .select('id', { count: 'exact', head: true })
       .eq('is_active', true)
       .lte('stock_quantity', 0),
-    supabase
-      .from('order_items')
-      .select('product_name, quantity, line_total, orders!inner(created_at, order_status, payment_status, payment_method)')
-      .gte('orders.created_at', since30)
-      .limit(5000),
+    fetchAll((from, to) =>
+      supabase
+        .from('order_items')
+        .select('product_name, quantity, line_total, orders!inner(created_at, order_status, payment_status, payment_method)')
+        .gte('orders.created_at', since30)
+        .order('id')
+        .range(from, to)
+    ),
   ])
 
   // ── All-time totals ──────────────────────────────────────────
-  const allOrders = allOrdersRes.data || []
   const totalOrders = allOrders.length
   const totalRevenue = allOrders
     .filter(countsAsSale)
     .reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0)
 
   // ── Sales windows + 14-day chart ─────────────────────────────
-  const orders30 = (orders30Res.data || []).filter(countsAsSale)
+  const orders30 = recentRows.filter(countsAsSale)
   const todayKey = dayKey(Date.now())
   const revenueByDay = new Map<string, { revenue: number; orders: number }>()
   for (const o of orders30) {
@@ -166,7 +174,7 @@ async function getDashboardData() {
     orders: { order_status: string; payment_status: string; payment_method: string | null } | { order_status: string; payment_status: string; payment_method: string | null }[] | null
   }
   const topMap = new Map<string, { name: string; units: number; revenue: number }>()
-  for (const item of (itemsRes.data || []) as unknown as ItemRow[]) {
+  for (const item of itemRows as unknown as ItemRow[]) {
     const order = Array.isArray(item.orders) ? item.orders[0] : item.orders
     if (!order || !isRealOrder(order) || !countsAsSale(order)) continue
     const row = topMap.get(item.product_name) || { name: item.product_name, units: 0, revenue: 0 }

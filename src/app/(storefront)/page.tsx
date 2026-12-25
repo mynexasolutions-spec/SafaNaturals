@@ -1,6 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
 import { createClient } from '@/lib/supabase/server'
-import { getHomeContent } from '@/actions/admin/homeContent'
 import { getActiveReels } from '@/actions/admin/reels'
 import { getActiveGlobalFaqs } from '@/actions/global_faqs'
 import { HeroSection } from '@/components/storefront/HeroSection'
@@ -13,15 +12,15 @@ import { CustomerReviews } from '@/components/storefront/CustomerReviews'
 import { ReelsSection } from '@/components/storefront/ReelsSection'
 import { HomeFaqSection } from '@/components/storefront/HomeFaqSection'
 import { BottomBanner } from '@/components/storefront/BottomBanner'
-import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
+import { FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
+import { getHome, getSite } from '@/lib/site'
+import { withDraftRows } from '@/lib/preview'
 import { CARD_COLUMNS, toCardProduct, type CardProduct, type ProductRow } from '@/lib/productCard'
 
-export const metadata = {
-  // `absolute` skips the "| SAFA NATURALS" suffix, because the brand is already in this title
-  title: { absolute: 'SAFA NATURALS — Premium Pumpkin, Chia & Sunflower Seeds' },
-  description:
-    'Buy premium edible seeds online from SAFA NATURALS. Pure pumpkin, chia and sunflower seeds in 250g, 500g and 1kg packs, delivered across India.',
-  alternates: { canonical: '/' },
+export async function generateMetadata() {
+  const { seo } = await getSite()
+  // `absolute` skips the brand suffix, because the brand is already in this title
+  return { title: { absolute: seo.homeTitle }, description: seo.homeDescription, alternates: { canonical: '/' } }
 }
 
 export const dynamic = 'force-dynamic'
@@ -37,14 +36,15 @@ async function getBestsellers(): Promise<CardProduct[]> {
       .eq('is_featured', true)
       .order('created_at', { ascending: true })
     if (error) throw error
-    return (data as ProductRow[]).map(toCardProduct)
+    const rows = await withDraftRows<ProductRow & { is_active?: boolean; is_featured?: boolean }>('products', data as ProductRow[])
+    return rows.filter((row) => row.is_active !== false && row.is_featured !== false).map(toCardProduct)
   } catch {
     return Object.values(FALLBACK_PRODUCTS).filter((p) => p.is_featured).map(toCardProduct)
   }
 }
 
 export default async function HomePage() {
-  const [products, reels, faqs, content] = await Promise.all([getBestsellers(), getActiveReels(), getActiveGlobalFaqs(), getHomeContent()])
+  const [products, reels, faqs, content] = await Promise.all([getBestsellers(), getActiveReels(), getActiveGlobalFaqs(), getHome()])
 
   // Section order and visibility are controlled in Admin > Home Customization
   const sections: Record<string, ReactNode> = {

@@ -1,6 +1,8 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { LivePreview } from '@/components/admin/LivePreview'
 import CategoryForm from '../../_components/CategoryForm'
 
 export const metadata: Metadata = {
@@ -14,6 +16,7 @@ export default async function EditCategoryPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  await requireAdmin()
   const { id } = await params
   const supabase = createAdminClient()
 
@@ -28,14 +31,16 @@ export default async function EditCategoryPage({
   }
 
   return (
-    <div className="max-w-2xl space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-stone-900">Edit Category</h1>
         <p className="text-stone-500 text-sm mt-0.5">
           Update &quot;{category.name}&quot;
         </p>
       </div>
-      <CategoryForm category={category} />
+      <LivePreview path="/" anchor="shop-by-category">
+        <CategoryForm category={category} />
+      </LivePreview>
     </div>
   )
 }

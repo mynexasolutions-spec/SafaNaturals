@@ -1,4 +1,6 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { fetchAll } from '@/lib/supabase/fetchAll'
 import { REAL_ORDER_FILTER } from '@/lib/orderVisibility'
 import { CouponsManager, type CouponListItem } from './_components/CouponsManager'
 
@@ -9,6 +11,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminCouponsPage() {
+  await requireAdmin()
   const supabase = createAdminClient()
 
   const { data, error } = await supabase.from('coupons').select('*').order('created_at', { ascending: false })
@@ -18,15 +21,18 @@ export default async function AdminCouponsPage() {
 
   const usage = new Map<string, { used: number; discount: number }>()
   if (!error) {
-    const { data: redeemed } = await supabase
-      .from('orders')
-      .select('coupon_code, discount_amount')
-      .not('coupon_code', 'is', null)
-      .neq('order_status', 'cancelled')
-      .or(REAL_ORDER_FILTER)
-      .limit(10000)
+    const redeemed = await fetchAll((from, to) =>
+      supabase
+        .from('orders')
+        .select('coupon_code, discount_amount')
+        .not('coupon_code', 'is', null)
+        .neq('order_status', 'cancelled')
+        .or(REAL_ORDER_FILTER)
+        .order('id')
+        .range(from, to)
+    )
 
-    for (const row of redeemed || []) {
+    for (const row of redeemed) {
       const entry = usage.get(row.coupon_code) || { used: 0, discount: 0 }
       entry.used += 1
       entry.discount += Number(row.discount_amount) || 0

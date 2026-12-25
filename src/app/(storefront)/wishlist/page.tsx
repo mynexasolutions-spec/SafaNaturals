@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useState, useEffect, useCallback } from 'react'
 import { CornerAccentImage } from '@/components/storefront/CornerAccents'
 import Link from 'next/link'
@@ -14,7 +15,7 @@ import {
   ShieldCheck,
   Truck,
 } from 'lucide-react'
-import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
+import { FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
 import { createClient } from '@/lib/supabase/client'
 import { useCart } from '@/contexts/CartContext'
 import { useShippingConfig } from '@/contexts/ShippingConfigContext'
@@ -26,6 +27,7 @@ import { CARD_COLUMNS, toCardProduct, type CardProduct, type ProductRow } from '
 const WISHLIST_STORAGE_KEY = 'hs_agro_wishlist'
 
 export default function WishlistPage() {
+  const tx = useT()
   const { refreshCart } = useCart()
   const shipping = shippingCopy(useShippingConfig())
   const [wishlistItems, setWishlistItems] = useState<CardProduct[]>([])
@@ -212,14 +214,14 @@ export default function WishlistPage() {
         {/* Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted mb-6 sm:mb-8">
           <Link href="/" className="hover:text-gold-text transition-colors">
-            Home
+            {tx('Home')}
           </Link>
           <span className="text-on-dark-muted">/</span>
           <Link href="/shop" className="hover:text-gold-text transition-colors">
-            Shop
+            {tx('Shop')}
           </Link>
           <span className="text-on-dark-muted">/</span>
-          <span className="text-forest font-bold">Wishlist</span>
+          <span className="text-forest font-bold">{tx('Wishlist')}</span>
         </nav>
 
         {/* ── Hero Header Banner (Consistent Typography & Color) ── */}
@@ -227,36 +229,36 @@ export default function WishlistPage() {
           {/* Top Pill Badge */}
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-semibold tracking-wider uppercase shadow-2xs">
             <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-            <span>YOUR SAVED SEEDS • WISHLIST</span>
+            <span>{tx('YOUR SAVED SEEDS • WISHLIST')}</span>
           </div>
 
           {/* Main Serif Headline */}
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-forest leading-[1.2]">
-            Your Kitchen <span className="text-gold-text">Wishlist</span>
+            {tx('Your Kitchen')} <span className="text-gold-text">{tx('Wishlist')}</span>
           </h1>
 
           {/* Subheading */}
           <p className="text-base text-muted max-w-2xl mx-auto leading-relaxed font-medium">
-            All your saved seeds in one place.
+            {tx('All your saved seeds in one place.')}
           </p>
 
           {/* 4 Mini Trust Indicators */}
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-2 text-xs text-body font-semibold">
             <span className="inline-flex items-center gap-1.5">
               <Leaf className="w-3.5 h-3.5 text-forest-soft" />
-              <span>100% Natural</span>
+              <span>{tx('100% Natural')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <FlaskConical className="w-3.5 h-3.5 text-gold-text" />
-              <span>Zero Preservatives</span>
+              <span>{tx('Zero Preservatives')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
-              <span>Premium Quality</span>
+              <span>{tx('Premium Quality')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-gold-text" />
-              <span>All-India Delivery</span>
+              <span>{tx('All-India Delivery')}</span>
             </span>
           </div>
         </div>
@@ -265,7 +267,7 @@ export default function WishlistPage() {
         {addAllSuccess && (
           <div className="mb-6 rounded-[5px] bg-leaf-soft border border-leaf-line p-3.5 text-center text-xs sm:text-sm font-bold text-forest-soft flex items-center justify-center gap-2 animate-in fade-in slide-in-from-top-2 duration-300">
             <Check className="w-4 h-4 text-emerald-600" />
-            <span>All wishlisted items have been added to your cart successfully!</span>
+            <span>{tx('All wishlisted items have been added to your cart successfully!')}</span>
           </div>
         )}
 
@@ -294,10 +296,10 @@ export default function WishlistPage() {
 
             <div className="space-y-2">
               <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-forest">
-                Your Wishlist is Empty
+                {tx('Your Wishlist is Empty')}
               </h3>
               <p className="text-base text-muted max-w-md mx-auto leading-relaxed">
-                Looks like you haven&apos;t saved anything yet. Tap the heart on any product to save it here.
+                {tx('Looks like you haven\'t saved anything yet. Tap the heart on any product to save it here.')}
               </p>
             </div>
 
@@ -306,13 +308,13 @@ export default function WishlistPage() {
                 href="/shop"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-leaf hover:bg-forest px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer"
               >
-                <span>Explore All Seeds</span>
+                <span>{tx('Explore All Seeds')}</span>
               </Link>
               <Link
                 href="/about"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-tint hover:bg-line text-forest border border-line px-6 py-3 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer"
               >
-                <span>About Our Seeds</span>
+                <span>{tx('About Our Seeds')}</span>
               </Link>
             </div>
 
@@ -320,11 +322,11 @@ export default function WishlistPage() {
             <div className="pt-6 border-t border-line grid grid-cols-3 gap-3 text-center">
               <div>
                 <p className="text-base sm:text-lg font-extrabold text-forest">100%</p>
-                <p className="text-xs text-muted">Pure &amp; Natural</p>
+                <p className="text-xs text-muted">{tx('Pure & Natural')}</p>
               </div>
               <div className="border-x border-line">
                 <p className="text-base sm:text-lg font-extrabold text-forest">0%</p>
-                <p className="text-xs text-muted">Preservatives</p>
+                <p className="text-xs text-muted">{tx('Preservatives')}</p>
               </div>
               <div>
                 <p className="text-base sm:text-lg font-extrabold text-forest">{shipping.statValue}</p>
@@ -338,7 +340,7 @@ export default function WishlistPage() {
             {/* Header Action Strip */}
             <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-line">
               <div className="text-xs sm:text-sm text-body">
-                Showing <strong className="text-forest font-extrabold">{wishlistItems.length}</strong> saved {wishlistItems.length === 1 ? 'item' : 'items'} in your wishlist
+                {tx('Showing')} <strong className="text-forest font-extrabold">{wishlistItems.length}</strong> {tx('saved')} {wishlistItems.length === 1 ? tx('item') : tx('items')} {tx('in your wishlist')}
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
@@ -354,7 +356,7 @@ export default function WishlistPage() {
                   ) : (
                     <ShoppingCart className="w-3.5 h-3.5" />
                   )}
-                  <span>{isAddingAll ? 'Adding to Cart...' : 'Add All to Cart'}</span>
+                  <span>{isAddingAll ? tx('Adding to Cart...') : tx('Add All to Cart')}</span>
                 </button>
 
                 {/* Clear All Wishlist Button */}
@@ -364,14 +366,14 @@ export default function WishlistPage() {
                   className="inline-flex items-center gap-1.5 rounded-[5px] bg-white hover:bg-rose-50 border border-line hover:border-rose-300 px-3 py-1.5 text-xs font-semibold text-muted hover:text-rose-600 transition-colors shadow-2xs active:scale-95 cursor-pointer"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                  <span>Clear All</span>
+                  <span>{tx('Clear All')}</span>
                 </button>
 
                 <Link
                   href="/shop"
                   className="text-xs font-bold text-forest hover:text-gold-text underline transition-colors ml-1 hidden sm:inline"
                 >
-                  Continue Shopping
+                  {tx('Continue Shopping')}
                 </Link>
               </div>
             </div>

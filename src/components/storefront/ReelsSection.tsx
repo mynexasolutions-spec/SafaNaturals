@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Clapperboard, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { getReelPoster, type Reel } from '@/lib/reels'
@@ -73,6 +74,7 @@ function ReelViewer({
   onChange: (next: number) => void
   onClose: () => void
 }) {
+  const tx = useT()
   const videoRef = useRef<HTMLVideoElement>(null)
   const [muted, setMuted] = useState(false)
   const [paused, setPaused] = useState(false)
@@ -157,7 +159,7 @@ function ReelViewer({
           aria-label="Previous reel"
           className="absolute left-3 sm:left-8 z-20 flex h-11 items-center justify-center rounded-full bg-black/50 px-4 text-sm font-bold text-white hover:bg-white/25 cursor-pointer"
         >
-          Prev
+          {tx('Prev')}
         </button>
       )}
       {hasNext && (
@@ -170,7 +172,7 @@ function ReelViewer({
           aria-label="Next reel"
           className="absolute right-3 sm:right-8 z-20 flex h-11 items-center justify-center rounded-full bg-black/50 px-4 text-sm font-bold text-white hover:bg-white/25 cursor-pointer"
         >
-          Next
+          {tx('Next')}
         </button>
       )}
 
@@ -235,6 +237,7 @@ export function ReelsSection({
   reels: ReelItem[]
   content?: HomeContent['reels']
 }) {
+  const tx = useT()
   const trackRef = useRef<HTMLDivElement>(null)
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [edge, setEdge] = useState({ start: true, end: true })
@@ -317,7 +320,7 @@ export function ReelsSection({
                     aria-label={dir === -1 ? 'Previous reels' : 'Next reels'}
                     className="flex h-11 items-center justify-center rounded-full border border-forest-soft/20 px-5 text-sm font-bold bg-white text-forest-soft shadow-sm transition-colors hover:bg-leaf hover:border-leaf hover:text-white cursor-pointer disabled:cursor-default disabled:opacity-40 disabled:hover:bg-white disabled:hover:border-forest-soft/20 disabled:hover:text-forest-soft"
                   >
-                    {dir === -1 ? 'Prev' : 'Next'}
+                    {dir === -1 ? tx('Prev') : tx('Next')}
                   </button>
                 )
               })}

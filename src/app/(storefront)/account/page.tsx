@@ -1,7 +1,7 @@
-import { createClient } from '@/lib/supabase/server'
+import { getT } from '@/lib/site'
 import { NO_INDEX } from '@/lib/seo'
 import { createAdminClient } from '@/lib/supabase/admin'
-import { getAuthUser } from '@/lib/userAuth'
+import { getEffectiveUser } from '@/lib/userAuth'
 import { redirect } from 'next/navigation'
 import { REAL_ORDER_FILTER } from '@/lib/orderVisibility'
 import Link from 'next/link'
@@ -15,72 +15,31 @@ export const metadata = {
 }
 
 export default async function AccountProfilePage() {
-  const directUser = await getAuthUser()
-  const supabase = await createClient()
-  const {
-    data: { user: supabaseUser },
-  } = await supabase.auth.getUser()
-
-  const activeUserId = directUser?.id || supabaseUser?.id
-
-  if (!activeUserId) {
-    redirect('/login')
-  }
+  const tx = await getT()
+  const user = await getEffectiveUser()
+  if (!user) redirect('/login')
 
   const adminClient = createAdminClient()
 
   // 1. Fetch Profile
-  let profile: any = null
-  if (directUser) {
-    const { data: dbUser } = await adminClient
-      .from('users')
-      .select('*')
-      .eq('id', directUser.id)
-      .maybeSingle()
-
-    if (dbUser) {
-      profile = dbUser
-    } else {
-      const { data: dbProfile } = await adminClient
-        .from('profiles')
-        .select('*')
-        .eq('id', directUser.id)
-        .maybeSingle()
-      profile = dbProfile || {
-        full_name: directUser.full_name,
-        email: directUser.email,
-        phone: '',
-      }
-    }
-  } else if (supabaseUser) {
-    const { data: dbProfile } = await adminClient
-      .from('profiles')
-      .select('*')
-      .eq('id', supabaseUser.id)
-      .maybeSingle()
-    profile = dbProfile
-  }
+  const { data: account } = await adminClient.from('users').select('full_name, email, phone').eq('id', user.id).maybeSingle()
+  const profile = account ?? user
 
   // 2. Fetch Primary Address
   const { data: defaultAddress } = await adminClient
     .from('addresses')
     .select('*')
-    .eq('user_id', activeUserId)
+    .eq('user_id', user.id)
     .order('is_default', { ascending: false })
     .limit(1)
     .maybeSingle()
 
   // 3. Fetch Orders Count
-  const userEmail = (directUser?.email || supabaseUser?.email || '').trim().toLowerCase()
-  const { data: userOrders } = await adminClient
+  const { count: ordersCount } = await adminClient
     .from('orders')
-    .select('id, user_id, shipping_address')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id)
     .or(REAL_ORDER_FILTER)
-
-  const ordersCount = (userOrders || []).filter(o => 
-    (activeUserId && o.user_id === activeUserId) || 
-    (userEmail && o.shipping_address?.email?.trim().toLowerCase() === userEmail)
-  ).length
 
   return (
     <div className="space-y-4 sm:space-y-6">
@@ -92,11 +51,11 @@ export default async function AccountProfilePage() {
             <div className="flex items-center gap-2 mb-1">
               <span className="text-lg sm:text-xl">🌿</span>
               <h1 className="font-serif text-lg sm:text-2xl lg:text-3xl font-bold text-forest">
-                Personal Profile & Details
+                {tx('Personal Profile & Details')}
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-muted">
-              Manage your personal information, mobile contact, and delivery settings.
+              {tx('Manage your personal information, mobile contact, and delivery settings.')}
             </p>
           </div>
         </div>
@@ -109,7 +68,7 @@ export default async function AccountProfilePage() {
           >
             <div className="flex items-center gap-1.5 sm:gap-2 text-gold-text mb-1">
               <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="text-xs font-bold uppercase tracking-wider text-muted truncate">Orders</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-muted truncate">{tx('Orders')}</span>
             </div>
             <p className="text-lg sm:text-[22px] font-extrabold text-forest group-hover:text-gold-text transition-colors mt-1 sm:mt-2">
               {ordersCount || 0}
@@ -122,20 +81,20 @@ export default async function AccountProfilePage() {
           >
             <div className="flex items-center gap-1.5 sm:gap-2 text-gold-text mb-1">
               <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-              <span className="text-xs font-bold uppercase tracking-wider text-muted truncate">Addresses</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-muted truncate">{tx('Addresses')}</span>
             </div>
             <p className="text-lg sm:text-[22px] font-extrabold text-forest group-hover:text-gold-text transition-colors mt-1 sm:mt-2">
-              {defaultAddress ? 'Saved' : 'None'}
+              {defaultAddress ? tx('Saved') : tx('None')}
             </p>
           </Link>
 
           <div className="col-span-2 sm:col-span-1 p-3 sm:p-4 rounded-[5px] bg-page border border-line">
             <div className="flex items-center gap-1.5 sm:gap-2 text-gold-text mb-1">
               <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold shrink-0" />
-              <span className="text-xs font-bold uppercase tracking-wider text-muted">Security</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-muted">{tx('Security')}</span>
             </div>
             <p className="text-sm sm:text-base lg:text-lg font-bold text-emerald-800 mt-1 sm:mt-2 flex items-center gap-1">
-              <span>Verified</span>
+              <span>{tx('Verified')}</span>
               <span className="text-xs">✦</span>
             </p>
           </div>
@@ -150,14 +109,14 @@ export default async function AccountProfilePage() {
           <div className="flex items-center gap-2 mb-4 sm:mb-6 border-b border-line pb-3 sm:pb-4">
             <UserCheck className="w-4 h-4 sm:w-5 sm:h-5 text-gold-text" />
             <h2 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-forest">
-              Edit Profile Information
+              {tx('Edit Profile Information')}
             </h2>
           </div>
 
           <ProfileForm 
-            initialFullName={profile?.full_name || directUser?.full_name || ''} 
-            initialPhone={profile?.phone || ''}
-            email={profile?.email || directUser?.email || supabaseUser?.email || ''} 
+            initialFullName={profile.full_name || ''} 
+            initialPhone={profile.phone || ''}
+            email={profile.email} 
           />
         </div>
 
@@ -170,14 +129,14 @@ export default async function AccountProfilePage() {
               <div className="flex items-center gap-2">
                 <MapPin className="w-4 h-4 text-gold-text" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-forest">
-                  Default Delivery Address
+                  {tx('Default Delivery Address')}
                 </h3>
               </div>
               <Link
                 href="/account/addresses"
                 className="text-xs font-bold text-gold-text hover:underline"
               >
-                Manage
+                {tx('Manage')}
               </Link>
             </div>
 
@@ -187,16 +146,16 @@ export default async function AccountProfilePage() {
                 <p className="text-base leading-relaxed">{defaultAddress.address_line_1}</p>
                 {defaultAddress.address_line_2 && <p className="text-base leading-relaxed">{defaultAddress.address_line_2}</p>}
                 <p className="font-medium text-forest">{defaultAddress.city}, {defaultAddress.state} - {defaultAddress.postal_code}</p>
-                <p className="pt-1 font-semibold text-forest">Phone: {defaultAddress.phone}</p>
+                <p className="pt-1 font-semibold text-forest">{tx('Phone:')} {defaultAddress.phone}</p>
               </div>
             ) : (
               <div className="text-center py-5 px-3 bg-page rounded-[5px] border border-dashed border-line">
-                <p className="text-xs text-muted mb-3">No delivery address saved yet.</p>
+                <p className="text-xs text-muted mb-3">{tx('No delivery address saved yet.')}</p>
                 <Link
                   href="/account/addresses"
                   className="inline-flex items-center gap-1.5 px-4 py-2 bg-leaf text-white text-xs font-bold rounded-[5px] hover:bg-forest transition-colors shadow-xs"
                 >
-                  <span>+ Add Delivery Address</span>
+                  <span>{tx('+ Add Delivery Address')}</span>
                 </Link>
               </div>
             )}
@@ -205,7 +164,7 @@ export default async function AccountProfilePage() {
           {/* Quick Helpful Shortcuts */}
           <div className="bg-white rounded-[5px] border border-line p-4 sm:p-5 lg:p-6 shadow-xs">
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted mb-2 sm:mb-3">
-              Quick Shortcuts
+              {tx('Quick Shortcuts')}
             </h3>
             <div className="divide-y divide-line text-xs">
               <Link
@@ -214,7 +173,7 @@ export default async function AccountProfilePage() {
               >
                 <div className="flex items-center gap-2.5">
                   <Package className="w-4 h-4 text-gold" />
-                  <span>Track Package Delivery</span>
+                  <span>{tx('Track Package Delivery')}</span>
                 </div>
               </Link>
 
@@ -224,7 +183,7 @@ export default async function AccountProfilePage() {
               >
                 <div className="flex items-center gap-2.5">
                   <Store className="w-4 h-4 text-gold" />
-                  <span>Browse Seeds</span>
+                  <span>{tx('Browse Seeds')}</span>
                 </div>
               </Link>
             </div>

@@ -1,27 +1,24 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { createClient } from '@/lib/supabase/server'
-import { FALLBACK_CATEGORIES } from '@/constants/fallbackProducts'
+import { FALLBACK_CATEGORIES } from '@/lib/fallbackCatalog'
 import { ASSETS } from '@/constants/assets'
 import { HOME_DEFAULTS, type HomeContent } from '@/lib/homeContent'
+import { withDraftRows } from '@/lib/preview'
 import { Eyebrow, LeafBranch } from './SectionBits'
 
 type CategoryCard = { name: string; slug: string; image: string }
 
-const PREFERRED_ORDER = FALLBACK_CATEGORIES.map((c) => c.slug)
 const CARD_COLOURS = ['bg-[#FBEFC8]', 'bg-[#E3EFDA]', 'bg-[#F8F1CF]', 'bg-[#D6E6C6]']
-
-const imageFor = (slug: string) => FALLBACK_CATEGORIES.find((c) => c.slug === slug)?.image_url ?? ASSETS.categories.other
-const rank = (slug: string) => (PREFERRED_ORDER.includes(slug) ? PREFERRED_ORDER.indexOf(slug) : PREFERRED_ORDER.length)
 
 async function getCategoryCards(): Promise<CategoryCard[]> {
   try {
     const supabase = await createClient()
-    const { data, error } = await supabase.from('categories').select('name, slug, image_url').eq('is_active', true).order('name')
-    if (error || !data || data.length === 0) throw new Error('no categories')
-    return data
-      .map((c) => ({ name: c.name as string, slug: c.slug as string, image: (c.image_url as string | null) || imageFor(c.slug) }))
-      .sort((a, b) => rank(a.slug) - rank(b.slug))
+    const { data, error } = await supabase.from('categories').select('id, name, slug, image_url, is_active').eq('is_active', true).order('display_order').order('name')
+    if (error || !data) throw new Error('no categories')
+    return (await withDraftRows('categories', data))
+      .filter((c) => c.is_active)
+      .map((c) => ({ name: c.name as string, slug: c.slug as string, image: (c.image_url as string | null) || ASSETS.categories.other }))
   } catch {
     return FALLBACK_CATEGORIES.map((c) => ({ name: c.name, slug: c.slug, image: c.image_url }))
   }
@@ -38,7 +35,7 @@ export async function ShopByCategory({ content = HOME_DEFAULTS.shopByCategory }:
           <Eyebrow>{content.badge}</Eyebrow>
           <h2 className="font-serif text-3xl font-bold italic leading-[1.1] text-forest lg:text-5xl">{content.title}</h2>
           <Link href={content.buttonLink || '/shop'} className="mt-2 hidden min-h-11 items-center rounded-full bg-gold-light px-5 font-bold text-forest transition-colors hover:bg-gold lg:inline-flex">
-            View all
+            {content.buttonText}
           </Link>
         </div>
 

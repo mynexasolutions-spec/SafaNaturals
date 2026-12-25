@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { Plus, Trash2, Save } from 'lucide-react'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { saveProductFaqs } from '@/actions/products'
 import { toggleUseGlobalFaqs } from '@/actions/toggle_global_faqs'
 
@@ -27,6 +28,19 @@ export default function ProductFaqEditor({
       ? initialItems
       : [{ question: '', answer: '', display_order: 0 }]
   )
+  usePreviewDraft({
+    rows: {
+      products: [
+        {
+          id: productId,
+          use_global_faqs: useGlobal,
+          product_faqs: items
+            .map((item, i) => ({ id: item.id ?? `new-${i}`, question: item.question, answer: item.answer, display_order: i }))
+            .filter((item) => item.question.trim() && item.answer.trim()),
+        },
+      ],
+    },
+  })
   const [isPending, startTransition] = useTransition()
   const [message, setMessage] = useState<{
     type: 'success' | 'error'

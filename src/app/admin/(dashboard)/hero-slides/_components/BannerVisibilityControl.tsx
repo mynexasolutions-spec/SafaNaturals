@@ -66,8 +66,8 @@ export function BannerVisibilityControl({
         </span>
       </div>
 
-      <div className="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
-        <div className="space-y-2 lg:col-span-7">
+      <div className="mt-4 grid grid-cols-1 gap-5 @2xl:grid-cols-12 @2xl:items-center">
+        <div className="space-y-2 @2xl:col-span-7">
           <input
             type="range"
             min={0}
@@ -112,7 +112,7 @@ export function BannerVisibilityControl({
         </div>
 
         {/* Live preview of the first slide with the chosen overlay */}
-        <div className="lg:col-span-5">
+        <div className="@2xl:col-span-5">
           <div
             className="relative aspect-[16/9] overflow-hidden rounded-xl bg-stone-900 bg-cover bg-right"
             style={previewImage ? { backgroundImage: `url("${previewImage}")` } : undefined}

@@ -1,7 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { saveHeroSlide, deleteHeroSlide, toggleHeroSlideStatus, type HeroLinkOptions } from '@/actions/admin/hero'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
+import { moveHeroSlide, saveHeroSlide, deleteHeroSlide, toggleHeroSlideStatus, type HeroLinkOptions } from '@/actions/admin/hero'
 import { Trash2, Plus, Image as ImageIcon, Loader2, Save, Check, ExternalLink } from 'lucide-react'
 import { SlideImagesField } from './SlideImagesField'
 import { LinkPicker } from './LinkPicker'
@@ -10,6 +11,7 @@ interface SlideData {
   id: string
   image_url: string
   image_mobile_url?: string | null
+  tag?: string | null
   title: string
   subtitle: string
   button_text: string
@@ -18,17 +20,13 @@ interface SlideData {
   display_order?: number
 }
 
-export function HeroSlideList({ 
-  initialSlides, 
-  globalText: _globalText, 
-  textMode: _textMode,
+export function HeroSlideList({
+  initialSlides,
   showText,
   linkOptions,
-}: { 
-  initialSlides: any[], 
-  globalText: any, 
-  textMode: 'global' | 'per_slide',
-  showText: boolean,
+}: {
+  initialSlides: SlideData[]
+  showText: boolean
   linkOptions: HeroLinkOptions
 }) {
   const [slides, setSlides] = useState<SlideData[]>(initialSlides || [])
@@ -38,11 +36,36 @@ export function HeroSlideList({
   const [newSlide, setNewSlide] = useState({
     image_url: '',
     image_mobile_url: null as string | null,
+    tag: '',
     title: "Nature's Superfoods | for a Healthier You",
     subtitle: "Pure, nutrient-rich seeds for daily nutrition, energy and long-term wellness.",
     button_text: 'Shop Now',
     button_link: '/shop',
   })
+
+  // The website changes slides by itself, so the preview shows only the slide that is being edited
+  const [editingId, setEditingId] = useState<string | null>(null)
+  const drafts: SlideData[] = [...slides]
+  if (showAddForm && newSlide.image_url) drafts.push({ ...newSlide, id: 'preview', is_active: true })
+  const focused = drafts.find((slide) => slide.id === editingId)
+  usePreviewDraft({
+    rows: { hero_slides: drafts.map((slide) => ({ ...slide, is_active: focused ? slide.id === focused.id : slide.is_active })) },
+  })
+
+  const handleMove = (index: number, delta: -1 | 1) => {
+    startTransition(async () => {
+      const res = await moveHeroSlide(slides[index].id, delta)
+      if (!res.success) {
+        alert(res.error || 'Failed to move slide')
+        return
+      }
+      setSlides((prev) => {
+        const next = [...prev]
+        ;[next[index], next[index + delta]] = [next[index + delta], next[index]]
+        return next
+      })
+    })
+  }
 
   const updateSlideField = (id: string, field: keyof SlideData, value: any) => {
     setSlides(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s))
@@ -54,6 +77,7 @@ export function HeroSlideList({
         id: slide.id,
         image_url: slide.image_url,
         image_mobile_url: slide.image_mobile_url,
+        tag: slide.tag,
         title: slide.title,
         subtitle: slide.subtitle,
         button_text: slide.button_text,
@@ -104,6 +128,7 @@ export function HeroSlideList({
       const res = await saveHeroSlide({
         image_url: newSlide.image_url,
         image_mobile_url: newSlide.image_mobile_url,
+        tag: newSlide.tag,
         title: newSlide.title,
         subtitle: newSlide.subtitle,
         button_text: newSlide.button_text,
@@ -147,7 +172,7 @@ export function HeroSlideList({
 
       {/* New Slide Creation Form */}
       {showAddForm && (
-        <div className="bg-gold-soft/50 rounded-2xl border-2 border-gold-line p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
+        <div onFocusCapture={() => setEditingId('preview')} className="bg-gold-soft/50 rounded-2xl border-2 border-gold-line p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-bold text-stone-900 flex items-center gap-2">
               <Plus className="w-4 h-4 text-gold-text" />
@@ -158,9 +183,9 @@ export function HeroSlideList({
             </span>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 @3xl:grid-cols-12 gap-6">
             {/* Desktop + Phone images */}
-            <div className="lg:col-span-4">
+            <div className="@3xl:col-span-4">
               <SlideImagesField
                 desktopUrl={newSlide.image_url}
                 mobileUrl={newSlide.image_mobile_url}
@@ -171,11 +196,23 @@ export function HeroSlideList({
             </div>
 
             {/* Content Fields */}
-            <div className="lg:col-span-8 space-y-4">
+            <div className="@3xl:col-span-8 space-y-4">
 {showText ? (
 <>
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1">Heading / Title</label>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Small line above the heading</label>
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={newSlide.tag}
+                  onChange={(e) => setNewSlide(prev => ({ ...prev, tag: e.target.value }))}
+                  placeholder="Premium Edible Seeds"
+                  className="w-full px-3 py-2 bg-white border border-stone-200 rounded-xl text-sm focus:ring-2 focus:ring-leaf/20 focus:border-leaf"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-stone-700 mb-1">Heading <span className="font-normal text-stone-400">(text after | is gold)</span></label>
                 <input
                   type="text"
                   value={newSlide.title}
@@ -266,7 +303,8 @@ export function HeroSlideList({
 
             return (
               <div 
-                key={slide.id} 
+                key={slide.id}
+                onFocusCapture={() => setEditingId(slide.id)}
                 className={`bg-white rounded-2xl border transition-all p-4 sm:p-6 shadow-sm ${
                   slide.is_active ? 'border-stone-200' : 'border-stone-200/60 opacity-70 bg-stone-50/50'
                 }`}
@@ -304,6 +342,22 @@ export function HeroSlideList({
                     </div>
 
                     <button
+                      type="button"
+                      onClick={() => handleMove(index, -1)}
+                      disabled={isPending || index === 0}
+                      className="cursor-pointer rounded-lg px-1.5 py-1 text-xs font-bold text-stone-500 hover:bg-stone-100 disabled:opacity-30"
+                    >
+                      Up
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleMove(index, 1)}
+                      disabled={isPending || index === slides.length - 1}
+                      className="cursor-pointer rounded-lg px-1.5 py-1 text-xs font-bold text-stone-500 hover:bg-stone-100 disabled:opacity-30"
+                    >
+                      Down
+                    </button>
+                    <button
                       onClick={() => handleDelete(slide.id)}
                       disabled={isPending}
                       className="p-1.5 text-stone-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors cursor-pointer"
@@ -315,9 +369,9 @@ export function HeroSlideList({
                 </div>
 
                 {/* Main slide editor row */}
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className="grid grid-cols-1 @3xl:grid-cols-12 gap-6">
                   {/* Left: Desktop + Phone images */}
-                  <div className="lg:col-span-4">
+                  <div className="@3xl:col-span-4">
                     <SlideImagesField
                       desktopUrl={slide.image_url}
                       mobileUrl={slide.image_mobile_url}
@@ -328,11 +382,23 @@ export function HeroSlideList({
                   </div>
 
                   {/* Right: Editable content fields */}
-                  <div className="lg:col-span-8 space-y-4">
+                  <div className="@3xl:col-span-8 space-y-4">
 {showText ? (
 <>
                     <div>
-                      <label className="block text-xs font-bold text-stone-700 mb-1">Heading / Title</label>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Small line above the heading</label>
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={slide.tag || ''}
+                        onChange={(e) => updateSlideField(slide.id, 'tag', e.target.value)}
+                        placeholder="Premium Edible Seeds"
+                        className="w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-900"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-stone-700 mb-1">Heading <span className="font-normal text-stone-400">(text after | is gold)</span></label>
                       <input
                         type="text"
                         value={slide.title || ''}

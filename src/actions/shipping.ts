@@ -1,6 +1,6 @@
 'use server'
 
-import { createAdminClient } from '@/lib/supabase/admin'
+import { loadContent, writeContent } from '@/lib/contentStore'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
@@ -15,23 +15,15 @@ const DEFAULT_SHIPPING_CONFIG: ShippingConfig = {
   standard_shipping_cost: 90,
 }
 
-const CONFIG_SLUG = '__system_shipping_config__'
-
 /**
  * Get current shipping configuration from database
  * Always returns valid numbers with graceful fallbacks
  */
 export async function getShippingConfig(): Promise<ShippingConfig> {
   try {
-    const adminClient = createAdminClient()
-    const { data } = await adminClient
-      .from('categories')
-      .select('description')
-      .eq('slug', CONFIG_SLUG)
-      .maybeSingle()
+    const parsed = (await loadContent()).shipping_config as Partial<ShippingConfig> | undefined
 
-    if (data?.description) {
-      const parsed = JSON.parse(data.description)
+    if (parsed) {
       const threshold = Number(parsed.free_shipping_threshold)
       const shippingCost = Number(parsed.standard_shipping_cost)
 
@@ -63,8 +55,6 @@ export async function updateShippingConfig(
       return { success: false, error: UNAUTHORIZED_ERROR }
     }
 
-    const adminClient = createAdminClient()
-
     const threshold = Number(freeShippingThreshold)
     const shippingCost = Number(standardShippingCost)
 
@@ -81,21 +71,8 @@ export async function updateShippingConfig(
       standard_shipping_cost: Math.round(shippingCost),
     }
 
-    const { error } = await adminClient
-      .from('categories')
-      .upsert(
-        {
-          slug: CONFIG_SLUG,
-          name: 'System Shipping Config',
-          description: JSON.stringify(payload),
-          is_active: false,
-        },
-        { onConflict: 'slug' }
-      )
-
-    if (error) {
-      return { success: false, error: error.message }
-    }
+    const { error } = await writeContent('shipping_config', payload)
+    if (error) return { success: false, error }
 
     // Revalidate paths that use shipping calculations
     revalidatePath('/cart')

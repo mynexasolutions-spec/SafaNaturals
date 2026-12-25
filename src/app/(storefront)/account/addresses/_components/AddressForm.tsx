@@ -1,7 +1,9 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import React, { useState, useTransition } from 'react'
 import { X, Save, MapPin, ChevronDown, Loader2 } from 'lucide-react'
+import { INDIAN_STATES, matchIndianState } from '@/constants/indianStates'
 import { addAddress, updateAddress } from '@/actions/addresses'
 
 type Address = {
@@ -16,14 +18,6 @@ type Address = {
   is_default: boolean
 }
 
-const INDIAN_STATES = [
-  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa',
-  'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala',
-  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland',
-  'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
-  'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi NCR', 'Chandigarh'
-]
-
 export function AddressForm({
   address,
   onClose,
@@ -31,12 +25,13 @@ export function AddressForm({
   address?: Address | null
   onClose: () => void
 }) {
+  const tx = useT()
   const [isPending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
 
   // Controlled form values for auto-fill
   const [city, setCity] = useState(address?.city || '')
-  const [selectedState, setSelectedState] = useState(address?.state || 'Maharashtra')
+  const [selectedState, setSelectedState] = useState(address?.state || '')
   const [postalCode, setPostalCode] = useState(address?.postal_code || '')
   const [availableLocalities, setAvailableLocalities] = useState<string[]>(
     address?.city ? [address.city] : []
@@ -69,18 +64,14 @@ export function AddressForm({
         return
       }
 
-      // Match state with INDIAN_STATES
-      let matchedState = 'Maharashtra'
-      if (data.state) {
-        const found = INDIAN_STATES.find(
-          (st) =>
-            st.toLowerCase() === data.state.toLowerCase() ||
-            st.toLowerCase().includes(data.state.toLowerCase()) ||
-            data.state.toLowerCase().includes(st.toLowerCase())
-        )
-        if (found) matchedState = found
+      // The postal service did not answer: keep what the customer has filled in
+      if (data.fallback) {
+        setPincodeStatus({ status: 'idle' })
+        setAvailableLocalities([])
+        return
       }
 
+      const matchedState = matchIndianState(data.state, data.district)
       const detectedCity = data.city || data.district || ''
       const locationLabel = detectedCity ? `${detectedCity}, ${data.state}` : data.state || 'Verified'
       const localities = Array.isArray(data.postOffices) && data.postOffices.length > 0
@@ -166,10 +157,10 @@ export function AddressForm({
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-serif font-bold text-forest">
-                {address ? 'Edit Delivery Address' : 'Add New Delivery Address'}
+                {address ? tx('Edit Delivery Address') : tx('Add New Delivery Address')}
               </h2>
               <p className="text-xs text-muted">
-                {address ? 'Update your shipping details' : 'Enter complete address for accurate delivery'}
+                {address ? tx('Update your shipping details') : tx('Enter complete address for accurate delivery')}
               </p>
             </div>
           </div>
@@ -196,7 +187,7 @@ export function AddressForm({
             {/* Full Name */}
             <div className="sm:col-span-2">
               <label htmlFor="full_name" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
-                Full Name <span className="text-gold-text">*</span>
+                {tx('Full Name')} <span className="text-gold-text">*</span>
               </label>
               <input
                 type="text"
@@ -205,7 +196,7 @@ export function AddressForm({
                 defaultValue={address?.full_name}
                 autoComplete="name"
                 required
-                placeholder="e.g. Rahul Sharma"
+                placeholder={tx('e.g. Rahul Sharma')}
                 className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all"
               />
             </div>
@@ -213,7 +204,7 @@ export function AddressForm({
             {/* Mobile Number */}
             <div className="sm:col-span-2">
               <label htmlFor="phone" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
-                10-Digit Mobile Number <span className="text-gold-text">*</span>
+                {tx('10-Digit Mobile Number')} <span className="text-gold-text">*</span>
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-muted">
@@ -237,7 +228,7 @@ export function AddressForm({
             {/* Address Line 1 */}
             <div className="sm:col-span-2">
               <label htmlFor="address_line_1" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
-                House / Flat No., Building & Street <span className="text-gold-text">*</span>
+                {tx('House / Flat No., Building & Street')} <span className="text-gold-text">*</span>
               </label>
               <input
                 type="text"
@@ -246,7 +237,7 @@ export function AddressForm({
                 defaultValue={address?.address_line_1}
                 autoComplete="address-line1"
                 required
-                placeholder="e.g. Flat 104, Sunrise Heights, Mall Road"
+                placeholder={tx('e.g. Flat 104, Sunrise Heights, Mall Road')}
                 className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all"
               />
             </div>
@@ -254,14 +245,14 @@ export function AddressForm({
             {/* Address Line 2 / Landmark */}
             <div className="sm:col-span-2">
               <label htmlFor="address_line_2" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
-                Area / Landmark <span className="text-muted font-normal lowercase">(optional)</span>
+                {tx('Area / Landmark')} <span className="text-muted font-normal lowercase">{tx('(optional)')}</span>
               </label>
               <input
                 type="text"
                 id="address_line_2"
                 name="address_line_2"
                 defaultValue={address?.address_line_2 || ''}
-                placeholder="e.g. Near City Bank or Opp. Post Office"
+                placeholder={tx('e.g. Near City Bank or Opp. Post Office')}
                 className="w-full px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all"
               />
             </div>
@@ -270,12 +261,12 @@ export function AddressForm({
             <div className="sm:col-span-2">
               <div className="flex items-center justify-between mb-1">
                 <label htmlFor="postal_code" className="block text-xs font-bold text-forest uppercase tracking-wider">
-                  6-Digit PIN Code <span className="text-gold-text">*</span>
+                  {tx('6-Digit PIN Code')} <span className="text-gold-text">*</span>
                 </label>
                 {isVerifyingPincode && (
                   <span className="text-xs text-gold-text flex items-center gap-1 font-medium">
                     <Loader2 className="w-3 h-3 animate-spin" />
-                    Fetching Localities...
+                    {tx('Fetching Localities...')}
                   </span>
                 )}
               </div>
@@ -311,14 +302,14 @@ export function AddressForm({
               {pincodeStatus.status === 'valid' && pincodeStatus.location && (
                 <p className="mt-1 text-xs text-emerald-700 flex items-center gap-1 animate-in fade-in duration-200">
                   <span>✅</span>
-                  <span>Verified Postal Area: <strong>{pincodeStatus.location}</strong></span>
+                  <span>{tx('Verified Postal Area:')} <strong>{pincodeStatus.location}</strong></span>
                 </p>
               )}
 
               {pincodeStatus.status === 'invalid' && (
                 <p className="mt-1 text-xs text-red-600 flex items-center gap-1 animate-in fade-in duration-200">
                   <span>⚠️</span>
-                  <span>{pincodeStatus.message || 'Invalid Indian Postal PIN code.'}</span>
+                  <span>{pincodeStatus.message || tx('Invalid Indian Postal PIN code.')}</span>
                 </p>
               )}
             </div>
@@ -327,11 +318,11 @@ export function AddressForm({
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label htmlFor="city" className="block text-xs font-bold text-forest uppercase tracking-wider">
-                  City / Area <span className="text-gold-text">*</span>
+                  {tx('City / Area')} <span className="text-gold-text">*</span>
                 </label>
                 {availableLocalities.length > 0 && (
                   <span className="text-xs text-emerald-700 font-semibold uppercase tracking-wider bg-emerald-50 px-1.5 py-0.5 rounded-[3px] border border-emerald-200">
-                    {availableLocalities.length} Areas
+                    {availableLocalities.length} {tx('Areas')}
                   </span>
                 )}
               </div>
@@ -378,7 +369,7 @@ export function AddressForm({
             {/* State */}
             <div>
               <label htmlFor="state" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1">
-                State <span className="text-gold-text">*</span>
+                {tx('State')} <span className="text-gold-text">*</span>
               </label>
               <div className="relative">
                 <select
@@ -389,6 +380,7 @@ export function AddressForm({
                   required
                   className="w-full appearance-none px-3.5 py-2 sm:py-2.5 rounded-[5px] border border-line-strong bg-white text-forest text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-leaf/30 focus:border-leaf transition-all pr-9 cursor-pointer"
                 >
+                  <option value="">{tx('Select state')}</option>
                   {INDIAN_STATES.map((st) => (
                     <option key={st} value={st}>
                       {st}
@@ -409,7 +401,7 @@ export function AddressForm({
                   className="h-4 w-4 rounded-[3px] text-gold-text focus:ring-leaf border-line-strong cursor-pointer"
                 />
                 <span className="text-xs font-medium text-forest">
-                  Set as my default shipping address for faster checkout
+                  {tx('Set as my default shipping address for faster checkout')}
                 </span>
               </label>
             </div>
@@ -422,7 +414,7 @@ export function AddressForm({
               onClick={onClose}
               className="px-4 py-2 text-xs sm:text-sm font-semibold text-muted hover:bg-tint rounded-[5px] transition-colors cursor-pointer border border-transparent"
             >
-              Cancel
+              {tx('Cancel')}
             </button>
             <button
               type="submit"
@@ -434,7 +426,7 @@ export function AddressForm({
               ) : (
                 <Save className="w-3.5 h-3.5" />
               )}
-              <span>{address ? 'Save Changes' : 'Save Address'}</span>
+              <span>{address ? tx('Save Changes') : tx('Save Address')}</span>
             </button>
           </div>
         </form>

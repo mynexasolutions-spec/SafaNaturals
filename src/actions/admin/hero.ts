@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
+import { loadContent, readContent, writeContent } from '@/lib/contentStore'
 import { revalidatePath } from 'next/cache'
 import { DEFAULT_BANNER_VISIBILITY } from '@/lib/heroBanner'
 
@@ -21,8 +22,6 @@ export type HeroConfig = {
   text_mode: HeroTextMode
   global_text: HeroGlobalText
 }
-
-const HERO_CONFIG_SLUG = '__system_hero_config__'
 
 function sanitizeBrandName(text: string): string {
   return text
@@ -44,19 +43,11 @@ const DEFAULT_HERO_CONFIG: HeroConfig = {
   global_text: DEFAULT_GLOBAL_TEXT,
 }
 
-async function readHeroConfig(
-  adminClient: ReturnType<typeof createAdminClient>
-): Promise<HeroConfig> {
-  const { data } = await adminClient
-    .from('categories')
-    .select('description')
-    .eq('slug', HERO_CONFIG_SLUG)
-    .maybeSingle()
-
-  if (!data?.description) return DEFAULT_HERO_CONFIG
+function parseHeroConfig(stored: unknown): HeroConfig {
+  if (!stored) return DEFAULT_HERO_CONFIG
 
   try {
-    const parsed = JSON.parse(data.description)
+    const parsed = stored as any
     const text = parsed?.global_text || {}
 
     return {
@@ -80,8 +71,7 @@ async function readHeroConfig(
 
 export async function getHeroConfig(): Promise<HeroConfig> {
   try {
-    const adminClient = createAdminClient()
-    return await readHeroConfig(adminClient)
+    return parseHeroConfig((await loadContent()).hero_config)
   } catch {
     return DEFAULT_HERO_CONFIG
   }
@@ -95,8 +85,7 @@ async function saveHeroConfig(
   }
 
   try {
-    const adminClient = createAdminClient()
-    const current = await readHeroConfig(adminClient)
+    const current = parseHeroConfig(await readContent('hero_config'))
     const next: HeroConfig = {
       banner_visibility: patch.banner_visibility ?? current.banner_visibility,
       show_text: patch.show_text ?? current.show_text,
@@ -104,17 +93,8 @@ async function saveHeroConfig(
       global_text: patch.global_text ?? current.global_text,
     }
 
-    const { error } = await adminClient.from('categories').upsert(
-      {
-        slug: HERO_CONFIG_SLUG,
-        name: 'System Hero Config',
-        description: JSON.stringify(next),
-        is_active: false,
-      },
-      { onConflict: 'slug' }
-    )
-
-    if (error) return { success: false, error: error.message }
+    const { error } = await writeContent('hero_config', next)
+    if (error) return { success: false, error }
 
     revalidatePath('/', 'layout')
     revalidatePath('/admin/hero-slides')
@@ -186,19 +166,6 @@ export async function updateHeroSlideText(id: string, data: {
   return { success: true }
 }
 
-const DEFAULT_HERO_DATA = [
-  {
-    image_url: '/images/safa/hero-desktop.webp',
-    image_mobile_url: '/images/safa/hero-mobile.webp',
-    title: "Nature's Superfoods | for a Healthier You",
-    subtitle: 'Pure, nutrient-rich pumpkin, chia, sunflower and more — wholesome seeds for daily nutrition, energy and long-term wellness.',
-    button_text: 'Shop Now',
-    button_link: '/shop',
-    is_active: true,
-    display_order: 0,
-  },
-]
-
 export type HeroLinkOption = { label: string; href: string }
 
 export type HeroLinkOptions = {
@@ -211,7 +178,14 @@ const STATIC_LINK_PAGES: HeroLinkOption[] = [
   { label: 'Page: Home', href: '/' },
   { label: 'Page: Shop All (all products list)', href: '/shop' },
   { label: 'Page: About Us', href: '/about' },
+  { label: 'Page: Benefits', href: '/benefits' },
+  { label: 'Page: Recipes', href: '/recipes' },
+  { label: 'Page: Blog', href: '/blog' },
   { label: 'Page: Contact', href: '/contact' },
+  { label: 'Page: Shipping Policy', href: '/shipping-policy' },
+  { label: 'Page: Return & Refund Policy', href: '/refund-policy' },
+  { label: 'Page: Privacy Policy', href: '/privacy' },
+  { label: 'Page: Terms & Conditions', href: '/terms' },
 ]
 
 /** Pages, categories and products an admin can point a hero image at. */
@@ -247,21 +221,6 @@ export async function getHeroSlides() {
     return []
   }
 
-  // If table is empty, auto-seed the standard slides so they appear in admin and DB
-  if (!data || data.length === 0) {
-    try {
-      const { data: inserted } = await adminClient
-        .from('hero_slides')
-        .insert(DEFAULT_HERO_DATA)
-        .select('*')
-      if (inserted && inserted.length > 0) {
-        return inserted
-      }
-    } catch (e) {
-      console.warn('Auto-seed hero slides failed:', e)
-    }
-  }
-
   return (data || []).map((slide: any) => ({
     ...slide,
     title: typeof slide.title === 'string' ? sanitizeBrandName(slide.title) : slide.title,
@@ -281,6 +240,7 @@ export async function saveHeroSlide(slide: {
   image_url: string
   /** undefined = leave as is, null/'' = clear (auto-crop desktop image), string = custom phone image */
   image_mobile_url?: string | null
+  tag?: string | null
   title: string
   subtitle: string
   button_text: string
@@ -304,6 +264,7 @@ export async function saveHeroSlide(slide: {
       .update({
         image_url: slide.image_url,
         ...mobileField,
+        tag: slide.tag?.trim() || null,
         title: slide.title,
         subtitle: slide.subtitle,
         button_text: slide.button_text,
@@ -327,6 +288,7 @@ export async function saveHeroSlide(slide: {
       .insert([{
         image_url: slide.image_url,
         ...mobileField,
+        tag: slide.tag?.trim() || null,
         title: slide.title,
         subtitle: slide.subtitle,
         button_text: slide.button_text,
@@ -345,29 +307,21 @@ export async function saveHeroSlide(slide: {
   return { success: true }
 }
 
-export async function createHeroSlide(imageUrl: string, slideData?: any) {
-  if (!(await isAdminAuthenticated())) {
-    return { success: false, error: UNAUTHORIZED_ERROR }
-  }
+export async function moveHeroSlide(id: string, delta: -1 | 1): Promise<{ success: boolean; error?: string }> {
+  if (!(await isAdminAuthenticated())) return { success: false, error: UNAUTHORIZED_ERROR }
 
-  const adminClient = createAdminClient()
-  const { count } = await adminClient
-    .from('hero_slides')
-    .select('*', { count: 'exact', head: true })
+  const slides: { id: string; display_order: number }[] = await getHeroSlides()
+  const from = slides.findIndex((slide) => slide.id === id)
+  const to = from + (delta === 1 ? 1 : -1)
+  if (from === -1 || to < 0 || to >= slides.length) return { success: false, error: 'This slide cannot be moved.' }
+  ;[slides[from], slides[to]] = [slides[to], slides[from]]
 
-  const { error } = await adminClient
-    .from('hero_slides')
-    .insert([{
-      image_url: imageUrl,
-      title: slideData?.title || "Nature's Superfoods | for a Healthier You",
-      subtitle: slideData?.subtitle || 'Pure, nutrient-rich pumpkin, chia, sunflower and more — wholesome seeds for daily nutrition, energy and long-term wellness.',
-      button_text: slideData?.button_text || 'Shop Now',
-      button_link: slideData?.button_link || '/shop',
-      is_active: true,
-      display_order: count || 0
-    }])
-
-  if (error) return { success: false, error: error.message }
+  const table = createAdminClient().from('hero_slides')
+  const results = await Promise.all(
+    slides.flatMap((slide, i) => (slide.display_order === i ? [] : [table.update({ display_order: i }).eq('id', slide.id)]))
+  )
+  const failed = results.find((result) => result.error)
+  if (failed?.error) return { success: false, error: failed.error.message }
 
   revalidatePath('/', 'layout')
   revalidatePath('/admin/hero-slides')

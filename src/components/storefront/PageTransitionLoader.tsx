@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, Suspense } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
+import { useSite } from '@/contexts/SiteContext'
 import { PageLoadingSpinner } from './PageLoadingSpinner'
 
 /**
@@ -15,6 +16,7 @@ export function triggerPageTransition() {
 }
 
 function PageTransitionLoaderInner() {
+  const { brand } = useSite()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
@@ -165,7 +167,7 @@ function PageTransitionLoaderInner() {
       {/* ── Fixed Footer Strip (Sleek brand footer visible on desktop at bottom) ── */}
       <footer className="w-full shrink-0 border-t border-line/80 bg-page px-4 sm:px-8 py-3 text-xs text-muted hidden lg:flex items-center justify-between">
         <p className="font-serif text-xs text-forest">
-          &copy; {new Date().getFullYear()} <strong className="font-bold">SAFA NATURALS</strong>. All rights reserved.
+          &copy; {new Date().getFullYear()} <strong className="font-bold">{brand.siteName}</strong>. All rights reserved.
         </p>
         <div className="flex items-center gap-4 text-xs font-medium text-muted">
           <span>🌱 Natural & Pure</span>

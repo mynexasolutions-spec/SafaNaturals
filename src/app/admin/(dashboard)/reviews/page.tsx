@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { ReviewList } from './_components/ReviewList'
 
@@ -8,6 +9,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminReviewsPage() {
+  await requireAdmin()
   const adminClient = createAdminClient()
 
   // 1. Fetch all reviews

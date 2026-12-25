@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { getInquiries } from '@/actions/admin/inquiries'
 import { InquiriesList } from './_components/InquiriesList'
 
@@ -8,6 +9,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminInquiriesPage() {
+  await requireAdmin()
   const inquiries = await getInquiries()
   const unreadCount = inquiries.filter(i => !i.is_resolved).length
 

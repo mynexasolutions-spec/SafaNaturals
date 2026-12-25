@@ -1,3 +1,4 @@
+import { getSite, getT } from '@/lib/site'
 import Link from 'next/link'
 import { NO_INDEX } from '@/lib/seo'
 import Image from 'next/image'
@@ -21,6 +22,7 @@ export default async function CheckoutSuccessPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
+  const [tx, { brand }] = await Promise.all([getT(), getSite()])
   const resolvedParams = await searchParams
   const orderNumber = typeof resolvedParams.order_number === 'string' ? resolvedParams.order_number.trim() : ''
 
@@ -53,10 +55,7 @@ export default async function CheckoutSuccessPage({
       let allowed = isValidReceiptToken(orderNumber, receiptToken)
       if (!allowed) {
         const [user, isAdmin] = await Promise.all([getEffectiveUser(), isAdminAuthenticated()])
-        const ownerEmail = String(order.shipping_address?.email || '').trim().toLowerCase()
-        allowed =
-          isAdmin ||
-          (!!user && (order.user_id === user.id || (!!ownerEmail && ownerEmail === user.email.trim().toLowerCase())))
+        allowed = isAdmin || (!!user && order.user_id === user.id)
       }
 
       if (allowed) {
@@ -98,8 +97,8 @@ export default async function CheckoutSuccessPage({
           <div className="relative mx-auto w-20 h-20 mb-6 flex items-center justify-center">
             <div className="w-20 h-20 rounded-[5px] overflow-hidden border border-line bg-page shadow-xs flex items-center justify-center">
               <Image
-                src="/images/safa/leaf-icon.png"
-                alt="SAFA NATURALS Logo"
+                src={brand.iconImage}
+                alt={brand.siteName}
                 width={64}
                 height={64}
                 className="object-contain p-1"
@@ -113,21 +112,21 @@ export default async function CheckoutSuccessPage({
           {/* Success Pill Badge */}
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-bold uppercase tracking-wider mb-3">
             <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
-            <span>ORDER PLACED SUCCESSFULLY</span>
+            <span>{tx('ORDER PLACED SUCCESSFULLY')}</span>
           </div>
 
           <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-bold text-forest mb-2">
-            Thank You for Your Order!
+            {tx('Thank You for Your Order!')}
           </h1>
           
           <p className="text-base text-muted mb-6 leading-relaxed max-w-md mx-auto">
-            Your order has been received and is being prepared with utmost hygiene and care.
+            {tx('Your order has been received and is being prepared with utmost hygiene and care.')}
           </p>
 
           {orderNumber && (
             <div className="bg-page border border-line rounded-[5px] p-4 mb-6 flex flex-col items-center justify-center">
               <span className="text-xs font-bold text-muted uppercase tracking-widest mb-1">
-                Order Reference Number
+                {tx('Order Reference Number')}
               </span>
               <span className="text-xl sm:text-2xl font-mono font-extrabold text-forest tracking-wider">
                 {orderNumber}
@@ -144,44 +143,44 @@ export default async function CheckoutSuccessPage({
                 ) : (
                   <CreditCard className="w-4 h-4 text-gold-text" />
                 )}
-                <span className="text-xs font-bold text-muted uppercase tracking-widest">Payment details</span>
+                <span className="text-xs font-bold text-muted uppercase tracking-widest">{tx('Payment details')}</span>
               </div>
 
               <dl className="space-y-2.5 text-xs sm:text-sm">
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted">Status</dt>
+                  <dt className="text-muted">{tx('Status')}</dt>
                   <dd>
                     {payment.isCod ? (
                       <span className="inline-flex px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-                        Pay on delivery
+                        {tx('Pay on delivery')}
                       </span>
                     ) : payment.paid ? (
                       <span className="inline-flex px-2 py-0.5 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-bold">
-                        Paid
+                        {tx('Paid')}
                       </span>
                     ) : (
                       <span className="inline-flex px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold">
-                        Confirming payment
+                        {tx('Confirming payment')}
                       </span>
                     )}
                   </dd>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted">{payment.isCod ? 'Amount to pay' : 'Amount'}</dt>
+                  <dt className="text-muted">{payment.isCod ? tx('Amount to pay') : tx('Amount')}</dt>
                   <dd className="font-extrabold text-gold-text">₹{payment.total.toLocaleString('en-IN')}</dd>
                 </div>
 
                 <div className="flex items-center justify-between gap-3">
-                  <dt className="text-muted">Method</dt>
+                  <dt className="text-muted">{tx('Method')}</dt>
                   <dd className="font-semibold text-forest text-right">
-                    {payment.isCod ? 'Cash on Delivery' : payment.method ? `${payment.method} (Razorpay)` : 'Online (Razorpay)'}
+                    {payment.isCod ? tx('Cash on Delivery') : payment.method ? `${payment.method} (Razorpay)` : tx('Online (Razorpay)')}
                   </dd>
                 </div>
 
                 {payment.paidAt && (
                   <div className="flex items-center justify-between gap-3">
-                    <dt className="text-muted">Paid on</dt>
+                    <dt className="text-muted">{tx('Paid on')}</dt>
                     <dd className="font-semibold text-forest text-right">
                       {new Date(payment.paidAt).toLocaleString('en-IN', {
                         day: 'numeric',
@@ -196,7 +195,7 @@ export default async function CheckoutSuccessPage({
 
                 {payment.paymentId && (
                   <div className="flex items-start justify-between gap-3">
-                    <dt className="text-muted shrink-0">Payment ID</dt>
+                    <dt className="text-muted shrink-0">{tx('Payment ID')}</dt>
                     <dd className="text-right min-w-0">
                       <CopyText value={payment.paymentId} />
                     </dd>
@@ -210,7 +209,7 @@ export default async function CheckoutSuccessPage({
           <div className="p-3.5 bg-leaf-soft border border-leaf-line rounded-[5px] mb-8 flex items-center gap-3 text-left">
             <Truck className="w-5 h-5 text-forest-soft shrink-0" />
             <p className="text-base text-forest-soft leading-relaxed">
-              <strong>Doorstep Delivery:</strong> Your freshly packed seeds will be dispatched soon. Expected delivery is within 2 to 5 business days.
+              <strong>{tx('Doorstep Delivery:')}</strong> {tx('Your freshly packed seeds will be dispatched soon. Expected delivery is within 2 to 5 business days.')}
             </p>
           </div>
 
@@ -220,7 +219,7 @@ export default async function CheckoutSuccessPage({
               href="/shop"
               className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-leaf hover:bg-forest text-white font-bold text-xs sm:text-sm rounded-[5px] shadow-sm hover:shadow-md transition-all active:scale-[0.98]"
             >
-              <span>Continue Shopping</span>
+              <span>{tx('Continue Shopping')}</span>
             </Link>
 
             <Link 
@@ -228,7 +227,7 @@ export default async function CheckoutSuccessPage({
               className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-forest font-bold text-xs sm:text-sm rounded-[5px] border border-line hover:border-forest/40 hover:bg-page transition-all"
             >
               <Package className="w-4 h-4 text-forest" />
-              <span>View My Orders</span>
+              <span>{tx('View My Orders')}</span>
             </Link>
           </div>
 

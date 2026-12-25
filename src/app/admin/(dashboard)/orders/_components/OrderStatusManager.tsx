@@ -41,6 +41,7 @@ export function OrderStatusManager({
         } else {
           setPaymentStatus(value)
         }
+        if ('warning' in result && result.warning) setError(result.warning)
         setSuccess(true)
         router.refresh()
         setTimeout(() => setSuccess(false), 2000)

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { MAX_CAPTION_LENGTH, MAX_REELS, type Reel } from '@/lib/reels'
+import { withDraftRows } from '@/lib/preview'
 import { revalidatePath } from 'next/cache'
 
 const TABLE_MISSING =
@@ -33,7 +34,7 @@ export async function getActiveReels(): Promise<Reel[]> {
       .limit(MAX_REELS)
 
     if (error || !data) return []
-    return data as Reel[]
+    return (await withDraftRows('reels', data as Reel[])).filter((reel) => reel.is_active)
   } catch {
     return []
   }

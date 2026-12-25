@@ -3,28 +3,24 @@ import { CornerAccentImage } from '@/components/storefront/CornerAccents'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import { Leaf } from 'lucide-react'
 import { ProductImageGallery } from '@/components/storefront/ProductImageGallery'
 import { ProductVariantSelector } from '@/components/storefront/ProductVariantSelector'
 import { ProductTabsSection } from '@/components/storefront/ProductTabsSection'
 import { RelatedProductsCarousel } from '@/components/storefront/RelatedProductsCarousel'
 import { CARD_COLUMNS, toCardProduct, type CardProduct } from '@/lib/productCard'
-import { FALLBACK_PRODUCTS, getFallbackProductBySlug } from '@/constants/fallbackProducts'
+import { FALLBACK_PRODUCTS, getFallbackProductBySlug } from '@/lib/fallbackCatalog'
+import { getSite, getT } from '@/lib/site'
+import { getPreviewDraft } from '@/lib/preview'
+import { NEW_PRODUCT_SLUG } from '@/lib/previewShared'
 import { getEffectiveUser } from '@/lib/userAuth'
 import { JsonLd } from '@/components/seo/JsonLd'
 import { absoluteUrl, breadcrumbJsonLd, clip, productJsonLd, stripBrand } from '@/lib/seo'
 
-function sanitizeBrand(str?: string | null): string | null | undefined {
-  if (!str || typeof str !== 'string') return str
-  return str
-    .replace(/jaandaar\s*masal[ae]?/gi, 'SAFA NATURALS')
-    .replace(/jaandaar/gi, 'SAFA NATURALS')
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
 
+  const { brand } = await getSite()
   let name: string | null = null
   let title: string | null = null
   let description: string | null = null
@@ -40,9 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       .single()
 
     if (product) {
-      name = sanitizeBrand(product.name) || null
-      title = stripBrand(sanitizeBrand(product.seo_title)) || name
-      description = sanitizeBrand(product.seo_description) || sanitizeBrand(product.short_description) || null
+      name = product.name || null
+      title = stripBrand(product.seo_title) || name
+      description = product.seo_description || product.short_description || null
       image = product.featured_image_url || null
     }
   } catch {
@@ -66,7 +62,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   const finalTitle = `${title} — Buy Online`
-  const finalDescription = clip(description || `Buy authentic, 100% pure ${name} from SAFA NATURALS. Freshly packed and delivered across India.`)
+  const finalDescription = clip(description || `Buy authentic, 100% pure ${name} from ${brand.siteName}. Freshly packed and delivered across India.`)
   const canonical = `/product/${canonicalSlug}`
 
   return {
@@ -75,14 +71,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical },
     openGraph: {
       type: 'website',
-      title: `${title} | SAFA NATURALS`,
+      title: `${title} | ${brand.siteName}`,
       description: finalDescription,
       url: canonical,
       ...(image ? { images: [{ url: absoluteUrl(image), alt: name }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | SAFA NATURALS`,
+      title: `${title} | ${brand.siteName}`,
       description: finalDescription,
       ...(image ? { images: [absoluteUrl(image)] } : {}),
     },
@@ -96,7 +92,9 @@ export default async function ProductDetailsPage({
 }: {
   params: Promise<{ slug: string }>
 }) {
+  const tx = await getT()
   const { slug } = await params
+  const { brand } = await getSite()
   let product: any = null
   let isAuthenticated = false
   let reviews: any[] = []
@@ -126,22 +124,7 @@ export default async function ProductDetailsPage({
       .single()
 
     if (dbProduct) {
-      product = {
-        ...dbProduct,
-        name: sanitizeBrand(dbProduct.name),
-        short_description: sanitizeBrand(dbProduct.short_description),
-        description: sanitizeBrand(dbProduct.description),
-        product_information: (dbProduct.product_information || []).map((info: any) => ({
-          ...info,
-          label: sanitizeBrand(info.label),
-          value: sanitizeBrand(info.value),
-        })),
-        product_faqs: (dbProduct.product_faqs || []).map((faq: any) => ({
-          ...faq,
-          question: sanitizeBrand(faq.question),
-          answer: sanitizeBrand(faq.answer),
-        })),
-      }
+      product = dbProduct
     }
 
     // If db product exists, fetch reviews & related products
@@ -156,11 +139,7 @@ export default async function ProductDetailsPage({
           .order('display_order', { ascending: true })
 
         if (faqsData && faqsData.length > 0) {
-          globalFaqs = faqsData.map((faq: any) => ({
-            ...faq,
-            question: sanitizeBrand(faq.question),
-            answer: sanitizeBrand(faq.answer),
-          }))
+          globalFaqs = faqsData
         }
       }
 
@@ -202,7 +181,7 @@ export default async function ProductDetailsPage({
         reviews = reviewsData.map((r: any) => ({
           id: r.id,
           rating: Number(r.rating) || 5,
-          review_text: sanitizeBrand(r.review_text),
+          review_text: r.review_text,
           created_at: r.created_at,
           user: {
             full_name: profilesMap[r.user_id] || 'Verified Customer',
@@ -219,12 +198,18 @@ export default async function ProductDetailsPage({
 
       if (relatedProductsData && relatedProductsData.length > 0) {
         const shuffled = [...relatedProductsData].sort(() => 0.5 - Math.random())
-        relatedProducts = shuffled.slice(0, 10).map((rp: any) => toCardProduct({ ...rp, name: sanitizeBrand(rp.name) || rp.name }))
+        relatedProducts = shuffled.slice(0, 10).map((rp: any) => toCardProduct(rp))
       }
     }
   } catch (err) {
     // Without a database the built-in catalogue below is the expected source, not an error
     if (isSupabaseConfigured) console.error('Error fetching product from DB:', err instanceof Error ? err.message : err)
+  }
+
+  // Live preview: what the admin is typing is drawn over the saved product
+  const draft = (await getPreviewDraft())?.rows?.products?.[0]
+  if (draft && (slug === NEW_PRODUCT_SLUG || draft.id === product?.id)) {
+    product = { ...product, ...draft, id: product?.id ?? 'preview', slug }
   }
 
   // Graceful fallback to rich static catalog if not in database
@@ -266,6 +251,7 @@ export default async function ProductDetailsPage({
 
   const structuredData: Record<string, unknown>[] = [
     productJsonLd({
+      brandName: brand.siteName,
       slug: product.slug || slug,
       name: product.name,
       description: product.short_description || product.description,
@@ -359,7 +345,7 @@ export default async function ProductDetailsPage({
                     <span>★</span>
                     <span>{Number(product.average_rating).toFixed(1)}</span>
                     <span className="text-stone-600 font-normal">
-                      ({product.review_count} {product.review_count === 1 ? 'review' : 'reviews'})
+                      ({product.review_count} {product.review_count === 1 ? tx('review') : tx('reviews')})
                     </span>
                   </a>
                 ) : (
@@ -368,8 +354,8 @@ export default async function ProductDetailsPage({
                     className="flex items-center gap-1.5 text-xs text-stone-600 font-medium bg-white/90 hover:bg-white px-3 min-h-11 lg:min-h-0 lg:px-2.5 lg:py-0.5 rounded-full border border-stone-200 transition-colors cursor-pointer shadow-xs"
                   >
                     <span className="text-amber-500 font-bold">★</span>
-                    <span>New</span>
-                    <span className="text-gold-text font-semibold hover:underline">(Write a review)</span>
+                    <span>{tx('New')}</span>
+                    <span className="text-gold-text font-semibold hover:underline">{tx('(Write a review)')}</span>
                   </a>
                 )}
               </div>
@@ -386,7 +372,7 @@ export default async function ProductDetailsPage({
             </div>
 
             {/* Variants Selector (Handles Price, Pack Size & Add to Cart) */}
-            <ProductVariantSelector variants={product.product_variants || []} productId={product.id} slug={product.slug || slug} />
+            <ProductVariantSelector key={draft ? JSON.stringify(product.product_variants) : undefined} variants={product.product_variants || []} productId={product.id} slug={product.slug || slug} />
           </div>
         </div>
 

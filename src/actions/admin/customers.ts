@@ -1,6 +1,7 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
+import { fetchAll } from '@/lib/supabase/fetchAll'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
 import { REAL_ORDER_FILTER } from '@/lib/orderVisibility'
@@ -16,30 +17,36 @@ export async function getCustomers() {
   const adminClient = createAdminClient()
 
   // 1. Fetch registered customer profiles
-  const { data: profiles } = await adminClient
-    .from('profiles')
-    .select('*')
-    .eq('role', 'customer')
-    .order('created_at', { ascending: false })
+  const profiles = await fetchAll((from, to) =>
+    adminClient.from('profiles').select('*').eq('role', 'customer').order('created_at', { ascending: false }).order('id').range(from, to)
+  )
 
   // 2. Fetch direct-auth customers (users table is the login source of truth)
-  const { data: directUsers } = await adminClient
-    .from('users')
-    .select('*')
-    .eq('role', 'customer')
-    .order('created_at', { ascending: false })
+  const directUsers = await fetchAll((from, to) =>
+    adminClient
+      .from('users')
+      .select('id, full_name, email, phone, is_active, created_at')
+      .eq('role', 'customer')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to)
+  )
 
   // 3. Fetch all orders to include ordering customers
-  const { data: orders } = await adminClient
-    .from('orders')
-    .select('id, user_id, shipping_address, created_at')
-    .or(REAL_ORDER_FILTER)
-    .order('created_at', { ascending: false })
+  const orders = await fetchAll((from, to) =>
+    adminClient
+      .from('orders')
+      .select('id, user_id, shipping_address, created_at')
+      .or(REAL_ORDER_FILTER)
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, to)
+  )
 
   const customerMap = new Map<string, any>()
 
   // Add registered customer profiles
-  profiles?.forEach((p) => {
+  profiles.forEach((p) => {
     const emailKey = p.email?.trim().toLowerCase()
     if (emailKey) {
       customerMap.set(emailKey, {
@@ -56,7 +63,7 @@ export async function getCustomers() {
   })
 
   // Merge direct-auth users, whose is_active flag controls sign-in
-  directUsers?.forEach((u) => {
+  directUsers.forEach((u) => {
     const emailKey = u.email?.trim().toLowerCase()
     if (!emailKey) return
 
@@ -81,10 +88,10 @@ export async function getCustomers() {
     }
   })
 
-  const defaultAdminEmail = (process.env.ADMIN_EMAIL || 'admin@safanaturals.in').trim().toLowerCase()
+  const defaultAdminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase()
 
   // Add or augment with order history
-  orders?.forEach((o) => {
+  orders.forEach((o) => {
     const emailKey = o.shipping_address?.email?.trim().toLowerCase()
     if (emailKey && emailKey !== defaultAdminEmail) {
       if (customerMap.has(emailKey)) {

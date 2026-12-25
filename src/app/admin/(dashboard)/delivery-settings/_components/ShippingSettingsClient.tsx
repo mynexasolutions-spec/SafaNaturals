@@ -13,6 +13,7 @@ import {
   Calculator,
 } from 'lucide-react'
 import { updateShippingConfig, type ShippingConfig } from '@/actions/shipping'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { shippingCopy } from '@/lib/shippingText'
 
 const THRESHOLD_PRESETS: { label: string; value: number }[] = [
@@ -53,6 +54,7 @@ export function ShippingSettingsClient({
     draft.free_shipping_threshold !== saved.free_shipping_threshold ||
     draft.standard_shipping_cost !== saved.standard_shipping_cost
   const copy = shippingCopy(draft)
+  usePreviewDraft({ content: { shipping_config: draft } })
 
   // Sample orders to show exactly what a customer would pay
   const sampleSubtotals = copy.freeForAll

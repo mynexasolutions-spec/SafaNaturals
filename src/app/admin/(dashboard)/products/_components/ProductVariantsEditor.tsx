@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Plus, Trash2, Edit2, Loader2 } from 'lucide-react'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { createProductVariant, updateProductVariant, deleteProductVariant } from '@/actions/products'
 import { defaultParcelFor } from '@/lib/shippingDefaults'
 
@@ -49,6 +50,17 @@ export function ProductVariantsEditor({
     width_cm: '',
     height_cm: '',
   })
+
+  const typed = {
+    variant_name: formData.variant_name || 'New pack',
+    price: Number(formData.price) || 0,
+    original_price: Number(formData.original_price) || null,
+    stock_quantity: Number(formData.stock_quantity) || 0,
+    is_active: formData.is_active,
+  }
+  const previewVariants: Partial<Variant>[] = variants.map((variant) => (variant.id === editingId ? { ...variant, ...typed } : variant))
+  if (isAdding) previewVariants.push({ ...typed, id: 'preview' })
+  usePreviewDraft({ rows: { products: [{ id: productId, product_variants: previewVariants }] } })
 
   const resetForm = () => {
     setFormData({
@@ -153,8 +165,8 @@ export function ProductVariantsEditor({
             {/* Pricing & stock */}
             <section>
               <h5 className="mb-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Pricing &amp; stock</h5>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="sm:col-span-2 lg:col-span-1">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 @2xl:grid-cols-4">
+                <div className="sm:col-span-2 @2xl:col-span-1">
                   <label className={LABEL}>Variant name *</label>
                   <input
                     required

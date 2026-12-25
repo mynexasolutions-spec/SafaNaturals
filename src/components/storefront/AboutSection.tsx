@@ -1,11 +1,14 @@
 import Image from 'next/image'
 import { Leaf } from 'lucide-react'
-import { ASSETS } from '@/constants/assets'
 import { HOME_DEFAULTS, type HomeContent } from '@/lib/homeContent'
+import { getSite } from '@/lib/site'
 import { resolveHomeIcon } from '@/lib/homeIcons'
 import { Eyebrow, LeafBranch } from './SectionBits'
 
-export function AboutSection({ content = HOME_DEFAULTS.about }: { content?: HomeContent['about'] }) {
+export async function AboutSection({ content = HOME_DEFAULTS.about }: { content?: HomeContent['about'] }) {
+  const { brand } = await getSite()
+  const [firstWord, ...otherWords] = brand.siteName.split(' ')
+
   return (
     <section id="about" className="relative scroll-mt-[calc(var(--header-height)+1rem)] py-[clamp(2.5rem,6vw,7rem)]">
       <LeafBranch className="-left-8 top-0 hidden w-28 -scale-x-100 lg:block" />
@@ -23,9 +26,9 @@ export function AboutSection({ content = HOME_DEFAULTS.about }: { content?: Home
             <path d="M0 0 C38 2 52 34 100 36 L100 0 Z" fill="url(#about-gold)" />
           </svg>
           <div className="absolute left-4 top-4 flex h-24 w-24 flex-col items-center justify-center rounded-full border border-gold-deep bg-[radial-gradient(circle_at_50%_35%,var(--color-leaf),var(--color-forest-deep))] text-white sm:left-6 sm:top-6 sm:h-32 sm:w-32">
-            <Image src={ASSETS.icon} alt="" width={64} height={64} className="h-9 w-9 object-contain sm:h-12 sm:w-12" />
-            <span className="mt-0.5 font-serif text-lg font-semibold leading-none sm:text-2xl">SAFA</span>
-            <span className="mt-0.5 text-[7px] font-semibold tracking-[0.22em] sm:text-[9px]">NATURALS</span>
+            <Image src={brand.iconImage} alt="" width={64} height={64} className="h-9 w-9 object-contain sm:h-12 sm:w-12" />
+            <span className="mt-0.5 font-serif text-lg font-semibold leading-none sm:text-2xl">{firstWord}</span>
+            <span className="mt-0.5 text-[7px] font-semibold tracking-[0.22em] sm:text-[9px]">{otherWords.join(' ')}</span>
           </div>
         </div>
 

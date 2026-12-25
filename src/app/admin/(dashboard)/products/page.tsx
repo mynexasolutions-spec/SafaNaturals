@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
@@ -11,6 +12,7 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function ProductsPage() {
+  await requireAdmin()
   const supabase = createAdminClient()
 
   const { data: products } = await supabase

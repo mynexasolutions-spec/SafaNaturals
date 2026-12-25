@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useEffect, useState, useTransition } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -54,6 +55,7 @@ export function CartItemsList({
   appliedCoupon?: CouponRules | null
   offers?: CouponRules[]
 }) {
+  const tx = useT()
   const [items, setItems] = useState<CartItem[]>(initialItems as CartItem[])
   const [loadingId, setLoadingId] = useState<string | null>(null)
   const [couponCode, setCouponCode] = useState('')
@@ -165,11 +167,11 @@ export function CartItemsList({
               {isFreeShipping ? (
                 <span className="text-emerald-700 flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4 text-emerald-600 fill-emerald-600/30" />
-                  <span>Congratulations! You qualify for <strong>FREE Delivery!</strong></span>
+                  <span>{tx('Congratulations! You qualify for')} <strong>{tx('FREE Delivery!')}</strong></span>
                 </span>
               ) : (
                 <span>
-                  Add <strong className="text-gold-text">₹{remainingForFreeShipping.toFixed(0)}</strong> more to unlock <strong>FREE Delivery!</strong>
+                  {tx('Add')} <strong className="text-gold-text">₹{remainingForFreeShipping.toFixed(0)}</strong> {tx('more to unlock')} <strong>{tx('FREE Delivery!')}</strong>
                 </span>
               )}
             </span>
@@ -238,7 +240,7 @@ export function CartItemsList({
                         </span>
                         <span className="text-xs text-emerald-700 font-semibold flex items-center gap-1 shrink-0">
                           <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 inline-block" />
-                          <span>In Stock</span>
+                          <span>{tx('In Stock')}</span>
                         </span>
                       </div>
                     </div>
@@ -300,7 +302,7 @@ export function CartItemsList({
                       </div>
                       {item.quantity > 1 && (
                         <p className="text-xs text-muted">
-                          ₹{variant.price} each
+                          ₹{variant.price} {tx('each')}
                         </p>
                       )}
                     </div>
@@ -319,7 +321,7 @@ export function CartItemsList({
             href="/shop" 
             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gold-text hover:text-forest transition-colors group"
           >
-            <span>Add more seeds</span>
+            <span>{tx('Add more seeds')}</span>
           </Link>
         </div>
       </section>
@@ -331,17 +333,17 @@ export function CartItemsList({
           {/* Header */}
           <div className="border-b border-line pb-3.5">
             <h2 className="font-serif text-lg sm:text-xl font-extrabold text-forest">
-              Order Summary
+              {tx('Order Summary')}
             </h2>
             <p className="text-xs text-muted mt-0.5">
-              Review your cart before secure checkout
+              {tx('Review your cart before secure checkout')}
             </p>
           </div>
 
           {/* Price Breakdown */}
           <div className="space-y-3 text-xs sm:text-sm">
             <div className="flex justify-between items-center text-body">
-              <span>Items Subtotal ({items.reduce((s, i) => s + i.quantity, 0)} packs)</span>
+              <span>{tx('Items Subtotal (')}{items.reduce((s, i) => s + i.quantity, 0)} {tx('packs)')}</span>
               <span className="font-bold text-forest">₹{subtotal.toFixed(2)}</span>
             </div>
 
@@ -349,7 +351,7 @@ export function CartItemsList({
               <div className="flex justify-between items-center text-emerald-700">
                 <span className="flex items-center gap-1">
                   <Tag className="w-3.5 h-3.5" />
-                  <span>Coupon ({coupon.code})</span>
+                  <span>{tx('Coupon (')}{coupon.code})</span>
                 </span>
                 <span className="font-bold">-₹{couponDiscount.toFixed(2)}</span>
               </div>
@@ -357,12 +359,12 @@ export function CartItemsList({
             
             <div className="flex justify-between items-center text-body">
               <span className="flex items-center gap-1">
-                <span>Delivery Charges</span>
+                <span>{tx('Delivery Charges')}</span>
                 <Truck className="w-3.5 h-3.5 text-muted" />
               </span>
               {isFreeShipping ? (
                 <span className="px-2 py-0.5 rounded-[5px] bg-leaf-soft border border-leaf-line text-xs font-extrabold text-forest-soft uppercase tracking-wide">
-                  FREE
+                  {tx('FREE')}
                 </span>
               ) : (
                 <span className="font-bold text-forest">₹{shipping.toFixed(2)}</span>
@@ -385,7 +387,7 @@ export function CartItemsList({
                     </p>
                     {couponBelowMinimum ? (
                       <p className="text-xs text-amber-700">
-                        Add ₹{Math.ceil(coupon.min_order_amount - subtotal)} more to use this coupon.
+                        {tx('Add ₹')}{Math.ceil(coupon.min_order_amount - subtotal)} {tx('more to use this coupon.')}
                       </p>
                     ) : null}
                   </div>
@@ -406,7 +408,7 @@ export function CartItemsList({
                       type="text"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
-                      placeholder="Have a coupon code?"
+                      placeholder={tx('Have a coupon code?')}
                       className="w-full rounded-[5px] bg-page border border-line py-2 pl-3 pr-8 text-xs text-forest placeholder:normal-case placeholder:text-muted focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf transition-all uppercase"
                     />
                     <Tag className="w-3.5 h-3.5 text-muted absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -416,14 +418,14 @@ export function CartItemsList({
                     disabled={couponPending}
                     className="rounded-[5px] bg-tint hover:bg-leaf text-leaf hover:text-white border border-line hover:border-leaf px-3.5 py-2 text-xs font-bold transition-all active:scale-95 cursor-pointer shrink-0 disabled:opacity-60"
                   >
-                    {couponPending ? 'Checking...' : 'Apply'}
+                    {couponPending ? tx('Checking...') : tx('Apply')}
                   </button>
                 </form>
               )}
 
               {eligibleOffers.length > 0 && (
                 <div className="mt-2 space-y-1.5">
-                  <p className="text-xs font-semibold text-muted">You can use this coupon on your order:</p>
+                  <p className="text-xs font-semibold text-muted">{tx('You can use this coupon on your order:')}</p>
                   {eligibleOffers.map(({ offer, saving }) => (
                     <button
                       key={offer.code}
@@ -435,10 +437,10 @@ export function CartItemsList({
                       <span className="min-w-0">
                         <span className="font-mono text-xs font-extrabold tracking-wide text-gold-text">{offer.code}</span>
                         <span className="block text-xs text-body">
-                          {describeCouponFull(offer)} · you save ₹{saving}
+                          {describeCouponFull(offer)} {tx('· you save ₹')}{saving}
                         </span>
                       </span>
-                      <span className="shrink-0 text-xs font-bold text-gold-text">Tap to apply</span>
+                      <span className="shrink-0 text-xs font-bold text-gold-text">{tx('Tap to apply')}</span>
                     </button>
                   ))}
                 </div>
@@ -459,9 +461,9 @@ export function CartItemsList({
             <div className="border-t border-line pt-4 flex justify-between items-baseline">
               <div>
                 <span className="font-serif text-base sm:text-lg font-extrabold text-forest block">
-                  Grand Total
+                  {tx('Grand Total')}
                 </span>
-                <span className="text-xs text-muted">Inclusive of all GST &amp; taxes</span>
+                <span className="text-xs text-muted">{tx('Inclusive of all GST & taxes')}</span>
               </div>
               <span className="text-2xl sm:text-3xl font-extrabold text-gold-text">
                 ₹{total.toFixed(2)}
@@ -474,26 +476,26 @@ export function CartItemsList({
             href="/checkout"
             className="w-full inline-flex items-center justify-center gap-2 py-3.5 sm:py-4 bg-leaf hover:bg-forest text-white font-bold rounded-[5px] shadow-xs hover:shadow-md transition-all active:scale-95 text-center text-sm sm:text-base cursor-pointer"
           >
-            <span>Proceed to Checkout</span>
+            <span>{tx('Proceed to Checkout')}</span>
           </Link>
 
           {/* 4 Trust Badges in Cart */}
           <div className="pt-3 border-t border-line grid grid-cols-2 gap-2 text-xs text-body">
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
               <Lock className="w-4 h-4 text-gold-text shrink-0" />
-              <span className="font-semibold leading-tight">100% Secure Payment</span>
+              <span className="font-semibold leading-tight">{tx('100% Secure Payment')}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
               <ShieldCheck className="w-4 h-4 text-gold-text shrink-0" />
-              <span className="font-semibold leading-tight">Premium Quality</span>
+              <span className="font-semibold leading-tight">{tx('Premium Quality')}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
               <Truck className="w-4 h-4 text-gold-text shrink-0" />
-              <span className="font-semibold leading-tight">Pan-India Dispatch</span>
+              <span className="font-semibold leading-tight">{tx('Pan-India Dispatch')}</span>
             </div>
             <div className="flex items-center gap-2 p-2 rounded-[5px] bg-page border border-line">
               <RotateCcw className="w-4 h-4 text-gold-text shrink-0" />
-              <span className="font-semibold leading-tight">Resealable Pouch</span>
+              <span className="font-semibold leading-tight">{tx('Resealable Pouch')}</span>
             </div>
           </div>
 

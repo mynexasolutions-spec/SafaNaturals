@@ -1,3 +1,4 @@
+import { getT } from '@/lib/site'
 import { getCart } from '@/actions/cart'
 import { NO_INDEX } from '@/lib/seo'
 import { CornerAccentImage } from '@/components/storefront/CornerAccents'
@@ -17,6 +18,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function CartPage() {
+  const tx = await getT()
   const [{ items }, shippingConfig, appliedCoupon, offers] = await Promise.all([
     getCart(),
     getShippingConfig(),
@@ -59,14 +61,14 @@ export default async function CartPage() {
         {/* Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted mb-6 sm:mb-8">
           <Link href="/" className="hover:text-gold-text transition-colors">
-            Home
+            {tx('Home')}
           </Link>
           <span className="text-on-dark-muted">/</span>
           <Link href="/shop" className="hover:text-gold-text transition-colors">
-            Shop
+            {tx('Shop')}
           </Link>
           <span className="text-on-dark-muted">/</span>
-          <span className="text-forest font-bold">Shopping Cart</span>
+          <span className="text-forest font-bold">{tx('Shopping Cart')}</span>
         </nav>
 
         {/* ── Modern Hero Header (Home Page Typography & Style) ── */}
@@ -74,17 +76,17 @@ export default async function CartPage() {
           {/* Top Pill Badge */}
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-semibold tracking-wider uppercase shadow-2xs">
             <ShoppingBag className="w-3.5 h-3.5 text-forest-soft" />
-            <span>YOUR CART • PREMIUM SEEDS</span>
+            <span>{tx('YOUR CART • PREMIUM SEEDS')}</span>
           </div>
 
           {/* Main Serif Headline with Pack Count Pill */}
           <div className="flex flex-wrap items-center justify-center gap-3">
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-forest leading-[1.2]">
-              Shopping <span className="text-gold-text">Cart</span>
+              {tx('Shopping')} <span className="text-gold-text">{tx('Cart')}</span>
             </h1>
             {items.length > 0 && (
               <span className="inline-flex items-center px-3 py-1 rounded-[5px] bg-leaf text-white text-xs sm:text-sm font-bold shadow-2xs">
-                {totalPacks} {totalPacks === 1 ? 'pack' : 'packs'}
+                {totalPacks} {totalPacks === 1 ? tx('pack') : tx('packs')}
               </span>
             )}
           </div>
@@ -93,15 +95,15 @@ export default async function CartPage() {
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-2 text-xs text-body font-semibold">
             <span className="inline-flex items-center gap-1.5">
               <Leaf className="w-3.5 h-3.5 text-forest-soft" />
-              <span>100% Natural</span>
+              <span>{tx('100% Natural')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <FlaskConical className="w-3.5 h-3.5 text-gold-text" />
-              <span>Zero Preservatives</span>
+              <span>{tx('Zero Preservatives')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
-              <span>Premium Quality</span>
+              <span>{tx('Premium Quality')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5 text-gold-text" />
@@ -120,10 +122,10 @@ export default async function CartPage() {
 
             <div className="space-y-2">
               <h3 className="font-serif text-2xl sm:text-3xl font-extrabold text-forest">
-                Your Cart is Empty
+                {tx('Your Cart is Empty')}
               </h3>
               <p className="text-base text-muted max-w-md mx-auto leading-relaxed">
-                Looks like you haven&apos;t added any seeds yet. Explore our range and pick your favourites.
+                {tx('Looks like you haven\'t added any seeds yet. Explore our range and pick your favourites.')}
               </p>
             </div>
 
@@ -132,14 +134,14 @@ export default async function CartPage() {
                 href="/shop"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-leaf hover:bg-forest px-7 py-3 text-xs sm:text-sm font-bold text-white shadow-xs transition-all active:scale-95 cursor-pointer"
               >
-                <span>Browse All Seeds</span>
+                <span>{tx('Browse All Seeds')}</span>
               </Link>
               <Link
                 href="/wishlist"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-[5px] bg-tint hover:bg-line text-forest border border-line px-6 py-3 text-xs sm:text-sm font-semibold transition-all active:scale-95 cursor-pointer"
               >
                 <Heart className="w-4 h-4 text-rose-500" />
-                <span>View Saved Wishlist</span>
+                <span>{tx('View Saved Wishlist')}</span>
               </Link>
             </div>
 
@@ -147,11 +149,11 @@ export default async function CartPage() {
             <div className="pt-6 border-t border-line grid grid-cols-3 gap-3 text-center">
               <div>
                 <p className="text-base sm:text-lg font-extrabold text-forest">100%</p>
-                <p className="text-xs text-muted">Pure &amp; Natural</p>
+                <p className="text-xs text-muted">{tx('Pure & Natural')}</p>
               </div>
               <div className="border-x border-line">
                 <p className="text-base sm:text-lg font-extrabold text-forest">0%</p>
-                <p className="text-xs text-muted">Preservatives</p>
+                <p className="text-xs text-muted">{tx('Preservatives')}</p>
               </div>
               <div>
                 <p className="text-base sm:text-lg font-extrabold text-forest">{shipping.statValue}</p>

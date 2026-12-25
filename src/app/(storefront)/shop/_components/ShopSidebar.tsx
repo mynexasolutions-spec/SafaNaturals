@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import {
@@ -78,6 +79,7 @@ export function ShopSidebar({
   categoryFilter: string | null
   searchQuery: string | null
 }) {
+  const tx = useT()
   const router = useRouter()
   const searchParams = useSearchParams()
   const [isOpen, setIsOpen] = useState(false)
@@ -134,7 +136,7 @@ export function ShopSidebar({
             type="text"
             value={localSearch}
             onChange={(e) => setLocalSearch(e.target.value)}
-            placeholder="Search seeds..."
+            placeholder={tx('Search seeds...')}
             className="w-full bg-page border border-line rounded-[5px] pl-9 pr-8 py-2 text-xs sm:text-sm text-forest placeholder-muted focus:outline-none focus:border-leaf focus:bg-white transition-all"
           />
           <Search className="w-4 h-4 text-muted absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -163,10 +165,10 @@ export function ShopSidebar({
             <SlidersHorizontal className="h-[18px] w-[18px] text-gold" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-sm font-bold uppercase tracking-wider">Filter by Category</span>
-            <span className="mt-0.5 block truncate text-xs text-white/70">Showing: {activeName}</span>
+            <span className="block text-sm font-bold uppercase tracking-wider">{tx('Filter by Category')}</span>
+            <span className="mt-0.5 block truncate text-xs text-white/70">{tx('Showing:')} {activeName}</span>
           </span>
-          <span className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">{isOpen ? 'Close' : 'Open'}</span>
+          <span className="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-sm font-semibold">{isOpen ? tx('Close') : tx('Open')}</span>
         </button>
 
         {/* Desktop header */}
@@ -175,14 +177,14 @@ export function ShopSidebar({
             <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/15">
               <SlidersHorizontal className="h-4 w-4 text-gold" />
             </span>
-            <h3 className="font-serif text-sm font-bold tracking-wide text-white">Categories</h3>
+            <h3 className="font-serif text-sm font-bold tracking-wide text-white">{tx('Categories')}</h3>
           </div>
           {categoryFilter && (
             <Link
               href={`/shop${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ''}`}
               className="rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-white/25"
             >
-              Reset
+              {tx('Reset')}
             </Link>
           )}
         </div>
@@ -196,7 +198,7 @@ export function ShopSidebar({
           <ul className="space-y-1 p-2.5">
             <CategoryRow
               href={`/shop${searchQuery ? `?q=${encodeURIComponent(searchQuery)}` : ''}`}
-              label="All Products"
+              label={tx('All Products')}
               Icon={LayoutGrid}
               active={!categoryFilter}
               onClick={() => setIsOpen(false)}
@@ -220,25 +222,25 @@ export function ShopSidebar({
       <div className="hidden xl:block bg-white rounded-[5px] border border-line p-4 shadow-xs space-y-3.5">
         <div className="flex items-center gap-1.5 text-forest font-serif font-bold text-xs uppercase tracking-wider border-b border-line pb-2">
           <ShieldCheck className="w-4 h-4 text-gold-text" />
-          <span>Our Purity Guarantee</span>
+          <span>{tx('Our Purity Guarantee')}</span>
         </div>
 
         <div className="space-y-2.5 text-xs text-body">
           <div className="flex items-start gap-2">
             <span className="text-gold-text font-bold">✓</span>
-            <span>100% Pure Edible Seeds</span>
+            <span>{tx('100% Pure Edible Seeds')}</span>
           </div>
           <div className="flex items-start gap-2">
             <span className="text-gold-text font-bold">✓</span>
-            <span>Zero Preservatives or Artificial Food Colors</span>
+            <span>{tx('Zero Preservatives or Artificial Food Colors')}</span>
           </div>
           <div className="flex items-start gap-2">
             <span className="text-gold-text font-bold">✓</span>
-            <span>Hygienically Packed</span>
+            <span>{tx('Hygienically Packed')}</span>
           </div>
           <div className="flex items-start gap-2">
             <span className="text-gold-text font-bold">✓</span>
-            <span>Resealable Fresh Packaging</span>
+            <span>{tx('Resealable Fresh Packaging')}</span>
           </div>
         </div>
       </div>

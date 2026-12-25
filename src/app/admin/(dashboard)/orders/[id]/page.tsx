@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
@@ -22,6 +23,7 @@ export default async function AdminOrderDetailsPage({
 }: {
   params: Promise<{ id: string }>
 }) {
+  await requireAdmin()
   const resolvedParams = await params
   const orderId = resolvedParams.id
   const supabase = createAdminClient()

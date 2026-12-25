@@ -1,6 +1,7 @@
 -- ==============================================================================
--- SAFA NATURALS — Complete Supabase Database Schema & Initial Catalog Seed
--- Run this script in your Supabase SQL Editor (SQL Editor -> New Query -> Run)
+-- SAFA NATURALS — Complete Supabase Database Schema
+-- Safe to run again. `npm run db:setup` runs this file and then adds the starting content
+-- (products, pages, recipes, blog, images) without touching anything that already exists.
 -- ==============================================================================
 
 -- Enable UUID & Crypto extensions
@@ -434,133 +435,6 @@ DROP POLICY IF EXISTS "Service Role Full Access Delivery" ON public.delivery_set
 CREATE POLICY "Service Role Full Access Delivery" ON public.delivery_settings FOR ALL TO service_role USING (true) WITH CHECK (true);
 
 -- ==============================================================================
--- 9. INITIAL SEED DATA (SAFA Naturals: 4 categories, 3 products)
--- Safe to run again: existing rows are never deleted or overwritten.
--- ==============================================================================
-
--- 9.1 Categories
-INSERT INTO public.categories (name, slug, description, image_url, is_active)
-VALUES
-  ('Pumpkin Seeds', 'pumpkin-seeds', 'Raw, green and crunchy shelled pumpkin seeds.', '/images/safa/category-pumpkin.webp', true),
-  ('Chia Seeds', 'chia-seeds', 'Tiny seeds that soak up liquid and add fibre to any meal.', '/images/safa/category-chia.webp', true),
-  ('Sunflower Seeds', 'sunflower-seeds', 'Mild, nutty shelled sunflower seeds for snacking and cooking.', '/images/safa/category-sunflower.webp', true),
-  ('Other Seeds', 'other-seeds', 'More wholesome edible seeds and mixes.', '/images/safa/category-other.webp', true)
-ON CONFLICT (slug) DO NOTHING;
-
--- 9.2 Products
-INSERT INTO public.products (category_id, name, slug, short_description, description, featured_image_url, is_active, is_featured, use_global_faqs)
-VALUES
-  ((SELECT id FROM public.categories WHERE slug = 'pumpkin-seeds'), 'Pumpkin Seeds', 'pumpkin-seeds', 'Raw, shelled green pumpkin seeds with a mild, nutty crunch. Ready to snack on or sprinkle over any meal.', 'Our pumpkin seeds are shelled, green and naturally crunchy, with nothing added.
-
-Pumpkin seeds are a natural source of protein, magnesium and zinc. Eat a small handful as a snack, lightly roast them with salt, or add them to salads, oats, smoothies and laddoos.', '/images/safa/product-pumpkin.webp', true, true, false),
-  ((SELECT id FROM public.categories WHERE slug = 'chia-seeds'), 'Chia Seeds', 'chia-seeds', 'Tiny, versatile chia seeds that thicken into a gel when soaked. Great for puddings, smoothies and drinks.', 'Clean, premium quality chia seeds with a neutral taste that goes with almost everything.
-
-Chia seeds are a natural source of fibre and plant-based omega-3 (ALA). Soak them in water, milk or curd until they swell, then add them to smoothies, puddings, lemonade or breakfast bowls.', '/images/safa/product-chia.webp', true, true, false),
-  ((SELECT id FROM public.categories WHERE slug = 'sunflower-seeds'), 'Sunflower Seeds', 'sunflower-seeds', 'Shelled sunflower seeds with a soft bite and gentle nutty flavour. An easy everyday topping.', 'Shelled, raw sunflower seeds that are ready to use straight from the pouch.
-
-Sunflower seeds are a natural source of vitamin E and healthy fats. Toss them into salads, poha, oats and yogurt, bake them into bread, or dry roast them for a quick snack.', '/images/safa/product-sunflower.webp', true, true, false)
-ON CONFLICT (slug) DO NOTHING;
-
--- 9.3 Pack sizes and prices
-INSERT INTO public.product_variants (product_id, variant_name, price, original_price, stock_quantity, is_active)
-SELECT p.id, v.variant_name, v.price, v.original_price, v.stock_quantity, v.is_active
-FROM (
-  VALUES
-  ('pumpkin-seeds', '250g', 249, 299, 50, true),
-  ('pumpkin-seeds', '500g', 479, 579, 50, true),
-  ('pumpkin-seeds', '1kg', 929, 1129, 50, true),
-  ('chia-seeds', '250g', 299, 349, 50, true),
-  ('chia-seeds', '500g', 569, 669, 50, true),
-  ('chia-seeds', '1kg', 1099, 1299, 50, true),
-  ('sunflower-seeds', '250g', 199, 249, 50, true),
-  ('sunflower-seeds', '500g', 379, 479, 50, true),
-  ('sunflower-seeds', '1kg', 729, 929, 50, true)
-) AS v(slug, variant_name, price, original_price, stock_quantity, is_active)
-JOIN public.products p ON p.slug = v.slug
-WHERE NOT EXISTS (SELECT 1 FROM public.product_variants x WHERE x.product_id = p.id);
-
--- 9.4 Gallery images
-INSERT INTO public.product_images (product_id, image_url, sort_order)
-SELECT p.id, v.image_url, v.sort_order
-FROM (
-  VALUES
-  ('pumpkin-seeds', '/images/safa/product-pumpkin.webp', 0),
-  ('pumpkin-seeds', '/images/safa/category-pumpkin.webp', 1),
-  ('chia-seeds', '/images/safa/product-chia.webp', 0),
-  ('chia-seeds', '/images/safa/category-chia.webp', 1),
-  ('sunflower-seeds', '/images/safa/product-sunflower.webp', 0),
-  ('sunflower-seeds', '/images/safa/category-sunflower.webp', 1)
-) AS v(slug, image_url, sort_order)
-JOIN public.products p ON p.slug = v.slug
-WHERE NOT EXISTS (SELECT 1 FROM public.product_images x WHERE x.product_id = p.id);
-
--- 9.5 Product information
-INSERT INTO public.product_information (product_id, label, value, display_order)
-SELECT p.id, v.label, v.value, v.display_order
-FROM (
-  VALUES
-  ('pumpkin-seeds', 'Type', 'Raw & Natural', 1),
-  ('pumpkin-seeds', 'Ingredients', '100% pumpkin seeds', 2),
-  ('pumpkin-seeds', 'Pack Sizes', '250g, 500g, 1kg', 3),
-  ('pumpkin-seeds', 'Storage', 'Keep in an airtight jar in a cool, dry place', 4),
-  ('chia-seeds', 'Type', 'Premium Quality', 1),
-  ('chia-seeds', 'Ingredients', '100% chia seeds', 2),
-  ('chia-seeds', 'Pack Sizes', '250g, 500g, 1kg', 3),
-  ('chia-seeds', 'Storage', 'Keep in an airtight jar in a cool, dry place', 4),
-  ('sunflower-seeds', 'Type', 'Raw & Natural', 1),
-  ('sunflower-seeds', 'Ingredients', '100% sunflower seeds', 2),
-  ('sunflower-seeds', 'Pack Sizes', '250g, 500g, 1kg', 3),
-  ('sunflower-seeds', 'Storage', 'Keep in an airtight jar in a cool, dry place', 4)
-) AS v(slug, label, value, display_order)
-JOIN public.products p ON p.slug = v.slug
-WHERE NOT EXISTS (SELECT 1 FROM public.product_information x WHERE x.product_id = p.id);
-
--- 9.6 Product FAQs
-INSERT INTO public.product_faqs (product_id, question, answer, display_order)
-SELECT p.id, v.question, v.answer, v.display_order
-FROM (
-  VALUES
-  ('pumpkin-seeds', 'Are these pumpkin seeds roasted or salted?', 'No. They are raw and unsalted. You can dry roast them on a low flame for a few minutes if you like extra crunch.', 1),
-  ('pumpkin-seeds', 'Do I need to peel them?', 'No. They are already shelled and ready to eat.', 2),
-  ('pumpkin-seeds', 'How should I store them?', 'Close the pouch tightly or move the seeds to an airtight jar. Keep it in a cool, dry place and always use a dry spoon.', 3),
-  ('chia-seeds', 'Do I have to soak chia seeds?', 'We recommend it. Soak 1 tablespoon in about 10 tablespoons of liquid for at least 20 to 30 minutes. They absorb a lot of water, so avoid eating them dry by the spoonful.', 1),
-  ('chia-seeds', 'Are chia seeds and sabja (basil) seeds the same?', 'No. They look similar but come from different plants. Sabja swells within minutes, while chia takes longer to soak.', 2),
-  ('chia-seeds', 'How should I store them?', 'Close the pouch tightly or move the seeds to an airtight jar. Keep it in a cool, dry place and always use a dry spoon.', 3),
-  ('sunflower-seeds', 'Are they already shelled?', 'Yes. The outer black and white shell is removed, so they are ready to eat.', 1),
-  ('sunflower-seeds', 'Can I use them in cooking?', 'Yes. Add them to breads, chutneys, salads and breakfast bowls, or dry roast them on a low flame.', 2),
-  ('sunflower-seeds', 'How should I store them?', 'Close the pouch tightly or move the seeds to an airtight jar. Keep it in a cool, dry place and always use a dry spoon.', 3)
-) AS v(slug, question, answer, display_order)
-JOIN public.products p ON p.slug = v.slug
-WHERE NOT EXISTS (SELECT 1 FROM public.product_faqs x WHERE x.product_id = p.id);
-
--- 9.7 Hero slide (text after "|" is shown in gold)
-INSERT INTO public.hero_slides (image_url, image_mobile_url, title, subtitle, button_text, button_link, display_order, is_active)
-SELECT '/images/safa/hero-desktop.webp', '/images/safa/hero-mobile.webp', 'Nature''s Superfoods | for a Healthier You',
-  'Pure, nutrient-rich pumpkin, chia, sunflower and more — wholesome seeds for daily nutrition, energy and long-term wellness.', 'Shop Now', '/shop', 0, true
-WHERE NOT EXISTS (SELECT 1 FROM public.hero_slides);
-
--- 9.8 Global FAQs
-INSERT INTO public.global_faqs (question, answer, display_order, is_active)
-SELECT v.question, v.answer, v.display_order, true
-FROM (
-  VALUES
-  ('Is anything added to the seeds?', 'No. Our pumpkin, chia and sunflower seeds have no added salt, colour or preservatives.', 0),
-  ('How fast do you deliver?', 'Usually 2 to 3 business days in major cities and 3 to 5 business days in the rest of India.', 1),
-  ('What payment options do you accept?', 'UPI, debit and credit cards and net banking through our secure checkout. The options available for your order are shown at checkout.', 2),
-  ('What if my order arrives damaged or wrong?', 'WhatsApp or email us photos within 48 hours of delivery and we will send a free replacement or give you a full refund.', 3)
-) AS v(question, answer, display_order)
-WHERE NOT EXISTS (SELECT 1 FROM public.global_faqs);
-
--- 9.9 Announcement bar and delivery settings
-INSERT INTO public.announcements (message, is_active)
-SELECT '100% Natural & Pure | Free Shipping on Orders Above ₹499 | Secure & Safe Checkout', true
-WHERE NOT EXISTS (SELECT 1 FROM public.announcements);
-
-INSERT INTO public.delivery_settings (free_shipping_threshold, default_shipping_fee, is_cod_enabled)
-SELECT 499, 50, true
-WHERE NOT EXISTS (SELECT 1 FROM public.delivery_settings);
-
--- ==============================================================================
 -- Coupons
 -- ==============================================================================
 CREATE TABLE IF NOT EXISTS public.coupons (
@@ -626,3 +500,107 @@ CREATE POLICY "Service Role Full Access Reels" ON public.reels FOR ALL TO servic
 
 -- Optional icon per global FAQ (Admin > Global FAQs)
 ALTER TABLE public.global_faqs ADD COLUMN IF NOT EXISTS icon TEXT;
+
+-- ==============================================================================
+-- Courier columns (used by the order pages; the courier itself is not connected yet)
+-- ==============================================================================
+ALTER TABLE public.product_variants
+  ADD COLUMN IF NOT EXISTS weight_kg NUMERIC(6,3) NOT NULL DEFAULT 0.25,
+  ADD COLUMN IF NOT EXISTS length_cm NUMERIC(6,1) NOT NULL DEFAULT 15,
+  ADD COLUMN IF NOT EXISTS width_cm  NUMERIC(6,1) NOT NULL DEFAULT 12,
+  ADD COLUMN IF NOT EXISTS height_cm NUMERIC(6,1) NOT NULL DEFAULT 4;
+
+ALTER TABLE public.orders
+  ADD COLUMN IF NOT EXISTS shipment_status TEXT DEFAULT 'pending',
+  ADD COLUMN IF NOT EXISTS shipment_id TEXT,
+  ADD COLUMN IF NOT EXISTS awb_number TEXT,
+  ADD COLUMN IF NOT EXISTS courier_name TEXT,
+  ADD COLUMN IF NOT EXISTS shipment_error TEXT,
+  ADD COLUMN IF NOT EXISTS shipment_response JSONB,
+  ADD COLUMN IF NOT EXISTS shipment_weight_kg NUMERIC(6,3),
+  ADD COLUMN IF NOT EXISTS shipment_length_cm NUMERIC(6,1),
+  ADD COLUMN IF NOT EXISTS shipment_width_cm NUMERIC(6,1),
+  ADD COLUMN IF NOT EXISTS shipment_height_cm NUMERIC(6,1),
+  ADD COLUMN IF NOT EXISTS shipment_created_at TIMESTAMPTZ;
+
+CREATE INDEX IF NOT EXISTS idx_orders_awb_number ON public.orders (awb_number) WHERE awb_number IS NOT NULL;
+
+-- ==============================================================================
+-- Website content (Admin > Website Pages, Home Customization, Hero Slides, Delivery Settings)
+-- One JSON document per section. The shape and defaults live in src/lib/siteContent.ts
+-- ==============================================================================
+CREATE TABLE IF NOT EXISTS public.site_content (
+  key TEXT PRIMARY KEY,
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS display_order INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE public.hero_slides ADD COLUMN IF NOT EXISTS tag TEXT; -- small line above the headline
+
+CREATE TABLE IF NOT EXISTS public.recipes (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  image TEXT NOT NULL,
+  time TEXT NOT NULL DEFAULT '',
+  serves TEXT NOT NULL DEFAULT '',
+  intro TEXT NOT NULL DEFAULT '',
+  ingredients TEXT NOT NULL DEFAULT '',        -- one per line
+  steps TEXT NOT NULL DEFAULT '',              -- one per line
+  product_slug TEXT,                           -- product behind the "Shop" button
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS public.blog_posts (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT UNIQUE NOT NULL,
+  title TEXT NOT NULL,
+  image TEXT NOT NULL,
+  excerpt TEXT NOT NULL DEFAULT '',
+  read_time TEXT NOT NULL DEFAULT '',
+  sections JSONB NOT NULL DEFAULT '[]'::jsonb, -- [{ heading, body }]
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  display_order INTEGER NOT NULL DEFAULT 0,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- What an admin is typing right now, for the live preview. Rows older than a day are removed.
+CREATE TABLE IF NOT EXISTS public.preview_drafts (
+  id TEXT PRIMARY KEY,
+  data JSONB NOT NULL,
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Failed sign-ins, to slow down password guessing (src/lib/loginLimit.ts)
+CREATE TABLE IF NOT EXISTS public.login_attempts (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  key TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_key ON public.login_attempts (key, created_at);
+
+-- No policies on purpose: only the server (service role) reads and writes these tables.
+ALTER TABLE public.site_content ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.recipes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.blog_posts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.preview_drafts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.login_attempts ENABLE ROW LEVEL SECURITY;
+
+-- Unapproved reviews stay private
+DROP POLICY IF EXISTS "Public Read Reviews" ON public.reviews;
+CREATE POLICY "Public Read Reviews" ON public.reviews FOR SELECT USING (is_approved = true);
+
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
+-- The browser key may only read the public catalogue. Everything else goes through the server.
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
+GRANT SELECT ON public.categories, public.products, public.product_variants, public.product_images,
+  public.product_information, public.product_faqs, public.global_faqs, public.reviews, public.hero_slides,
+  public.announcements, public.delivery_settings, public.reels TO anon, authenticated;
+NOTIFY pgrst, 'reload schema';

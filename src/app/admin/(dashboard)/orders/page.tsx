@@ -1,4 +1,6 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { fetchAll } from '@/lib/supabase/fetchAll'
 import { OrdersTable } from './_components/OrdersTable'
 import { syncOrderStatusesFromIthink } from '@/lib/ithink'
 
@@ -9,21 +11,17 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminOrdersPage() {
+  await requireAdmin()
   const supabase = createAdminClient()
 
   // Fetch all orders from DB
-  const { data: orders, error } = await supabase
-    .from('orders')
-    .select('*')
-    .order('created_at', { ascending: false })
-
-  if (error) {
-    console.error('Error fetching admin orders:', error?.message || error)
-  }
+  const orders = await fetchAll((from, to) =>
+    supabase.from('orders').select('*').order('created_at', { ascending: false }).order('id').range(from, to)
+  )
 
   // Refresh shipped/delivered status from the courier (throttled to once a minute)
-  const syncPatches = await syncOrderStatusesFromIthink(orders || [], 'admin:all')
-  for (const order of orders || []) Object.assign(order, syncPatches[order.id] || {})
+  const syncPatches = await syncOrderStatusesFromIthink(orders, 'admin:all')
+  for (const order of orders) Object.assign(order, syncPatches[order.id] || {})
 
   return (
     <div className="space-y-6">
@@ -34,7 +32,7 @@ export default async function AdminOrdersPage() {
         </div>
       </div>
 
-      <OrdersTable orders={orders || []} />
+      <OrdersTable orders={orders} />
     </div>
   )
 }

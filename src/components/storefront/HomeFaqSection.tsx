@@ -51,7 +51,7 @@ export function HomeFaqSection({
 
   return (
     <section id="faqs" className="relative overflow-hidden bg-tint py-14 sm:py-20 lg:py-24 text-forest">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
 
       {/* Ambient saffron + herbal glows with a faint dotted texture */}
       <div

@@ -6,10 +6,14 @@ import { CornerAccentImage } from '@/components/storefront/CornerAccents'
 import { ProductCard } from '@/components/storefront/ProductCard'
 import { MoreSeedsCard } from '@/components/storefront/MoreSeedsCard'
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { ShopSidebar } from './_components/ShopSidebar'
-import { Sparkles, X, Leaf, FlaskConical, ShieldCheck, Truck } from 'lucide-react'
+import { Sparkles, X, Leaf } from 'lucide-react'
 import { toCardProduct } from '@/lib/productCard'
-import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES } from '@/constants/fallbackProducts'
+import { withDraftRows } from '@/lib/preview'
+import { getSite, getT } from '@/lib/site'
+import { resolveHomeIcon } from '@/lib/homeIcons'
+import { FALLBACK_PRODUCTS, FALLBACK_CATEGORIES } from '@/lib/fallbackCatalog'
 
 export async function generateMetadata({
   searchParams,
@@ -21,6 +25,7 @@ export async function generateMetadata({
   const searchText = typeof params.q === 'string' ? params.q.trim() : ''
   const pageNumber = parseInt(typeof params.page === 'string' ? params.page : '1', 10) || 1
 
+  const { shopPage, brand } = await getSite()
   let categoryName: string | null = null
   if (categorySlug) {
     try {
@@ -38,10 +43,10 @@ export async function generateMetadata({
 
   const title = categoryName
     ? `${categoryName} — Buy Online`
-    : 'Shop Premium Edible Seeds Online'
+    : shopPage.seoTitle
   const description = categoryName
-    ? `Shop ${categoryName} from SAFA NATURALS. No preservatives, hygienically packed and delivered across India.`
-    : 'Explore pumpkin, chia, sunflower and other edible seeds in 250g, 500g and 1kg packs.'
+    ? `Shop ${categoryName} from ${brand.siteName}. No preservatives, hygienically packed and delivered across India.`
+    : shopPage.seoDescription
 
   return {
     title: pageNumber > 1 ? `${title} (Page ${pageNumber})` : title,
@@ -54,7 +59,7 @@ export async function generateMetadata({
       description,
       url: canonical,
       type: 'website',
-      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: 'SAFA NATURALS' }],
+      images: [{ url: '/opengraph-image', width: 1200, height: 630, alt: brand.siteName }],
     },
   }
 }
@@ -98,9 +103,12 @@ export default async function ShopPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }) {
+  const tx = await getT()
   const params = await searchParams
   const categoryFilter = typeof params.category === 'string' ? params.category : null
   const searchQuery = typeof params.q === 'string' ? params.q : null
+  // These characters have a meaning in the filter syntax
+  const searchTerm = searchQuery?.replace(/[,()%*\\"]/g, ' ').trim()
   const pageStr = typeof params.page === 'string' ? params.page : '1'
   const page = parseInt(pageStr, 10) || 1
   const limit = 9 // Exactly 12 products per page
@@ -108,6 +116,7 @@ export default async function ShopPage({
   const to = from + limit - 1
 
   const supabase = await createClient()
+  const { shopPage } = await getSite()
 
   const fetchWithTimeout = async <T,>(promise: PromiseLike<T>, timeoutMs = 5000): Promise<T | null> => {
     try {
@@ -120,15 +129,18 @@ export default async function ShopPage({
 
   // Fetch all active categories for the sidebar
   const categoriesRes = await fetchWithTimeout(
-    supabase.from('categories').select('*').eq('is_active', true).order('name')
+    supabase.from('categories').select('*').eq('is_active', true).order('display_order').order('name')
   )
-  const dbCategories = (categoriesRes as any)?.data || null
+  const dbCategories = await withDraftRows<any>('categories', (categoriesRes as any)?.data || [])
   const categories = dbCategories && dbCategories.length > 0 ? dbCategories : FALLBACK_CATEGORIES
 
   // Resolve category id if filtered
   const selectedCategory = categoryFilter && categories
     ? categories.find((c: any) => c.slug === categoryFilter)
     : null
+
+  // An old link to a category that was removed or hidden
+  if (categoryFilter && !selectedCategory && dbCategories.length > 0) notFound()
 
   // Build the products query
   let query = supabase
@@ -156,14 +168,14 @@ export default async function ShopPage({
     query = query.eq('category_id', selectedCategory.id)
   }
 
-  if (searchQuery) {
-    query = query.or(`name.ilike.%${searchQuery}%,short_description.ilike.%${searchQuery}%,slug.ilike.%${searchQuery}%`)
+  if (searchTerm) {
+    query = query.or(`name.ilike.%${searchTerm}%,short_description.ilike.%${searchTerm}%,slug.ilike.%${searchTerm}%`)
   }
 
   query = query.order('name', { ascending: true }).range(from, to)
 
   const productsRes = await fetchWithTimeout(query)
-  const products = (productsRes as any)?.data || null
+  const products = (await withDraftRows<any>('products', (productsRes as any)?.data || [])).filter((product) => product.is_active !== false)
   const count = (productsRes as any)?.count || (products ? products.length : 0)
 
   let cardProducts = ((products || []) as any[]).map(toCardProduct)
@@ -246,53 +258,46 @@ export default async function ShopPage({
           {/* Top Pill Badge */}
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-semibold tracking-wider uppercase shadow-2xs">
             <Leaf className="w-3.5 h-3.5 text-forest-soft fill-forest-soft/20" />
-            <span>100% PURE &amp; NATURAL • NUTRIENT RICH</span>
+            <span>{shopPage.badge}</span>
           </div>
 
           {/* Main Serif Headline */}
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-forest leading-[1.2]">
             {currentCategoryName ? (
               <>
-                Shop <span className="text-gold-text">{currentCategoryName}</span>
+                {tx('Shop')} <span className="text-gold-text">{currentCategoryName}</span>
               </>
             ) : (
               <>
-                Our Premium <span className="text-gold-text">Edible Seeds</span>
+                {shopPage.titleFirst} <span className="text-gold-text">{shopPage.titleHighlight}</span>
               </>
             )}
           </h1>
 
           {/* Subheading */}
           <p className="text-base hidden sm:block text-muted max-w-2xl mx-auto leading-relaxed font-medium">
-            Pure pumpkin, chia, sunflower and more, for daily nutrition and easy cooking.
+            {shopPage.paragraph}
           </p>
 
           {/* 4 Mini Trust Indicators */}
           <div className="hidden sm:flex flex-wrap items-center justify-center gap-3 sm:gap-6 pt-2 text-xs text-body font-semibold">
-            <span className="inline-flex items-center gap-1.5">
-              <Leaf className="w-3.5 h-3.5 text-forest-soft" />
-              <span>100% Natural</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <FlaskConical className="w-3.5 h-3.5 text-gold-text" />
-              <span>Zero Preservatives</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
-              <span>Premium Quality</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <Truck className="w-3.5 h-3.5 text-gold-text" />
-              <span>All-India Delivery</span>
-            </span>
+            {shopPage.trustBadges.map((badge, i) => {
+              const Icon = resolveHomeIcon(badge.icon, Leaf)
+              return (
+                <span key={i} className="inline-flex items-center gap-1.5">
+                  <Icon className={`w-3.5 h-3.5 ${i % 2 ? 'text-gold-text' : 'text-forest-soft'}`} />
+                  <span>{badge.label}</span>
+                </span>
+              )
+            })}
           </div>
         </div>
 
         {/* ── Active Filter & Results Summary Strip ── */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-3 border-b border-line">
           <div className="text-xs sm:text-sm text-body">
-            Showing <strong className="text-forest font-extrabold">{totalCount > 0 ? (page - 1) * limit + 1 : 0}–{Math.min(page * limit, totalCount)}</strong> of <strong className="text-forest font-extrabold">{totalCount}</strong> {totalCount === 1 ? 'item' : 'items'}
-            {searchQuery && <span> for &ldquo;<strong>{searchQuery}</strong>&rdquo;</span>}
+            {tx('Showing')} <strong className="text-forest font-extrabold">{totalCount > 0 ? (page - 1) * limit + 1 : 0}–{Math.min(page * limit, totalCount)}</strong> {tx('of')} <strong className="text-forest font-extrabold">{totalCount}</strong> {totalCount === 1 ? tx('item') : tx('items')}
+            {searchQuery && <span> {tx('for “')}<strong>{searchQuery}</strong>&rdquo;</span>}
           </div>
 
           {/* Active Filter Chips */}
@@ -303,7 +308,7 @@ export default async function ShopPage({
                   href={`/shop${searchQuery ? `?q=${searchQuery}` : ''}`}
                   className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-leaf/50 px-2.5 py-1 text-xs font-semibold text-leaf hover:bg-tint transition-colors shadow-2xs"
                 >
-                  <span>Category: {currentCategoryName || categoryFilter}</span>
+                  <span>{tx('Category:')} {currentCategoryName || categoryFilter}</span>
                   <X className="w-3.5 h-3.5 text-gold-text" />
                 </Link>
               )}
@@ -312,7 +317,7 @@ export default async function ShopPage({
                   href={`/shop${categoryFilter ? `?category=${categoryFilter}` : ''}`}
                   className="inline-flex items-center gap-1.5 rounded-[5px] bg-white border border-leaf/50 px-2.5 py-1 text-xs font-semibold text-leaf hover:bg-tint transition-colors shadow-2xs"
                 >
-                  <span>Search: &ldquo;{searchQuery}&rdquo;</span>
+                  <span>{tx('Search: “')}{searchQuery}&rdquo;</span>
                   <X className="w-3.5 h-3.5 text-gold-text" />
                 </Link>
               )}
@@ -320,7 +325,7 @@ export default async function ShopPage({
                 href="/shop"
                 className="text-xs font-bold text-muted hover:text-gold-text underline transition-colors ml-1"
               >
-                Clear all
+                {tx('Clear all')}
               </Link>
             </div>
           )}
@@ -343,16 +348,16 @@ export default async function ShopPage({
                 <div className="w-14 h-14 rounded-[5px] bg-tint border border-gold/40 flex items-center justify-center text-gold-text mx-auto shadow-2xs">
                   <Sparkles className="w-6 h-6" />
                 </div>
-                <h3 className="font-serif text-xl font-bold text-forest">No products found</h3>
+                <h3 className="font-serif text-xl font-bold text-forest">{tx('No products found')}</h3>
                 <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto">
-                  We couldn&apos;t find any products matching your selection. Try adjusting your search or category filter.
+                  {tx('We couldn\'t find any products matching your selection. Try adjusting your search or category filter.')}
                 </p>
                 {(searchQuery || categoryFilter) && (
                   <Link
                     href="/shop"
                     className="inline-flex items-center justify-center rounded-[5px] bg-leaf hover:bg-forest px-6 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
                   >
-                    View All Products
+                    {tx('View All Products')}
                   </Link>
                 )}
               </div>
@@ -371,8 +376,8 @@ export default async function ShopPage({
                   <div className="mt-10 sm:mt-12 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-4">
                     {/* Left: Range Summary */}
                     <p className="text-xs text-muted order-2 sm:order-1 font-medium">
-                      Showing <span className="font-bold text-forest">{(page - 1) * limit + 1}</span>–<span className="font-bold text-forest">{Math.min(page * limit, totalCount)}</span> of{' '}
-                      <span className="font-bold text-forest">{totalCount}</span> products
+                      {tx('Showing')} <span className="font-bold text-forest">{(page - 1) * limit + 1}</span>–<span className="font-bold text-forest">{Math.min(page * limit, totalCount)}</span> {tx('of')}{' '}
+                      <span className="font-bold text-forest">{totalCount}</span> {tx('products')}
                     </p>
 
                     {/* Right: Modern Responsive Controls */}
@@ -387,20 +392,20 @@ export default async function ShopPage({
                           className="inline-flex items-center gap-1 min-h-11 px-4 bg-white border border-line rounded-[5px] text-sm font-bold text-body hover:bg-tint hover:text-leaf hover:border-leaf/40 transition-all shadow-2xs active:scale-95 cursor-pointer"
                           aria-label="Go to previous page"
                         >
-                          <span>Prev</span>
+                          <span>{tx('Prev')}</span>
                         </Link>
                       ) : (
                         <span
                           className="inline-flex items-center gap-1 px-3 py-2 bg-page border border-line/60 rounded-[5px] text-xs font-semibold text-muted/50 cursor-not-allowed pointer-events-none"
                           aria-disabled="true"
                         >
-                          <span>Prev</span>
+                          <span>{tx('Prev')}</span>
                         </span>
                       )}
 
                       {/* Mobile-only page indicator pill */}
                       <span className="sm:hidden px-3 py-2 bg-white border border-line rounded-[5px] text-xs font-bold text-forest shadow-2xs">
-                        Page {page} of {totalPages}
+                        {tx('Page')} {page} {tx('of')} {totalPages}
                       </span>
 
                       {/* Desktop & Tablet Page Number Buttons */}
@@ -444,14 +449,14 @@ export default async function ShopPage({
                           className="inline-flex items-center gap-1 min-h-11 px-4 bg-white border border-line rounded-[5px] text-sm font-bold text-body hover:bg-tint hover:text-leaf hover:border-leaf/40 transition-all shadow-2xs active:scale-95 cursor-pointer"
                           aria-label="Go to next page"
                         >
-                          <span>Next</span>
+                          <span>{tx('Next')}</span>
                         </Link>
                       ) : (
                         <span
                           className="inline-flex items-center gap-1 px-3 py-2 bg-page border border-line/60 rounded-[5px] text-xs font-semibold text-muted/50 cursor-not-allowed pointer-events-none"
                           aria-disabled="true"
                         >
-                          <span>Next</span>
+                          <span>{tx('Next')}</span>
                         </span>
                       )}
                     </nav>

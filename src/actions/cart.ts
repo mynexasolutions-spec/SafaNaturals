@@ -3,9 +3,11 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { getEffectiveUser } from '@/lib/userAuth'
+import { getPreviewDraft } from '@/lib/preview'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
-import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
+import { isSupabaseConfigured } from '@/lib/supabase/config'
+import { FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
 
 type GuestCartItem = {
   id: string
@@ -14,12 +16,19 @@ type GuestCartItem = {
   created_at: number
 }
 
+/** The cookie can be old or edited, and one wrong id would make the whole cart unreadable. */
+function isGuestCartItem(item: Partial<GuestCartItem> | null): item is GuestCartItem {
+  if (!item || typeof item.variant_id !== 'string' || !Number.isInteger(item.quantity) || item.quantity! < 1) return false
+  return !isSupabaseConfigured || /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(item.variant_id)
+}
+
 async function getGuestCart(): Promise<GuestCartItem[]> {
   const cookieStore = await cookies()
   const guestCartCookie = cookieStore.get('guest_cart')
   if (guestCartCookie) {
     try {
-      return JSON.parse(guestCartCookie.value) as GuestCartItem[]
+      const items: unknown = JSON.parse(guestCartCookie.value)
+      return Array.isArray(items) ? items.filter(isGuestCartItem) : []
     } catch {
       return []
     }
@@ -230,7 +239,8 @@ async function resolveGuestCartItems(): Promise<any[]> {
           id,
           name,
           slug,
-          featured_image_url
+          featured_image_url,
+          is_active
         )
       `)
       .in('id', variantIds)
@@ -285,9 +295,21 @@ async function resolveGuestCartItems(): Promise<any[]> {
   return items
 }
 
+/** The live preview shows the cart and checkout with one real product, because an empty cart hides most texts. */
+async function samplePreviewCart(): Promise<any[]> {
+  const { data } = await createAdminClient()
+    .from('product_variants')
+    .select('id, variant_name, price, original_price, stock_quantity, is_active, product_id, products (id, name, slug, featured_image_url, is_active)')
+    .eq('is_active', true)
+    .gt('stock_quantity', 0)
+    .limit(1)
+  return (data ?? []).map((variant) => ({ id: 'preview', quantity: 1, variant_id: variant.id, product_variants: variant }))
+}
+
 export async function getCart() {
   let user: Awaited<ReturnType<typeof getEffectiveUser>> = null
   try {
+    if (await getPreviewDraft()) return { success: true, items: await samplePreviewCart() }
     user = await getEffectiveUser()
 
     if (!user) {
@@ -314,7 +336,8 @@ export async function getCart() {
             id,
             name,
             slug,
-            featured_image_url
+            featured_image_url,
+            is_active
           )
         )
       `)

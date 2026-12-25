@@ -1,6 +1,5 @@
-import { createAdminClient } from '@/lib/supabase/admin'
+import { getT } from '@/lib/site'
 import { getEffectiveUser } from '@/lib/userAuth'
-import { isAdminAuthenticated } from '@/lib/adminAuth'
 import { redirect } from 'next/navigation'
 import { AccountNav } from '@/components/storefront/AccountNav'
 import { logout } from '@/actions/auth'
@@ -11,36 +10,11 @@ export default async function AccountLayout({
 }: {
   children: React.ReactNode
 }) {
+  const tx = await getT()
   const effectiveUser = await getEffectiveUser()
-  const hasAdminCookie = await isAdminAuthenticated()
+  if (!effectiveUser) redirect('/login')
 
-  if (!effectiveUser && !hasAdminCookie) {
-    redirect('/login')
-  }
-
-  const adminClient = createAdminClient()
-  let profile: any = null
-
-  if (effectiveUser) {
-    profile = {
-      full_name: effectiveUser.full_name,
-      email: effectiveUser.email,
-      role: effectiveUser.role,
-    }
-  } else if (hasAdminCookie) {
-    const { data } = await adminClient
-      .from('profiles')
-      .select('full_name, email, role')
-      .eq('role', 'admin')
-      .maybeSingle()
-    profile = data || {
-      full_name: 'Store Administrator',
-      email: 'admin@safanaturals.in',
-      role: 'admin',
-    }
-  }
-
-  const isAdmin = profile?.role === 'admin'
+  const profile = effectiveUser
   const initials = (profile?.full_name || 'Customer')
     .split(' ')
     .map((n: string) => n[0])
@@ -64,12 +38,12 @@ export default async function AccountLayout({
                 </div>
                 <div className="min-w-0 flex-1">
                   <h2 className="font-serif text-sm sm:text-base lg:text-lg font-bold text-forest truncate">
-                    {profile?.full_name || 'Customer'}
+                    {profile?.full_name || tx('Customer')}
                   </h2>
                   <p className="text-xs text-muted truncate mt-0.5">{profile?.email}</p>
                   <span className="inline-flex items-center gap-1 mt-1.5 px-2 py-0.5 rounded-full bg-page border border-line text-xs font-bold text-gold-text uppercase tracking-wider">
                     <span>✦</span>
-                    <span>{isAdmin ? 'Store Admin' : 'Verified Member'}</span>
+                    <span>{tx('Verified Member')}</span>
                   </span>
                 </div>
 
@@ -80,7 +54,7 @@ export default async function AccountLayout({
                     className="inline-flex items-center gap-1.5 rounded-[5px] border border-rose-200 bg-rose-50/70 px-3 py-2 text-xs font-bold text-rose-700 hover:bg-rose-100 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>Sign Out</span>
+                    <span>{tx('Sign Out')}</span>
                   </button>
                 </form>
               </div>

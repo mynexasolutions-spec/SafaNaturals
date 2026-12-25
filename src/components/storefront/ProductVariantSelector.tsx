@@ -7,17 +7,13 @@ import {
   Heart,
   ShoppingCart,
   Zap,
-  Truck,
-  Package,
-  RotateCcw,
   Leaf,
-  FlaskConical,
-  ShieldCheck,
-  Sprout,
   Loader2,
 } from 'lucide-react'
 import { addToCart } from '@/actions/cart'
 import { useCart } from '@/contexts/CartContext'
+import { useSite, useT } from '@/contexts/SiteContext'
+import { resolveHomeIcon } from '@/lib/homeIcons'
 import { useShippingConfig } from '@/contexts/ShippingConfigContext'
 import { shippingCopy } from '@/lib/shippingText'
 import { getWishlistMap, isProductWishlisted, toggleWishlistProduct } from '@/lib/wishlist'
@@ -31,14 +27,9 @@ type Variant = {
   is_active: boolean
 }
 
-const BENEFITS = [
-  { icon: Leaf, title: '100% Pure', text: 'Natural' },
-  { icon: FlaskConical, title: 'No', text: 'Preservatives' },
-  { icon: Sprout, title: 'Farm', text: 'Origin' },
-  { icon: ShieldCheck, title: 'Premium', text: 'Grade' },
-]
-
 export function ProductVariantSelector({ variants, productId, slug }: { variants: Variant[]; productId: string; slug: string }) {
+  const tx = useT()
+  const { productPage } = useSite()
   // Deduplicate by variant_name to ensure clean UI
   const uniqueMap = new Map<string, Variant>()
   variants
@@ -76,12 +67,12 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
   if (activeVariants.length === 0) {
     return (
       <div className="py-6">
-        <span className="text-xl font-bold text-gray-500">Out of Stock</span>
+        <span className="text-xl font-bold text-gray-500">{tx('Out of Stock')}</span>
         <button
           disabled
           className="mt-4 w-full rounded-full bg-gray-300 py-3.5 px-8 text-white font-bold cursor-not-allowed"
         >
-          Currently Unavailable
+          {tx('Currently Unavailable')}
         </button>
       </div>
     )
@@ -145,13 +136,13 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
           )}
           {hasDiscount && (
             <span className="inline-flex items-center px-2.5 py-1 rounded-[5px] bg-gold-soft border border-gold/40 text-xs font-bold text-gold-text uppercase tracking-wide">
-              SAVE ₹{discountSavings} ({discountPercent}% OFF)
+              {tx('SAVE ₹')}{discountSavings} ({discountPercent}{tx('% OFF)')}
             </span>
           )}
         </div>
 
         <span className="text-xs text-muted font-medium">
-          Inclusive of all taxes
+          {tx('Inclusive of all taxes')}
         </span>
       </div>
 
@@ -160,10 +151,10 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
         <div className="space-y-4 pt-2.5">
           <div className="flex items-center justify-between text-xs">
             <span className="font-extrabold uppercase tracking-wider text-forest">
-              SELECT PACK SIZE
+              {tx('SELECT PACK SIZE')}
             </span>
             <span className="font-bold text-gold-text">
-              Selected: {selectedVariant?.variant_name}
+              {tx('Selected:')} {selectedVariant?.variant_name}
             </span>
           </div>
 
@@ -173,7 +164,10 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
               return (
                 <button
                   key={variant.id}
-                  onClick={() => setSelectedVariant(variant)}
+                  onClick={() => {
+                    setSelectedVariant(variant)
+                    setQuantity((current) => Math.min(current, variant.stock_quantity))
+                  }}
                   type="button"
                   className={`py-3 px-3 rounded-[5px] border text-center transition-all duration-200 cursor-pointer relative shadow-xs active:scale-[0.98] ${
                     isSelected
@@ -241,7 +235,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             className="inline-flex h-12 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[5px] border border-line bg-white px-3 text-base font-bold text-forest shadow-xs transition-colors hover:border-leaf/50 hover:bg-tint"
           >
             <Heart className={`h-5 w-5 ${wishlisted ? 'fill-leaf text-gold-text' : ''}`} />
-            {wishlisted ? 'In Wishlist' : 'Add to Wishlist'}
+            {wishlisted ? tx('In Wishlist') : tx('Add to Wishlist')}
           </button>
 
           {/* Add to Cart + Buy Now: a fixed bar above the bottom menu on phones and tablets */}
@@ -261,12 +255,12 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             ) : addedSuccess ? (
               <>
                 <Check className="tick-pop w-4 h-4" />
-                <span>Added to Cart!</span>
+                <span>{tx('Added to Cart!')}</span>
               </>
             ) : (
               <>
                 <ShoppingCart className="w-4 h-4" />
-                <span>Add to Cart</span>
+                <span>{tx('Add to Cart')}</span>
               </>
             )}
           </button>
@@ -283,7 +277,7 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
             ) : (
               <>
                 <Zap className="w-4 h-4 fill-white" />
-                <span>Buy Now</span>
+                <span>{tx('Buy Now')}</span>
               </>
             )}
           </button>
@@ -294,50 +288,38 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
 
       {/* Benefits: 2 x 2 on phones, one row of 4 above that */}
       <ul className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-4 sm:gap-3">
-        {BENEFITS.map(({ icon: Icon, title, text }) => (
-          <li
-            key={text}
-            className="flex min-w-0 items-center gap-2.5 rounded-[5px] border border-line bg-white/60 p-2.5 sm:flex-col sm:gap-1.5 sm:px-1.5 sm:py-3 sm:text-center"
-          >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-leaf">
-              <Icon className="h-4 w-4" />
-            </span>
-            <span className="min-w-0 text-sm leading-tight">
-              <strong className="block text-forest">{title}</strong>
-              <span className="text-muted">{text}</span>
-            </span>
-          </li>
-        ))}
+        {productPage.highlights.map((item, i) => {
+          const Icon = resolveHomeIcon(item.icon, Leaf)
+          return (
+            <li
+              key={i}
+              className="flex min-w-0 items-center gap-2.5 rounded-[5px] border border-line bg-white/60 p-2.5 sm:flex-col sm:gap-1.5 sm:px-1.5 sm:py-3 sm:text-center"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-soft text-leaf">
+                <Icon className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 text-sm leading-tight">
+                <strong className="block text-forest">{item.title}</strong>
+                <span className="text-muted">{item.subtitle}</span>
+              </span>
+            </li>
+          )
+        })}
       </ul>
 
-      {/* ── 3 Trust Highlights below Action Buttons (Exact Reference Image) ── */}
       <div className="grid grid-cols-1 gap-3 border-t border-line pt-4 sm:grid-cols-3 sm:justify-items-center">
-        {/* 1. Free Shipping */}
-        <div className="flex items-center gap-2.5">
-          <Truck className="w-5 h-5 text-gold-text shrink-0" />
-          <div className="text-left leading-tight">
-            <p className="text-xs font-bold text-forest">Free Shipping</p>
-            <p className="text-xs text-muted">{shipping.ordersAbove}</p>
-          </div>
-        </div>
-
-        {/* 2. Secure Packaging */}
-        <div className="flex items-center gap-2.5">
-          <Package className="w-5 h-5 text-gold-text shrink-0" />
-          <div className="text-left leading-tight">
-            <p className="text-xs font-bold text-forest">Secure Packaging</p>
-            <p className="text-xs text-muted">Keep seeds fresh</p>
-          </div>
-        </div>
-
-        {/* 3. Damage Protection */}
-        <div className="flex items-center gap-2.5">
-          <RotateCcw className="w-5 h-5 text-gold-text shrink-0" />
-          <div className="text-left leading-tight">
-            <p className="text-xs font-bold text-forest">Damage Protection</p>
-            <p className="text-xs text-muted">Claim within 48 hours</p>
-          </div>
-        </div>
+        {productPage.promises.map((item, i) => {
+          const Icon = resolveHomeIcon(item.icon, Leaf)
+          return (
+            <div key={i} className="flex items-center gap-2.5">
+              <Icon className="w-5 h-5 text-gold-text shrink-0" />
+              <div className="text-left leading-tight">
+                <p className="text-xs font-bold text-forest">{item.title}</p>
+                <p className="text-xs text-muted">{item.subtitle.replace('{free shipping}', shipping.ordersAbove)}</p>
+              </div>
+            </div>
+          )
+        })}
       </div>
 
     </div>

@@ -1,14 +1,19 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { getGlobalFaqs, getGlobalFaqUsage } from '@/actions/global_faqs'
+import { HomeSectionPreview } from '@/components/admin/HomeSectionPreview'
+import { getHome } from '@/lib/site'
+import { LivePreview } from '@/components/admin/LivePreview'
 import { GlobalFaqsEditor } from '@/components/admin/GlobalFaqsEditor'
 
 export const metadata = {
-  title: 'Global FAQs | SAFA NATURALS Admin',
+  title: 'Global FAQs | Admin Dashboard',
 }
 
 export const dynamic = 'force-dynamic'
 
 export default async function GlobalFaqsPage() {
-  const [{ data: initialFaqs }, usage] = await Promise.all([getGlobalFaqs(), getGlobalFaqUsage()])
+  await requireAdmin()
+  const [{ data: initialFaqs }, usage, home] = await Promise.all([getGlobalFaqs(), getGlobalFaqUsage(), getHome()])
 
   return (
     <div>
@@ -19,9 +24,12 @@ export default async function GlobalFaqsPage() {
         </p>
       </div>
 
-      <div className="bg-white p-6 shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl">
-        <GlobalFaqsEditor initialFaqs={initialFaqs || []} usage={usage} />
-      </div>
+      <LivePreview path="/" anchor="faqs" version={JSON.stringify(initialFaqs)}>
+        <HomeSectionPreview home={home} section="faq" />
+        <div className="bg-white p-4 shadow-sm ring-1 ring-gray-900/5 sm:rounded-xl sm:p-6">
+          <GlobalFaqsEditor initialFaqs={initialFaqs || []} usage={usage} />
+        </div>
+      </LivePreview>
     </div>
   )
 }

@@ -64,7 +64,7 @@ export async function trackOrderShipmentAction(orderId: string): Promise<TrackSh
     const admin = createAdminClient()
     const { data: order } = await admin
       .from('orders')
-      .select('user_id, awb_number, shipping_address')
+      .select('user_id, awb_number')
       .eq('id', orderId)
       .maybeSingle()
 
@@ -72,9 +72,7 @@ export async function trackOrderShipmentAction(orderId: string): Promise<TrackSh
 
     if (!(await isAdminAuthenticated())) {
       const user = await getEffectiveUser()
-      const ownerEmail = String(order.shipping_address?.email || '').trim().toLowerCase()
-      const isOwner =
-        !!user && (order.user_id === user.id || (!!ownerEmail && ownerEmail === user.email.trim().toLowerCase()))
+      const isOwner = !!user && order.user_id === user.id
       if (!isOwner) return { error: 'You do not have access to this shipment.' }
     }
 

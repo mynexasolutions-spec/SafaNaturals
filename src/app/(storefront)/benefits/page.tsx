@@ -1,66 +1,32 @@
-import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { ASSETS } from '@/constants/assets'
-import { getHomeContent } from '@/actions/admin/homeContent'
 import { BenefitsBanner } from '@/components/storefront/BenefitsBanner'
-import { PageBody, PageHeader } from '@/components/storefront/InfoPage'
+import { PageBody, PageHeader, RichText } from '@/components/storefront/InfoPage'
+import { getHome, getSite, getT, pageMetadata } from '@/lib/site'
 
-export const metadata: Metadata = {
-  title: 'Benefits of Edible Seeds',
-  description: 'What pumpkin, chia and sunflower seeds bring to your plate, how to eat them and how much to have.',
-  alternates: { canonical: '/benefits' },
-}
+export const generateMetadata = () => pageMetadata('benefitsPage', '/benefits')
 
-const SEEDS = [
-  {
-    name: 'Pumpkin Seeds',
-    slug: 'pumpkin-seeds',
-    image: ASSETS.categories.pumpkin,
-    colour: 'bg-[#FBEFC8]',
-    nutrients: 'Protein, magnesium, zinc',
-    text: 'Magnesium supports normal muscle function and energy metabolism, and zinc supports the normal working of the immune system.',
-    use: 'Snack on a small handful, or scatter over salads and soups.',
-  },
-  {
-    name: 'Chia Seeds',
-    slug: 'chia-seeds',
-    image: ASSETS.categories.chia,
-    colour: 'bg-[#E3EFDA]',
-    nutrients: 'Fibre, plant omega-3 (ALA), calcium',
-    text: 'Fibre helps keep digestion regular and makes a meal more filling. Calcium is needed to maintain normal bones.',
-    use: 'Soak for 20 to 30 minutes, then add to smoothies, curd or lemonade.',
-  },
-  {
-    name: 'Sunflower Seeds',
-    slug: 'sunflower-seeds',
-    image: ASSETS.categories.sunflower,
-    colour: 'bg-[#F8F1CF]',
-    nutrients: 'Vitamin E, healthy fats, selenium',
-    text: 'Vitamin E and selenium help protect cells from oxidative stress. Most of the fat in these seeds is unsaturated.',
-    use: 'Add to poha, oats and bread dough, or dry roast with a little salt.',
-  },
-]
+const CARD_COLOURS = ['bg-[#FBEFC8]', 'bg-[#E3EFDA]', 'bg-[#F8F1CF]']
 
 export default async function BenefitsPage() {
-  const content = await getHomeContent()
+  const [content, { benefitsPage: page }, tx] = await Promise.all([getHome(), getSite(), getT()])
 
   return (
     <>
-      <PageHeader eyebrow="Health Benefits" title="Small seeds," accent="big benefits" intro="Seeds pack fibre, protein, minerals and good fats into a spoonful. Here is what each one brings to your plate." />
+      <PageHeader content={page} />
       <PageBody>
         <ul data-reveal="each" className="grid gap-5 lg:grid-cols-3">
-          {SEEDS.map((seed) => (
-            <li key={seed.slug} className={`flex flex-col rounded-[1.75rem] p-6 ${seed.colour}`}>
-              <Image src={seed.image} alt={`Bowl of ${seed.name.toLowerCase()}`} width={400} height={345} sizes="240px" className="mx-auto h-auto w-52 drop-shadow-[0_10px_10px_rgba(20,50,10,0.25)]" />
-              <h2 className="mt-5 font-serif text-3xl font-bold text-forest">{seed.name}</h2>
-              <p className="mt-1 font-semibold text-gold-text">Source of: {seed.nutrients}</p>
-              <p className="text-base mt-3 leading-relaxed text-body">{seed.text}</p>
+          {page.seeds.map((seed, i) => (
+            <li key={i} className={`flex flex-col rounded-[1.75rem] p-6 ${CARD_COLOURS[i % CARD_COLOURS.length]}`}>
+              <Image src={seed.image} alt={seed.title} width={400} height={345} sizes="240px" className="mx-auto h-auto w-52 drop-shadow-[0_10px_10px_rgba(20,50,10,0.25)]" />
+              <h2 className="mt-5 font-serif text-3xl font-bold text-forest">{seed.title}</h2>
+              <p className="mt-1 font-semibold text-gold-text">{tx('Source of:')} {seed.nutrients}</p>
+              <p className="text-base mt-3 leading-relaxed text-body">{seed.description}</p>
               <p className="text-base mb-5 mt-3 leading-relaxed text-body">
-                <strong>How to eat:</strong> {seed.use}
+                <strong>{tx('How to eat:')}</strong> {seed.howToEat}
               </p>
-              <Link href={`/product/${seed.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-forest px-6 font-bold text-white hover:bg-forest-soft">
-                Shop {seed.name} 
+              <Link href={seed.buttonLink || '/shop'} className="mt-auto inline-flex min-h-11 items-center gap-2 self-start rounded-full bg-forest px-6 font-bold text-white hover:bg-forest-soft">
+                {seed.buttonText}
               </Link>
             </li>
           ))}
@@ -69,11 +35,8 @@ export default async function BenefitsPage() {
           <BenefitsBanner content={content.benefits} nested />
         </div>
         <section data-reveal="up" className="mx-auto max-w-[65ch] leading-relaxed text-body">
-          <h2 className="font-serif text-2xl font-bold text-forest">How much should I eat?</h2>
-          <p className="mt-2">One to two tablespoons of seeds a day is a common serving. Increase slowly and drink enough water, because seeds are high in fibre.</p>
-          <p className="mt-4">
-            This page is general information and not medical advice. Seeds are a food, not a treatment for any disease. If you have an allergy, are pregnant or take regular medicine, please ask your doctor first.
-          </p>
+          <h2 className="font-serif text-2xl font-bold text-forest">{page.noteTitle}</h2>
+          <RichText text={page.body} />
         </section>
       </PageBody>
     </>

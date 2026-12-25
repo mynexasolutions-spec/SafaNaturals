@@ -12,6 +12,7 @@ import {
   Upload,
 } from 'lucide-react'
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload'
+import { MediaPickerButton } from '@/components/admin/MediaLibrary'
 import { LinkPicker } from '@/app/admin/(dashboard)/hero-slides/_components/LinkPicker'
 import type { HeroLinkOptions } from '@/actions/admin/hero'
 import { HOME_ICON_NAMES } from '@/lib/homeIconNames'
@@ -26,14 +27,23 @@ type Rec = Record<string, unknown>
 const inputClass =
   'w-full px-3 py-2 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf transition-all text-stone-900'
 
-const LONG_TEXT_KEYS = new Set(['paragraph', 'description', 'subtitle', 'desc', 'detail', 'tag', 'successText', 'emptyText'])
+const LONG_TEXT_KEYS = new Set(['paragraph', 'description', 'subtitle', 'desc', 'detail', 'tag', 'successText', 'emptyText', 'seoDescription', 'keywords', 'intro', 'excerpt'])
+/** Several paragraphs or a list with one entry per line */
+const PAGE_TEXT_KEYS = new Set(['body', 'ingredients', 'steps'])
 
 const isRecord = (value: unknown): value is Rec => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 const isImageKey = (key: string) => /^(src|image)$|Image$/.test(key)
 const isLinkKey = (key: string) => /(link|href)$/i.test(key)
 const isIconKey = (key: string) => key === 'icon'
 const iconTitle = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1 $2')
-const isLongText = (key: string, template: string) => LONG_TEXT_KEYS.has(key) || template.length > 90
+const isLongText = (key: string, template: string) => LONG_TEXT_KEYS.has(key) || PAGE_TEXT_KEYS.has(key) || template.length > 90
+
+/** Enough lines to show the whole text, within reason */
+function textRows(key: string, text: string) {
+  const lines = text.split('\n').reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / 65)), 0)
+  if (PAGE_TEXT_KEYS.has(key)) return Math.min(18, Math.max(5, lines + 1))
+  return Math.min(7, Math.max(key === 'tag' ? 2 : 3, lines))
+}
 
 /** A copy of an item template with the text cleared (images keep their default) for the "Add" button. */
 function blankLike(template: unknown, key = ''): unknown {
@@ -200,7 +210,8 @@ function ImageNode({
               </button>
             )}
           </ImageKitUpload>
-          {!isDefault && (
+          <MediaPickerButton onPick={onChange} />
+          {!isDefault && template && (
             <button
               type="button"
               onClick={() => onChange(template)}
@@ -258,7 +269,7 @@ function StringNode({
       <Label text={label} hint={hint} />
       {isLongText(nodeKey, template) ? (
         <textarea
-          rows={Math.min(7, Math.max(nodeKey === 'tag' ? 2 : 3, Math.ceil(Math.max(value.length, template.length) / 80)))}
+          rows={textRows(nodeKey, value)}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           className={`${inputClass} resize-y`}
@@ -291,7 +302,7 @@ function BooleanNode({
 
 function itemSummary(item: unknown) {
   if (!isRecord(item)) return ''
-  for (const key of ['title', 'caption', 'label', 'titleFirst']) {
+  for (const key of ['title', 'heading', 'caption', 'label', 'titleFirst']) {
     if (typeof item[key] === 'string' && item[key]) return item[key] as string
   }
   return ''
@@ -455,7 +466,7 @@ function ListNode({
 
 function ObjectNode({ value, template, onChange, ctx }: { value: Rec; template: Rec; onChange: (next: Rec) => void; ctx: FormCtx }) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
       {Object.keys(template).map((key) => {
         const childTemplate = template[key]
         const wide =
@@ -464,7 +475,7 @@ function ObjectNode({ value, template, onChange, ctx }: { value: Rec; template: 
           (typeof childTemplate === 'string' && (isImageKey(key) || isLongText(key, childTemplate)))
 
         return (
-          <div key={key} className={wide ? 'sm:col-span-2' : ''}>
+          <div key={key} className={wide ? '@lg:col-span-2' : ''}>
             <Node
               nodeKey={key}
               value={value[key]}

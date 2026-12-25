@@ -15,6 +15,7 @@ import {
   UploadCloud,
 } from 'lucide-react'
 import { addReel, deleteReel, moveReel, toggleReel, updateReel } from '@/actions/admin/reels'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { ImageKitVideoUpload } from '@/components/admin/ImageKitVideoUpload'
 import { ReelPreview } from './ReelPreview'
 import { getReelPoster, MAX_CAPTION_LENGTH, MAX_REELS, MAX_VIDEO_MB, type Reel } from '@/lib/reels'
@@ -30,6 +31,10 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
   const [savedId, setSavedId] = useState<string | null>(null)
   const [newVideo, setNewVideo] = useState('')
   const [newCaption, setNewCaption] = useState('')
+
+  const rows: Record<string, unknown>[] = reels.map(({ id, caption, video_url, is_active }) => ({ id, caption, video_url, is_active }))
+  if (newVideo) rows.push({ id: 'preview', caption: newCaption, video_url: newVideo, is_active: true })
+  usePreviewDraft({ rows: { reels: rows } })
 
   const isFull = reels.length >= MAX_REELS
   const activeCount = reels.filter((r) => r.is_active).length
@@ -223,7 +228,7 @@ export function ReelsManager({ initialReels }: { initialReels: Reel[] }) {
           <p className="text-sm text-stone-500 mt-1">Upload your first video above. The reels section stays hidden on the homepage until one is live.</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 @3xl:grid-cols-2 gap-5">
           {reels.map((reel, index) => (
             <div
               key={reel.id}

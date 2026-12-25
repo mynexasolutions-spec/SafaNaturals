@@ -1,6 +1,6 @@
 'use client'
 
-import { FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
+import { FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
 
 export const WISHLIST_STORAGE_KEY = 'hs_agro_wishlist'
 

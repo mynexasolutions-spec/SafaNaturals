@@ -1,3 +1,4 @@
+import { getT } from '@/lib/site'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NO_INDEX } from '@/lib/seo'
 import { CornerAccentImage } from '@/components/storefront/CornerAccents'
@@ -19,6 +20,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function CheckoutPage() {
+  const tx = await getT()
   const user = await getEffectiveUser()
 
   // Get Cart & Shipping Configuration in parallel
@@ -76,14 +78,14 @@ export default async function CheckoutPage() {
         {/* Breadcrumb Navigation */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-muted mb-6 sm:mb-8">
           <Link href="/" className="hover:text-gold-text transition-colors">
-            Home
+            {tx('Home')}
           </Link>
           <span className="text-on-dark-muted">/</span>
           <Link href="/cart" className="hover:text-gold-text transition-colors">
-            Cart
+            {tx('Cart')}
           </Link>
           <span className="text-on-dark-muted">/</span>
-          <span className="text-forest font-bold">Secure Checkout</span>
+          <span className="text-forest font-bold">{tx('Secure Checkout')}</span>
         </nav>
 
         {/* ── Modern Hero Header (Home Page Typography & Style) ── */}
@@ -91,17 +93,17 @@ export default async function CheckoutPage() {
           {/* Top Pill Badge */}
           <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-leaf-soft border border-leaf-line text-forest-soft text-xs font-semibold tracking-wider uppercase shadow-2xs">
             <ShieldCheck className="w-3.5 h-3.5 text-forest-soft" />
-            <span>100% PURE &amp; SECURE CHECKOUT</span>
+            <span>{tx('100% PURE & SECURE CHECKOUT')}</span>
           </div>
 
           {/* Heading */}
           <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-forest">
-            Complete Your Order
+            {tx('Complete Your Order')}
           </h1>
 
           {/* Subheading */}
           <p className="text-base text-muted max-w-xl mx-auto leading-relaxed">
-            Fast doorstep delivery across India. Pay with Cash on Delivery (COD) or Instant UPI / Cards.
+            {tx('Fast doorstep delivery across India. Pay with Cash on Delivery (COD).')}
           </p>
         </div>
 

@@ -35,7 +35,7 @@ function summarise(product: ProductWithCategory) {
   const prices = variants.map((v) => Number(v.price) || 0)
   const stocks = variants.map((v) => Number(v.stock_quantity) || 0)
   const totalStock = stocks.reduce((a, b) => a + b, 0)
-  // Sold-out variants switch themselves off, so judge stock from every variant, not only the active ones
+  // Judged from every variant, not only the active ones
   const stockState: 'out' | 'low' | 'in' =
     variants.length === 0 || totalStock <= 0 ? 'out' : Math.min(...stocks) <= LOW_STOCK_LIMIT ? 'low' : 'in'
 

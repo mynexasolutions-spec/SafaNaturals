@@ -6,6 +6,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { Save, Image as ImageIcon, Loader2, X } from 'lucide-react'
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import type { Category } from '@/types/database'
 
 interface CategoryFormProps {
@@ -17,15 +18,49 @@ export default function CategoryForm({ category }: CategoryFormProps) {
   const action = isEditing ? updateCategory : createCategory
 
   const [imageUrl, setImageUrl] = useState<string | null>(category?.image_url || null)
-  const [isUploading, setIsUploading] = useState(false)
 
   const [state, formAction, pending] = useActionState<ActionResult, FormData>(
     action,
     {}
   )
 
+  // What is in the form right now: feeds the preview, and refills the form when saving fails
+  const [fields, setFields] = useState({
+    name: category?.name ?? '',
+    description: category?.description ?? '',
+    badge_text: category?.badge_text ?? '',
+    display_order: String(category?.display_order ?? 0),
+    is_active: category?.is_active ?? true,
+  })
+  const readFields = (event: React.FormEvent<HTMLFormElement>) => {
+    const data = new FormData(event.currentTarget)
+    const text = (key: string) => String(data.get(key) ?? '')
+    setFields({
+      name: text('name'),
+      description: text('description'),
+      badge_text: text('badge_text'),
+      display_order: text('display_order'),
+      is_active: data.get('is_active') === 'on',
+    })
+  }
+
+  usePreviewDraft({
+    rows: {
+      categories: [
+        {
+          ...fields,
+          id: category?.id ?? 'preview',
+          slug: category?.slug ?? 'preview',
+          name: fields.name || 'New category',
+          image_url: imageUrl,
+          display_order: Number(fields.display_order) || 0,
+        },
+      ],
+    },
+  })
+
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onChange={readFields} className="space-y-6">
       {/* Hidden ID for edit */}
       {isEditing && <input type="hidden" name="id" value={category.id} />}
 
@@ -51,12 +86,12 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             type="text"
             required
             maxLength={100}
-            defaultValue={category?.name || ''}
+            defaultValue={fields.name}
             placeholder="e.g. Pumpkin Seeds"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
           <p className="text-xs text-stone-400 mt-1.5">
-            A URL-friendly slug will be auto-generated from the name.
+            The page address is made from the name once and stays the same when you rename it.
           </p>
         </div>
 
@@ -73,7 +108,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             name="description"
             rows={3}
             maxLength={1000}
-            defaultValue={category?.description || ''}
+            defaultValue={fields.description}
             placeholder="Optional description for this category"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200 resize-none"
           />
@@ -92,13 +127,31 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             name="badge_text"
             type="text"
             maxLength={24}
-            defaultValue={category?.badge_text || ''}
+            defaultValue={fields.badge_text}
             placeholder="e.g. 100% Pure, Royal Recipes, New"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
           <p className="mt-1.5 text-xs text-stone-500">
             Small label shown next to the category name in the website menu. Leave empty for no tag.
           </p>
+        </div>
+
+        {/* Position */}
+        <div>
+          <label htmlFor="category-order" className="block text-sm font-medium text-stone-700 mb-1.5">
+            Position
+          </label>
+          <input
+            id="category-order"
+            name="display_order"
+            type="number"
+            min={0}
+            max={999}
+            step={1}
+            defaultValue={fields.display_order}
+            className="w-32 px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
+          />
+          <p className="mt-1.5 text-xs text-stone-500">Smaller numbers are shown first on the website.</p>
         </div>
 
         {/* Category Image */}
@@ -157,7 +210,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
             id="category-active"
             name="is_active"
             type="checkbox"
-            defaultChecked={category?.is_active ?? true}
+            defaultChecked={fields.is_active}
             className="w-4 h-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
           />
           <label

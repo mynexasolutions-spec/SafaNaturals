@@ -3,10 +3,17 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { revalidatePath } from 'next/cache'
+import { returnStock, takeStock, type StockLine } from '@/lib/stock'
 import { cancelIthinkShipment, isIthinkConfigured } from '@/lib/ithink'
 
 const ORDER_STATUSES = ['pending', 'processing', 'shipped', 'delivered', 'cancelled']
 const PAYMENT_STATUSES = ['pending', 'paid', 'failed', 'refunded']
+
+const isCodMethod = (method?: string | null) => /cash on delivery/i.test(method || '')
+
+/** Stock is taken when a COD order is placed, or when an online order is paid. */
+const tookStock = (order: { payment_method: string | null; payment_status: string }) =>
+  isCodMethod(order.payment_method) || order.payment_status === 'paid' || order.payment_status === 'refunded'
 
 function revalidateOrderConsumers(orderId: string) {
   revalidatePath('/admin/orders')
@@ -24,7 +31,10 @@ function isMissingColumnError(error: { code?: string; message?: string } | null)
   )
 }
 
-export async function updateOrderStatus(orderId: string, status: string) {
+export async function updateOrderStatus(
+  orderId: string,
+  status: string
+): Promise<{ success: boolean; error?: string; warning?: string }> {
   if (!(await isAdminAuthenticated())) {
     return { success: false, error: UNAUTHORIZED_ERROR }
   }
@@ -38,7 +48,7 @@ export async function updateOrderStatus(orderId: string, status: string) {
 
   const { data: current } = await adminClient
     .from('orders')
-    .select('*')
+    .select('*, order_items (variant_id, quantity)')
     .eq('id', orderId)
     .maybeSingle()
 
@@ -89,26 +99,39 @@ export async function updateOrderStatus(orderId: string, status: string) {
     updateData.cancelled_at = null
   }
 
-  let { error } = await adminClient
-    .from('orders')
-    .update(updateData)
-    .eq('id', orderId)
+  // A cancelled order gives its packs back, and takes them again when it is reopened
+  const lines: StockLine[] = current.order_items || []
+  const holdsStock = tookStock(current)
+  const cancelling = status === 'cancelled' && current.order_status !== 'cancelled'
+  const reopening = status !== 'cancelled' && current.order_status === 'cancelled'
 
-  if (isMissingColumnError(error)) {
-    const retry = await adminClient
-      .from('orders')
-      .update({ order_status: status, updated_at: now })
-      .eq('id', orderId)
-    error = retry.error
+  if (reopening && holdsStock && !(await takeStock(adminClient, lines))) {
+    return { success: false, error: 'There is not enough stock to reopen this order. Add stock first.' }
   }
+
+  // Only if the status is still the one we read, so two clicks can never move the stock twice
+  const save = (data: Record<string, unknown>) =>
+    adminClient.from('orders').update(data).eq('id', orderId).eq('order_status', current.order_status).select('id')
+
+  let { data: saved, error } = await save(updateData)
+  if (isMissingColumnError(error)) ({ data: saved, error } = await save({ order_status: status, updated_at: now }))
+
+  if ((error || !saved?.length) && reopening && holdsStock) await returnStock(adminClient, lines)
 
   if (error) {
     console.error('Failed to update order status:', error)
     return { success: false, error: error.message }
   }
 
+  if (!saved?.length) return { success: false, error: 'This order was just changed somewhere else. Please refresh the page.' }
+
+  const failed = cancelling && holdsStock ? (await returnStock(adminClient, lines)).failed : 0
+
   revalidateOrderConsumers(orderId)
-  return { success: true }
+  return {
+    success: true,
+    ...(failed ? { warning: `The status was saved, but ${failed} pack(s) could not be added back to stock. Please adjust the stock by hand.` } : {}),
+  }
 }
 
 export async function updatePaymentStatus(orderId: string, status: string) {
@@ -168,8 +191,6 @@ export async function updatePaymentStatus(orderId: string, status: string) {
 
 // ─────────────────────────── Delete an order ───────────────────────────
 
-const isCodMethod = (method?: string | null) => /cash on delivery/i.test(method || '')
-
 type DeletableOrder = {
   id: string
   order_number: string
@@ -193,10 +214,8 @@ async function loadDeletableOrder(admin: ReturnType<typeof createAdminClient>, o
 }
 
 function describeDeletion(order: DeletableOrder) {
-  // Stock is taken when a COD order is placed, or when an online order is paid.
-  // (Cancelling does not give it back, so a cancelled order's stock is still "out".)
-  const stockDeducted =
-    isCodMethod(order.payment_method) || order.payment_status === 'paid' || order.payment_status === 'refunded'
+  // Cancelling already gave the packs back
+  const stockDeducted = order.order_status !== 'cancelled' && tookStock(order)
 
   const hasActiveShipment =
     !!order.awb_number && order.shipment_status === 'created' && order.order_status !== 'cancelled'
@@ -232,27 +251,6 @@ export async function getOrderDeleteInfo(
   return { success: true, info: describeDeletion(order) }
 }
 
-async function giveStockBack(admin: ReturnType<typeof createAdminClient>, variantId: string, quantity: number) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const { data: variant } = await admin
-      .from('product_variants')
-      .select('stock_quantity')
-      .eq('id', variantId)
-      .maybeSingle()
-    if (!variant) return false // the variant itself no longer exists
-
-    const current = Number(variant.stock_quantity) || 0
-    const { data: updated } = await admin
-      .from('product_variants')
-      .update({ stock_quantity: current + quantity, ...(current <= 0 ? { is_active: true } : {}) })
-      .eq('id', variantId)
-      .eq('stock_quantity', variant.stock_quantity) // only if nobody changed it meanwhile
-      .select('id')
-    if (updated && updated.length > 0) return true
-  }
-  return false
-}
-
 /** Permanently deletes an order and its items. Optionally puts the sold packs back into stock. */
 export async function deleteOrder(
   orderId: string,
@@ -267,23 +265,17 @@ export async function deleteOrder(
   const info = describeDeletion(order)
   if (info.blockedReason) return { success: false, error: info.blockedReason }
 
-  const { error } = await admin.from('orders').delete().eq('id', orderId)
+  // Only if the status is still the one we read: cancelling in another tab may have returned the stock already
+  const { data: deleted, error } = await admin.from('orders').delete().eq('id', orderId).eq('order_status', order.order_status).select('id')
   if (error) {
     console.error('Failed to delete order:', error)
     return { success: false, error: error.message }
   }
 
-  let restoredUnits = 0
-  let failedUnits = 0
-  if (restoreStock && info.stockDeducted) {
-    for (const item of order.order_items || []) {
-      if (!item.variant_id) continue
-      const quantity = Number(item.quantity) || 0
-      if (quantity < 1) continue
-      if (await giveStockBack(admin, item.variant_id, quantity)) restoredUnits += quantity
-      else failedUnits += quantity
-    }
-  }
+  if (!deleted.length) return { success: false, error: 'This order was just changed somewhere else. Please refresh the page.' }
+
+  const { returned: restoredUnits, failed: failedUnits } =
+    restoreStock && info.stockDeducted ? await returnStock(admin, order.order_items || []) : { returned: 0, failed: 0 }
 
   revalidateOrderConsumers(orderId)
   revalidatePath('/admin')

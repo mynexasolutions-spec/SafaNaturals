@@ -2,6 +2,7 @@ import { getHeroSlides, getHeroConfig } from '@/actions/admin/hero'
 import { HeroBackgroundSlider, HeroSlideItem, GlobalHeroText } from '@/components/storefront/HeroBackgroundSlider'
 import { getMobileSlideUrl } from '@/lib/imageUtils'
 import { DEFAULT_BANNER_VISIBILITY } from '@/lib/heroBanner'
+import { withDraftRows } from '@/lib/preview'
 import { ASSETS } from '@/constants/assets'
 
 export const dynamic = 'force-dynamic'
@@ -66,7 +67,7 @@ export async function HeroSection() {
     globalText = heroConfig.global_text
 
     if (slides && slides.length > 0) {
-      const filtered = slides.filter((s: any) => s.is_active)
+      const filtered = (await withDraftRows<any>('hero_slides', slides)).filter((s) => s.is_active)
       if (filtered.length > 0) {
         activeSlides = filtered.map((s: any) => ({
           ...s,

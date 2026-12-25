@@ -13,7 +13,6 @@ import {
   Star,
   type LucideIcon,
 } from 'lucide-react'
-import type { HomeSectionKey } from '@/lib/homeContent'
 
 /** Friendly names for the fields the admin form generates from the content defaults. */
 const LABELS: Record<string, string> = {
@@ -61,14 +60,62 @@ const LABELS: Record<string, string> = {
   placeholder: 'Email box placeholder',
   successText: 'Message after subscribing',
   privacy: 'Privacy note',
+  heading: 'Heading',
+  body: 'Text',
+  siteName: 'Brand name',
+  logoImage: 'Logo for light backgrounds',
+  logoOnDarkImage: 'Logo for dark backgrounds (footer)',
+  iconImage: 'Small round icon',
+  pinCode: 'PIN code',
+  workingHours: 'Working hours',
+  instagramLink: 'Instagram page',
+  facebookLink: 'Facebook page',
+  youtubeLink: 'YouTube channel',
+  linksTitle: 'Heading of the first list',
+  supportTitle: 'Heading of the contact details',
+  policiesTitle: 'Heading of the policies list',
+  copyright: 'Copyright line (after the year and brand name)',
+  stepsTitleFirst: 'Steps heading (first part)',
+  stepsTitleHighlight: 'Steps heading (highlighted part)',
+  nutrients: 'Main nutrients',
+  howToEat: 'How to eat it',
+  noteTitle: 'Heading of the note',
+  seoTitle: 'Google title',
+  seoDescription: 'Google description',
+  homeTitle: 'Home page: Google title',
+  homeDescription: 'Home page: Google description',
+  shareTitle: 'Title when the site is shared (WhatsApp, Facebook…)',
+  shareDescription: 'Text when the site is shared',
+  name: 'Name',
+  time: 'Time needed',
+  serves: 'Serves',
+  intro: 'Short introduction',
+  ingredients: 'Ingredients',
+  steps: 'Method',
+  excerpt: 'Short summary (shown on the blog page)',
+  read_time: 'Reading time',
+  is_active: 'Show on the website',
 }
 
 const SECTION_LABELS: Record<string, string> = {
+  'footer.paragraph': 'Text under the logo',
+  'benefitsPage.body': 'Text under the seeds',
+  'benefitsPage.title': 'Seed name',
+  'policyHelp.contactText': 'Link to the contact page',
 }
 
 const HINTS: Record<string, string> = {
   titleHighlight: 'This part of the heading is shown in the highlight colour.',
   whatsappNumber: 'Digits only, e.g. 917000434523',
+  body: 'An empty line starts a new paragraph. Start a line with "- " for a bullet point.',
+  ingredients: 'One ingredient per line.',
+  steps: 'One step per line.',
+  seoTitle: 'Shown in Google results and the browser tab. Best under 60 characters.',
+  seoDescription: 'Shown under the title in Google results. Best under 160 characters.',
+  keywords: 'Separate with commas.',
+  instagramLink: 'Leave empty to hide the icon. The same goes for Facebook and YouTube.',
+  'shippingPolicy.body': 'An empty line starts a new paragraph, "- " starts a bullet point. {shipping charges} is replaced with the charges from Delivery Settings.',
+  'productPage.subtitle': '{free shipping} is replaced with the free shipping limit from Delivery Settings.',
 }
 
 const IMAGE_HINTS: Record<string, string> = {
@@ -77,6 +124,11 @@ const IMAGE_HINTS: Record<string, string> = {
   'routine.image': 'Square photo (1:1), about 1000×1000px. The sides are cut at an angle, so keep the food in the centre.',
   'accents.leavesImage': 'Use an image WITHOUT background (transparent PNG or WebP). Shown in the corners across the website.',
   'accents.seedsImage': 'Use an image WITHOUT background (transparent PNG or WebP). Shown on the right of the newsletter bar.',
+  'brand.logoImage': 'Wide logo without background (transparent PNG), about 960px wide.',
+  'brand.logoOnDarkImage': 'The same logo in light colours, for the dark green footer.',
+  'brand.iconImage': 'Square, without background. Also used where a product has no photo.',
+  'recipes.image': 'Square photo (1:1), about 1000×1000px.',
+  'blog_posts.image': 'Landscape photo (3:2), at least 1200px wide.',
 }
 
 export type ImagePreview = { ratio: string; cover: boolean; width: string }
@@ -88,6 +140,11 @@ const IMAGE_PREVIEWS: Record<string, ImagePreview> = {
   'routine.image': { ratio: '1 / 1', cover: true, width: 'w-28 sm:w-36' },
   'accents.leavesImage': { ratio: '1 / 1', cover: false, width: 'w-28 sm:w-36' },
   'accents.seedsImage': { ratio: '1 / 1', cover: false, width: 'w-28 sm:w-36' },
+  'brand.logoImage': { ratio: '4 / 1', cover: false, width: 'w-44' },
+  'brand.logoOnDarkImage': { ratio: '4 / 1', cover: false, width: 'w-44 bg-forest' },
+  'brand.iconImage': { ratio: '1 / 1', cover: false, width: 'w-24' },
+  'recipes.image': { ratio: '1 / 1', cover: true, width: 'w-28 sm:w-36' },
+  'blog_posts.image': { ratio: '3 / 2', cover: true, width: 'w-36 sm:w-44' },
 }
 
 const DEFAULT_IMAGE_PREVIEW: ImagePreview = { ratio: '8 / 5', cover: false, width: 'w-32' }
@@ -111,16 +168,27 @@ export const ARRAY_RULES: Record<string, { item: string; fixed?: boolean; max?: 
   items: { item: 'Benefit', fixed: true },
   tiles: { item: 'Photo' },
   trustBadges: { item: 'Badge' },
+  menu: { item: 'Menu link', max: 8 },
+  links: { item: 'Link' },
+  policyLinks: { item: 'Policy link' },
+  steps: { item: 'Step' },
+  seeds: { item: 'Seed' },
+  highlights: { item: 'Highlight', fixed: true },
+  promises: { item: 'Promise', fixed: true },
+  policySections: { item: 'Section' },
+  sections: { item: 'Section' },
 }
 
 export type SectionTab = {
-  key: HomeSectionKey | 'hero'
+  key: string
   label: string
   description: string
   Icon: LucideIcon
   /** Where the content that is NOT edited here lives (products, reels, FAQs…). */
   note?: { text: string; href: string; linkText: string }
-  /** Anchor on the home page so "View on website" jumps to the section. */
+  /** Website page this section is on (the home page if empty), used by the live preview and "View on website" */
+  path?: string
+  /** Element on that page to scroll to */
   anchor?: string
 }
 
@@ -203,6 +271,7 @@ export const SECTION_TABS: SectionTab[] = [
     label: 'Newsletter',
     description: 'Newsletter sign-up banner at the bottom.',
     Icon: Mail,
+    anchor: 'newsletter',
   },
   {
     key: 'accents',

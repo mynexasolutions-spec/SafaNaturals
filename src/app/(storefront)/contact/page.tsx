@@ -1,33 +1,32 @@
-import type { Metadata } from 'next'
 import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import { ContactForm } from '@/components/storefront/ContactForm'
 import { PageBody, PageHeader } from '@/components/storefront/InfoPage'
 import { SocialIcon } from '@/components/storefront/SocialIcon'
-import { CONTACT, CONTACT_ADDRESS, SOCIAL_LINKS } from '@/lib/seo'
+import { getSite, getT, pageMetadata } from '@/lib/site'
+import { contactAddress, socialLinks, telLink } from '@/lib/siteContent'
 
-export const metadata: Metadata = {
-  title: 'Contact Us',
-  description: 'Questions about our seeds, your order or bulk buying? Call, WhatsApp or email SAFA NATURALS.',
-  alternates: { canonical: '/contact' },
-}
+export const generateMetadata = () => pageMetadata('contactPage', '/contact')
 
-const CHANNELS = [
-  { Icon: Phone, title: 'Call us', text: CONTACT.phone, href: `tel:${CONTACT.phone.replace(/\s/g, '')}` },
-  { Icon: MessageCircle, title: 'WhatsApp', text: 'Chat with our team', href: `https://wa.me/${CONTACT.whatsapp}` },
-  { Icon: Mail, title: 'Email', text: CONTACT.email, href: `mailto:${CONTACT.email}` },
-  { Icon: MapPin, title: 'Address', text: CONTACT_ADDRESS, href: `https://maps.google.com/?q=${encodeURIComponent(CONTACT_ADDRESS)}` },
-  { Icon: Clock, title: 'Working hours', text: 'Monday to Saturday, 9 AM to 7 PM', href: null },
-]
+export default async function ContactPage() {
+  const [{ contact, contactPage }, tx] = await Promise.all([getSite(), getT()])
+  const address = contactAddress(contact)
+  const social = socialLinks(contact)
+  const channels = [
+    { Icon: Phone, title: tx('Call us'), text: contact.phone, href: telLink(contact.phone) },
+    { Icon: MessageCircle, title: tx('WhatsApp'), text: tx('Chat with our team'), href: `https://wa.me/${contact.whatsappNumber}` },
+    { Icon: Mail, title: tx('Email'), text: contact.email, href: `mailto:${contact.email}` },
+    { Icon: MapPin, title: tx('Address'), text: address, href: `https://maps.google.com/?q=${encodeURIComponent(address)}` },
+    { Icon: Clock, title: tx('Working hours'), text: contact.workingHours, href: null },
+  ]
 
-export default function ContactPage() {
   return (
     <>
-      <PageHeader eyebrow="We’re here to help" title="Get in" accent="touch" intro="Ask us about our seeds, your order or bulk buying." />
+      <PageHeader content={contactPage} />
       <PageBody>
         <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr] lg:gap-12">
           <div>
             <ul data-reveal="each" className="space-y-3">
-              {CHANNELS.map(({ Icon, title, text, href }) => {
+              {channels.map(({ Icon, title, text, href }) => {
                 const body = (
                   <>
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gold-soft text-gold-text">
@@ -53,11 +52,11 @@ export default function ContactPage() {
                 )
               })}
             </ul>
-            {SOCIAL_LINKS.length > 0 && (
+            {social.length > 0 && (
               <div className="mt-5 flex gap-3">
-                {SOCIAL_LINKS.map((social) => (
-                  <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.name} className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-white hover:bg-forest-soft">
-                    <SocialIcon name={social.name} />
+                {social.map((link) => (
+                  <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.name} className="flex h-11 w-11 items-center justify-center rounded-full bg-forest text-white hover:bg-forest-soft">
+                    <SocialIcon name={link.name} />
                   </a>
                 ))}
               </div>

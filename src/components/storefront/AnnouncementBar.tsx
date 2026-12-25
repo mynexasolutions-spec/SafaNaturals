@@ -1,6 +1,7 @@
 import { Leaf, ShieldCheck, Truck } from 'lucide-react'
 import { getShippingConfig } from '@/actions/shipping'
 import { shippingCopy } from '@/lib/shippingText'
+import { withDraftRows } from '@/lib/preview'
 import { getAnnouncement } from '@/actions/admin/announcements'
 import { AnnouncementMobileSlider } from './AnnouncementMobileSlider'
 
@@ -12,7 +13,8 @@ interface AnnouncementRecord {
 }
 
 export async function AnnouncementBar() {
-  const [announcement, shipping] = await Promise.all([getAnnouncement() as Promise<AnnouncementRecord | null>, getShippingConfig()])
+  const [saved, shipping] = await Promise.all([getAnnouncement() as Promise<AnnouncementRecord | null>, getShippingConfig()])
+  const [announcement] = await withDraftRows<AnnouncementRecord>('announcements', saved ? [saved] : [])
 
   // Switched off in Admin > Announcements
   if (announcement && (!announcement.is_active || !announcement.message)) return null

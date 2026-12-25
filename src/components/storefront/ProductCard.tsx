@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -12,9 +13,10 @@ import type { CardProduct } from '@/lib/productCard'
 
 /** The one product card for the whole storefront. */
 export function ProductCard({ product }: { product: CardProduct }) {
+  const tx = useT()
   const router = useRouter()
   const { refreshCart } = useCart()
-  const [variantIndex, setVariantIndex] = useState(0)
+  const [variantIndex, setVariantIndex] = useState(() => Math.max(0, product.variants.findIndex((v) => (v.stock ?? 1) > 0)))
   const [status, setStatus] = useState<'idle' | 'adding' | 'added' | 'buying'>('idle')
   const [error, setError] = useState('')
   const [wishlisted, setWishlisted] = useState(false)
@@ -146,7 +148,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
             {discount > 0 && (
               <>
                 <span className="text-sm text-muted line-through">₹{variant.originalPrice}</span>
-                <span className="whitespace-nowrap text-xs font-bold text-leaf sm:ml-auto">{discount}% OFF</span>
+                <span className="whitespace-nowrap text-xs font-bold text-leaf sm:ml-auto">{discount}{tx('% OFF')}</span>
               </>
             )}
           </div>
@@ -157,7 +159,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
             <Star className="h-4 w-4 fill-gold text-gold" />
             <strong>{product.rating.toFixed(1)}</strong>
             <span>
-              ({product.reviewCount} {product.reviewCount === 1 ? 'Review' : 'Reviews'})
+              ({product.reviewCount} {product.reviewCount === 1 ? tx('Review') : tx('Reviews')})
             </span>
           </p>
         )}
@@ -182,7 +184,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
             className="flex h-11 min-w-0 flex-1 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-forest px-2 text-sm font-bold text-white transition-colors hover:bg-forest-soft disabled:cursor-default disabled:opacity-60"
           >
             {status === 'buying' && <Loader2 className="h-4 w-4 animate-spin" />}
-            {soldOut ? 'Sold Out' : 'Buy Now'}
+            {soldOut ? tx('Sold Out') : tx('Buy Now')}
           </button>
         </div>
         <span className="sr-only" role="status">

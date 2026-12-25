@@ -33,8 +33,8 @@ import { useCart } from '@/contexts/CartContext'
 import { resolveShopCategories, type ShopCategoryInput } from '@/lib/shopCategories'
 import { useShippingConfig } from '@/contexts/ShippingConfigContext'
 import { shippingCopy } from '@/lib/shippingText'
-import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '@/constants/fallbackProducts'
-import { ASSETS } from '@/constants/assets'
+import { FALLBACK_CATEGORIES, FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
+import { useSite, useT } from '@/contexts/SiteContext'
 import { CountPop } from './CountPop'
 import { getWishlistCount } from '@/lib/wishlist'
 
@@ -82,16 +82,6 @@ function searchCatalogInstantly(rawQuery: string) {
   }).slice(0, 6)
 }
 
-const NAV_LINKS = [
-  { name: 'Home', href: '/' },
-  { name: 'Shop', href: '/shop' },
-  { name: 'About', href: '/about' },
-  { name: 'Benefits', href: '/benefits' },
-  { name: 'Recipes', href: '/recipes' },
-  { name: 'Blog', href: '/blog' },
-  { name: 'Contact', href: '/contact' },
-]
-
 export function Navbar({
   isLoggedIn = false,
   user = null,
@@ -101,9 +91,11 @@ export function Navbar({
   user?: { name: string; email: string; role?: string } | null
   categories?: ShopCategoryInput[]
 }) {
+  const tx = useT()
   const resolvedShopCategories = resolveShopCategories(categories.length > 0 ? categories : FALLBACK_CATEGORIES)
 
   const { itemCount } = useCart()
+  const { brand, header } = useSite()
   const shipping = shippingCopy(useShippingConfig())
   const pathname = usePathname()
   const router = useRouter()
@@ -272,27 +264,27 @@ export function Navbar({
             <Menu className="h-7 w-7" />
           </button>
 
-          <Link href="/" onClick={handleHomeClick} aria-label="SAFA NATURALS home" className="-translate-x-3 lg:-translate-x-[var(--logo-shift)]">
-            <Image src={ASSETS.logoDark} alt="SAFA NATURALS" width={960} height={234} sizes="(max-width: 1024px) 230px, 20vw" priority className="h-auto w-[min(calc(100vw-11.5rem),230px)] lg:w-[clamp(165px,17.5vw,380px)]" />
+          <Link href="/" onClick={handleHomeClick} aria-label={`${brand.siteName} home`} className="-translate-x-3 lg:-translate-x-[var(--logo-shift)]">
+            <Image src={brand.logoImage} alt={brand.siteName} width={960} height={234} sizes="(max-width: 1024px) 230px, 20vw" priority className="h-auto w-[min(calc(100vw-11.5rem),230px)] lg:w-[clamp(165px,17.5vw,380px)]" />
           </Link>
 
           <ul className="hidden items-center justify-center gap-1 lg:flex xl:gap-2">
-            {NAV_LINKS.map((link) => {
+            {header.menu.map((link) => {
               const active = link.href === '/' ? pathname === '/' : pathname?.startsWith(link.href)
               const className = `inline-flex min-h-11 items-center rounded-full px-3 text-[clamp(0.95rem,0.9rem+0.2vw,1.125rem)] font-semibold transition-colors xl:px-[clamp(1rem,1.3vw,1.75rem)] ${
                 active ? 'bg-gold text-forest' : 'text-forest hover:text-gold-text'
               }`
               if (link.href !== '/shop') {
                 return (
-                  <li key={link.name}>
+                  <li key={`${link.href}-${link.label}`}>
                     <Link href={link.href} onClick={link.href === '/' ? handleHomeClick : undefined} aria-current={active ? 'page' : undefined} className={className}>
-                      {link.name}
+                      {link.label}
                     </Link>
                   </li>
                 )
               }
               return (
-                <li key={link.name} className="relative" onMouseEnter={() => setCategoriesDropdownOpen(true)} onMouseLeave={() => setCategoriesDropdownOpen(false)}
+                <li key={`${link.href}-${link.label}`} className="relative" onMouseEnter={() => setCategoriesDropdownOpen(true)} onMouseLeave={() => setCategoriesDropdownOpen(false)}
                   onFocus={() => setCategoriesDropdownOpen(true)}
                   onBlur={(e) => {
                     if (!e.currentTarget.contains(e.relatedTarget)) setCategoriesDropdownOpen(false)
@@ -300,7 +292,7 @@ export function Navbar({
                 >
                   <div ref={dropdownRef}>
                     <Link href="/shop" aria-current={active ? 'page' : undefined} className={className}>
-                      Shop
+                      {tx('Shop')}
                     </Link>
                     {categoriesDropdownOpen && (
                       <div className="absolute left-0 top-full z-50 pt-2">
@@ -323,7 +315,7 @@ export function Navbar({
                               onClick={() => setCategoriesDropdownOpen(false)}
                               className="mt-1 flex items-center justify-center gap-2 rounded-xl bg-forest p-3 text-sm font-bold text-white hover:bg-forest-soft"
                             >
-                              View all products
+                              {tx('View all products')}
                             </Link>
                           </li>
                         </ul>
@@ -397,7 +389,7 @@ export function Navbar({
                   autoComplete="off"
                   value={desktopSearchQuery}
                   onChange={(e) => handleSearchChange(e.target.value)}
-                  placeholder="Search pumpkin, chia, sunflower..."
+                  placeholder={tx('Search pumpkin, chia, sunflower...')}
                   className="w-full pl-9 pr-9 py-2.5 rounded-[5px] bg-white border border-line text-base text-forest placeholder-muted focus:outline-none focus:ring-2 focus:ring-leaf/25"
                 />
                 {isSearching ? (
@@ -418,7 +410,7 @@ export function Navbar({
                 onClick={() => setMobileSearchOpen(false)}
                 className="p-2 text-forest hover:text-gold-text text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
-                Cancel
+                {tx('Cancel')}
               </button>
             </div>
 
@@ -427,7 +419,7 @@ export function Navbar({
               <div className="mt-3 bg-white rounded-[5px] text-forest overflow-hidden shadow-xl border border-line max-h-72 overflow-y-auto">
                 {searchResults.length === 0 && !isSearching ? (
                   <div className="p-4 text-center text-xs text-muted">
-                    No products found for &ldquo;<strong>{desktopSearchQuery}</strong>&rdquo;
+                    {tx('No products found for “')}<strong>{desktopSearchQuery}</strong>&rdquo;
                   </div>
                 ) : (
                   <div className="divide-y divide-line">
@@ -456,7 +448,7 @@ export function Navbar({
                           </h4>
                           {item.price && (
                             <p className="text-xs font-bold text-forest-soft">
-                              From ₹{item.price}
+                              {tx('From ₹')}{item.price}
                             </p>
                           )}
                         </div>
@@ -488,9 +480,9 @@ export function Navbar({
             <div className="relative shrink-0 border-b border-line bg-gradient-to-b from-white to-page px-5 pb-4 pt-5">
               <div className="flex items-center justify-between">
                 <Link href="/" onClick={() => setMobileMenuOpen(false)} className="flex flex-col">
-                  <Image src={ASSETS.logoDark} alt="SAFA NATURALS" width={960} height={234} sizes="190px" className="h-auto w-[190px]" />
+                  <Image src={brand.logoImage} alt={brand.siteName} width={960} height={234} sizes="190px" className="h-auto w-[190px]" />
                   <span className="mt-2 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                    Premium Edible Seeds
+                    {tx('Premium Edible Seeds')}
                   </span>
                 </Link>
                 <button
@@ -512,12 +504,12 @@ export function Navbar({
                         {(user.name?.trim() ? user.name.trim().split(' ')[0] : 'U').charAt(0).toUpperCase()}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-bold text-forest">{user.name || 'Customer'}</p>
+                        <p className="truncate text-sm font-bold text-forest">{user.name || tx('Customer')}</p>
                         <p className="truncate text-xs text-muted">{user.email}</p>
                       </div>
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-leaf-soft px-2 py-1 text-xs font-bold uppercase tracking-wide text-forest-soft">
                         <ShieldCheck className="h-3 w-3" />
-                        {user.role === 'admin' ? 'Admin' : 'Member'}
+                        {user.role === 'admin' ? tx('Admin') : tx('Member')}
                       </span>
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
@@ -526,7 +518,7 @@ export function Navbar({
                         onClick={() => setMobileMenuOpen(false)}
                         className="rounded-xl bg-page py-2 text-center text-xs font-semibold text-forest transition-colors hover:bg-gold-soft hover:text-gold-text"
                       >
-                        My Profile
+                        {tx('My Profile')}
                       </Link>
                       {user.role === 'admin' ? (
                         <Link
@@ -534,7 +526,7 @@ export function Navbar({
                           onClick={() => setMobileMenuOpen(false)}
                           className="rounded-xl bg-leaf-soft py-2 text-center text-xs font-bold text-forest-soft transition-colors hover:bg-leaf-soft"
                         >
-                          Admin Panel
+                          {tx('Admin Panel')}
                         </Link>
                       ) : (
                         <Link
@@ -542,7 +534,7 @@ export function Navbar({
                           onClick={() => setMobileMenuOpen(false)}
                           className="rounded-xl bg-page py-2 text-center text-xs font-semibold text-forest transition-colors hover:bg-gold-soft hover:text-gold-text"
                         >
-                          My Orders
+                          {tx('My Orders')}
                         </Link>
                       )}
                     </div>
@@ -552,11 +544,11 @@ export function Navbar({
                     <div className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-gold/20 blur-xl" />
                     <div className="relative flex items-center gap-3">
                       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
-                        <Image src={ASSETS.icon} alt="" width={64} height={64} className="h-8 w-8 object-contain" />
+                        <Image src={brand.iconImage} alt="" width={64} height={64} className="h-8 w-8 object-contain" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-bold leading-tight">Welcome to SAFA NATURALS</p>
-                        <p className="text-base mt-0.5 leading-snug text-white/75">Sign in to track orders &amp; wishlist</p>
+                        <p className="text-sm font-bold leading-tight">{tx('Welcome to')} {brand.siteName}</p>
+                        <p className="text-base mt-0.5 leading-snug text-white/75">{tx('Sign in to track orders & wishlist')}</p>
                       </div>
                     </div>
                     <Link
@@ -564,7 +556,7 @@ export function Navbar({
                       onClick={() => setMobileMenuOpen(false)}
                       className="relative mt-3.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-leaf py-2.5 text-sm font-bold text-white shadow-lg shadow-black/20 transition-all hover:bg-gold active:scale-[0.98]"
                     >
-                      Sign In / Register
+                      {tx('Sign In / Register')}
                     </Link>
                   </div>
                 )}
@@ -573,11 +565,11 @@ export function Navbar({
 
             {/* Scrollable menu */}
             <nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
-              <p className="px-2 pb-1.5 text-xs font-bold uppercase tracking-[0.18em] text-muted">Browse</p>
+              <p className="px-2 pb-1.5 text-xs font-bold uppercase tracking-[0.18em] text-muted">{tx('Browse')}</p>
               <div className="space-y-1">
                 <MobileNavItem
                   href="/"
-                  label="Home"
+                  label={tx('Home')}
                   Icon={Home}
                   tone="orange"
                   active={pathname === '/'}
@@ -598,8 +590,8 @@ export function Navbar({
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-leaf-soft text-forest-soft">
                       <LayoutGrid className="h-[18px] w-[18px]" />
                     </span>
-                    <span className="flex-1 text-base font-semibold text-forest">Categories</span>
-                    <span className="text-sm font-semibold text-gold-text">{mobileCategoriesOpen ? 'Hide' : 'Show'}</span>
+                    <span className="flex-1 text-base font-semibold text-forest">{tx('Categories')}</span>
+                    <span className="text-sm font-semibold text-gold-text">{mobileCategoriesOpen ? tx('Hide') : tx('Show')}</span>
                   </button>
 
                   {mobileCategoriesOpen && (
@@ -632,7 +624,7 @@ export function Navbar({
                         onClick={() => setMobileMenuOpen(false)}
                         className="mt-1 flex items-center justify-center gap-1.5 rounded-xl bg-forest py-2.5 text-xs font-bold text-white transition-colors hover:bg-forest-soft"
                       >
-                        Browse All Categories
+                        {tx('Browse All Categories')}
                       </Link>
                     </div>
                   )}
@@ -640,16 +632,16 @@ export function Navbar({
 
                 <MobileNavItem
                   href="/shop"
-                  label="Shop All Seeds"
+                  label={tx('Shop All Seeds')}
                   Icon={Store}
                   tone="orange"
                   active={pathname === '/shop'}
                   onClick={() => setMobileMenuOpen(false)}
-                  right={<span className="rounded-full bg-leaf px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Pure</span>}
+                  right={<span className="rounded-full bg-leaf px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-white">{tx('Pure')}</span>}
                 />
                 <MobileNavItem
                   href="/about"
-                  label="About Us"
+                  label={tx('About Us')}
                   Icon={Leaf}
                   tone="green"
                   active={pathname === '/about'}
@@ -657,7 +649,7 @@ export function Navbar({
                 />
                 <MobileNavItem
                   href="/benefits"
-                  label="Benefits"
+                  label={tx('Benefits')}
                   Icon={Heart}
                   tone="orange"
                   active={pathname?.startsWith('/benefits') ?? false}
@@ -665,7 +657,7 @@ export function Navbar({
                 />
                 <MobileNavItem
                   href="/recipes"
-                  label="Recipes"
+                  label={tx('Recipes')}
                   Icon={ChefHat}
                   tone="green"
                   active={pathname?.startsWith('/recipes') ?? false}
@@ -673,7 +665,7 @@ export function Navbar({
                 />
                 <MobileNavItem
                   href="/blog"
-                  label="Blog"
+                  label={tx('Blog')}
                   Icon={BookOpen}
                   tone="orange"
                   active={pathname?.startsWith('/blog') ?? false}
@@ -681,7 +673,7 @@ export function Navbar({
                 />
                 <MobileNavItem
                   href="/contact"
-                  label="Contact"
+                  label={tx('Contact')}
                   Icon={Phone}
                   tone="orange"
                   active={pathname === '/contact'}
@@ -689,11 +681,11 @@ export function Navbar({
                 />
               </div>
 
-              <p className="px-2 pb-1.5 pt-5 text-xs font-bold uppercase tracking-[0.18em] text-muted">My Account</p>
+              <p className="px-2 pb-1.5 pt-5 text-xs font-bold uppercase tracking-[0.18em] text-muted">{tx('My Account')}</p>
               <div className="space-y-1">
                 <MobileNavItem
                   href="/wishlist"
-                  label="Saved Wishlist"
+                  label={tx('Saved Wishlist')}
                   Icon={Heart}
                   tone="rose"
                   active={pathname === '/wishlist'}
@@ -702,13 +694,13 @@ export function Navbar({
                     wishlistCount > 0 ? (
                       <span className="min-w-5 rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-xs font-bold text-white">{wishlistCount}</span>
                     ) : (
-                      <span className="text-xs text-muted">Empty</span>
+                      <span className="text-xs text-muted">{tx('Empty')}</span>
                     )
                   }
                 />
                 <MobileNavItem
                   href="/account/orders"
-                  label="My Orders"
+                  label={tx('My Orders')}
                   Icon={Package}
                   tone="green"
                   active={pathname === '/account/orders'}
@@ -717,7 +709,7 @@ export function Navbar({
                 {isLoggedIn && (
                   <MobileNavItem
                     href="/account/addresses"
-                    label="Saved Addresses"
+                    label={tx('Saved Addresses')}
                     Icon={MapPin}
                     tone="green"
                     active={pathname === '/account/addresses'}
@@ -737,7 +729,7 @@ export function Navbar({
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-rose-600">
                       {isLoggingOut ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <LogOut className="h-[18px] w-[18px]" />}
                     </span>
-                    <span className="flex-1 text-base font-semibold text-rose-700">{isLoggingOut ? 'Signing out...' : 'Sign Out'}</span>
+                    <span className="flex-1 text-base font-semibold text-rose-700">{isLoggingOut ? tx('Signing out...') : tx('Sign Out')}</span>
                   </button>
                 )}
               </div>
@@ -751,7 +743,7 @@ export function Navbar({
                 className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-forest-soft to-forest py-3.5 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-leaf/30 transition-all active:scale-[0.98]"
               >
                 <Sparkles className="h-4 w-4" />
-                Shop Seeds
+                {tx('Shop Seeds')}
               </Link>
               <div className="flex items-center justify-center gap-2 rounded-xl bg-leaf-soft px-3 py-2 text-xs font-semibold text-forest-soft">
                 <Truck className="h-4 w-4 shrink-0" />

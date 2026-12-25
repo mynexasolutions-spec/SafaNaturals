@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
+import { slugify } from '@/lib/slugify'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { defaultParcelFor } from '@/lib/shippingDefaults'
@@ -20,16 +21,6 @@ function revalidateProductStorefront() {
   revalidatePath('/')
   revalidatePath('/shop')
   revalidatePath('/product/[slug]', 'page')
-}
-
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '')
 }
 
 export async function createProduct(
@@ -83,7 +74,7 @@ export async function createProduct(
     return { error: 'Stock quantity must be a non-negative whole number.' }
   }
 
-  const slug = slugify(name)
+  const slug = slugify(name, 'product')
 
   const { data: product, error } = await supabase.from('products').insert({
     name,
@@ -184,11 +175,9 @@ export async function updateProduct(
     return { error: 'Product ID and name are required' }
   }
 
-  const slug = slugify(name)
-
+  // The slug never changes, so links to this product keep working after a rename
   const updatePayload: any = {
     name,
-    slug,
     category_id: categoryId || null,
     short_description: shortDescription || null,
     description: description || null,

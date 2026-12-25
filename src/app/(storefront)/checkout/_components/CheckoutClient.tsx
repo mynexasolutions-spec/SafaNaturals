@@ -1,6 +1,8 @@
 'use client'
 
+import { useSite, useT } from '@/contexts/SiteContext'
 import React, { useState } from 'react'
+import { ONLINE_PAYMENT_ENABLED } from '@/lib/paymentConfig'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -18,6 +20,7 @@ import {
 } from 'lucide-react'
 import { createOrder, verifyRazorpayPayment, reportPaymentFailure, type ShippingAddressInput } from '@/actions/checkout'
 import { useCart } from '@/contexts/CartContext'
+import { INDIAN_STATES, matchIndianState } from '@/constants/indianStates'
 import Script from 'next/script'
 import type { ShippingConfig } from '@/actions/shipping'
 import { computeDiscount, describeCouponFull, type CouponRules } from '@/lib/coupons'
@@ -33,14 +36,6 @@ type Address = {
   postal_code: string
   is_default: boolean
 }
-
-const INDIAN_STATES = [
-  'Andhra Pradesh', 'Arunachal Pradesh', 'Assam', 'Bihar', 'Chhattisgarh', 'Goa',
-  'Gujarat', 'Haryana', 'Himachal Pradesh', 'Jharkhand', 'Karnataka', 'Kerala',
-  'Madhya Pradesh', 'Maharashtra', 'Manipur', 'Meghalaya', 'Mizoram', 'Nagaland',
-  'Odisha', 'Punjab', 'Rajasthan', 'Sikkim', 'Tamil Nadu', 'Telangana', 'Tripura',
-  'Uttar Pradesh', 'Uttarakhand', 'West Bengal', 'Delhi NCR', 'Chandigarh'
-]
 
 interface CheckoutClientProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -60,6 +55,8 @@ export function CheckoutClient({
   shippingConfig,
   appliedCoupon = null,
 }: CheckoutClientProps) {
+  const tx = useT()
+  const { brand } = useSite()
   const router = useRouter()
   const { refreshCart } = useCart()
 
@@ -78,7 +75,7 @@ export function CheckoutClient({
     address_line_1: '',
     address_line_2: '',
     city: '',
-    state: 'Maharashtra',
+    state: '',
     postal_code: '',
   })
 
@@ -133,18 +130,14 @@ export function CheckoutClient({
         return
       }
 
-      // Match state with INDIAN_STATES
-      let matchedState = 'Maharashtra'
-      if (data.state) {
-        const found = INDIAN_STATES.find(
-          (st) =>
-            st.toLowerCase() === data.state.toLowerCase() ||
-            st.toLowerCase().includes(data.state.toLowerCase()) ||
-            data.state.toLowerCase().includes(st.toLowerCase())
-        )
-        if (found) matchedState = found
+      // The postal service did not answer: keep what the customer has filled in
+      if (data.fallback) {
+        setPincodeStatus({ status: 'idle' })
+        setAvailableLocalities([])
+        return
       }
 
+      const matchedState = matchIndianState(data.state, data.district)
       const detectedCity = data.city || data.district || ''
       const locationLabel = detectedCity ? `${detectedCity}, ${data.state}` : data.state || 'Verified'
       const localities = Array.isArray(data.postOffices) && data.postOffices.length > 0 
@@ -237,6 +230,11 @@ export function CheckoutClient({
         return
       }
 
+      if (!formData.state) {
+        setError('Please select your state.')
+        return
+      }
+
       // 5. PIN code
       if (!/^\d{6}$/.test(formData.postal_code.trim())) {
         setError('Please enter a valid 6-digit Indian PIN code.')
@@ -270,7 +268,7 @@ export function CheckoutClient({
           key: result.razorpayKeyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || '',
           amount: result.amount,
           currency: 'INR',
-          name: 'SAFA NATURALS',
+          name: brand.siteName,
           description: 'Edible Seeds Order',
           order_id: result.razorpayOrderId,
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -337,7 +335,7 @@ export function CheckoutClient({
 
   return (
     <div className="lg:grid lg:grid-cols-12 lg:gap-x-8 xl:gap-x-10 items-start">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
+      {ONLINE_PAYMENT_ENABLED && <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />}
 
       {/* ── Left Column: Checkout Forms (Col 7) ── */}
       <div className="lg:col-span-7 space-y-6 sm:space-y-8">
@@ -348,7 +346,7 @@ export function CheckoutClient({
             <div className="p-4 rounded-[5px] bg-[#FFF5F5] border border-[#FEB2B2] text-[#9B2C2C] flex items-start gap-3 text-xs sm:text-sm animate-in fade-in">
               <AlertCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Action Required</p>
+                <p className="font-bold">{tx('Action Required')}</p>
                 <p className="text-red-700 mt-0.5">{error}</p>
               </div>
             </div>
@@ -363,10 +361,10 @@ export function CheckoutClient({
                 </div>
                 <div>
                   <h2 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-forest">
-                    Delivery Address
+                    {tx('Delivery Address')}
                   </h2>
                   <p className="text-xs text-muted">
-                    Where should we deliver your order?
+                    {tx('Where should we deliver your order?')}
                   </p>
                 </div>
               </div>
@@ -378,7 +376,7 @@ export function CheckoutClient({
                   onClick={() => setUseSavedAddress((prev) => !prev)}
                   className="text-xs font-bold text-gold-text hover:text-gold-text transition-colors cursor-pointer"
                 >
-                  {useSavedAddress ? '+ Enter New Address' : 'Use Saved Address'}
+                  {useSavedAddress ? tx('+ Enter New Address') : tx('Use Saved Address')}
                 </button>
               )}
             </div>
@@ -410,7 +408,7 @@ export function CheckoutClient({
                           <span className="text-sm font-bold text-forest">{address.full_name}</span>
                           {address.is_default && (
                             <span className="bg-leaf-soft text-forest-soft border border-leaf-line text-xs font-bold px-2 py-0.5 rounded-[5px] uppercase tracking-wider">
-                              Default
+                              {tx('Default')}
                             </span>
                           )}
                         </div>
@@ -431,7 +429,7 @@ export function CheckoutClient({
                 {/* Full Name */}
                 <div className="sm:col-span-2">
                   <label htmlFor="full_name" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                    Full Name <span className="text-gold-text">*</span>
+                    {tx('Full Name')} <span className="text-gold-text">*</span>
                   </label>
                   <input
                     id="full_name"
@@ -441,7 +439,7 @@ export function CheckoutClient({
                     autoComplete="name"
                     value={formData.full_name}
                     onChange={handleInputChange}
-                    placeholder="e.g. Ramesh Kumar"
+                    placeholder={tx('e.g. Ramesh Kumar')}
                     className="w-full px-3.5 py-2.5 sm:py-3 rounded-[5px] border border-line bg-page text-forest text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf focus:bg-white transition-all placeholder:text-muted"
                   />
                 </div>
@@ -449,7 +447,7 @@ export function CheckoutClient({
                 {/* Mobile Phone Number */}
                 <div>
                   <label htmlFor="phone" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                    10-Digit Mobile Number <span className="text-gold-text">*</span>
+                    {tx('10-Digit Mobile Number')} <span className="text-gold-text">*</span>
                   </label>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-bold text-muted lg:text-xs">
@@ -473,7 +471,7 @@ export function CheckoutClient({
                 {/* Email Address */}
                 <div>
                   <label htmlFor="email" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                    Email Address <span className="text-muted font-normal lowercase">(for order tracking)</span>
+                    {tx('Email Address')} <span className="text-muted font-normal lowercase">{tx('(for order tracking)')}</span>
                   </label>
                   <input
                     id="email"
@@ -490,7 +488,7 @@ export function CheckoutClient({
                 {/* Address Line 1 */}
                 <div className="sm:col-span-2">
                   <label htmlFor="address_line_1" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                    House / Flat No., Building &amp; Street <span className="text-gold-text">*</span>
+                    {tx('House / Flat No., Building & Street')} <span className="text-gold-text">*</span>
                   </label>
                   <input
                     id="address_line_1"
@@ -500,7 +498,7 @@ export function CheckoutClient({
                     autoComplete="address-line1"
                     value={formData.address_line_1}
                     onChange={handleInputChange}
-                    placeholder="e.g. Flat 402, Royal Residency, M.G. Road"
+                    placeholder={tx('e.g. Flat 402, Royal Residency, M.G. Road')}
                     className="w-full px-3.5 py-2.5 sm:py-3 rounded-[5px] border border-line bg-page text-forest text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf focus:bg-white transition-all placeholder:text-muted"
                   />
                 </div>
@@ -508,7 +506,7 @@ export function CheckoutClient({
                 {/* Address Line 2 / Landmark */}
                 <div className="sm:col-span-2">
                   <label htmlFor="address_line_2" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                    Landmark / Area <span className="text-muted font-normal lowercase">(optional)</span>
+                    {tx('Landmark / Area')} <span className="text-muted font-normal lowercase">{tx('(optional)')}</span>
                   </label>
                   <input
                     id="address_line_2"
@@ -516,7 +514,7 @@ export function CheckoutClient({
                     type="text"
                     value={formData.address_line_2 || ''}
                     onChange={handleInputChange}
-                    placeholder="e.g. Near City Hospital"
+                    placeholder={tx('e.g. Near City Hospital')}
                     className="w-full px-3.5 py-2.5 sm:py-3 rounded-[5px] border border-line bg-page text-forest text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf focus:bg-white transition-all placeholder:text-muted"
                   />
                 </div>
@@ -525,12 +523,12 @@ export function CheckoutClient({
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1.5">
                     <label htmlFor="postal_code" className="block text-xs font-bold text-forest uppercase tracking-wider">
-                      6-Digit PIN Code <span className="text-gold-text">*</span>
+                      {tx('6-Digit PIN Code')} <span className="text-gold-text">*</span>
                     </label>
                     {isVerifyingPincode && (
                       <span className="text-xs text-gold-text flex items-center gap-1 font-semibold">
                         <Loader2 className="w-3 h-3 animate-spin text-gold-text" />
-                        Verifying Postal Area...
+                        {tx('Verifying Postal Area...')}
                       </span>
                     )}
                   </div>
@@ -557,14 +555,14 @@ export function CheckoutClient({
                   {pincodeStatus.status === 'valid' && (
                     <p className="mt-2 text-xs font-medium text-forest-soft bg-leaf-soft border border-leaf-line p-2 rounded-[5px] flex items-center gap-1.5 animate-in fade-in duration-200">
                       <Check className="w-3.5 h-3.5 text-forest-soft shrink-0" />
-                      <span>Verified Postal Area: <strong>{pincodeStatus.location}</strong></span>
+                      <span>{tx('Verified Postal Area:')} <strong>{pincodeStatus.location}</strong></span>
                     </p>
                   )}
 
                   {pincodeStatus.status === 'invalid' && (
                     <p className="mt-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 p-2 rounded-[5px] flex items-center gap-1.5 animate-in fade-in duration-200">
                       <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                      <span>{pincodeStatus.message || 'Invalid Indian Postal PIN code. Please check.'}</span>
+                      <span>{pincodeStatus.message || tx('Invalid Indian Postal PIN code. Please check.')}</span>
                     </p>
                   )}
                 </div>
@@ -573,11 +571,11 @@ export function CheckoutClient({
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label htmlFor="city" className="block text-xs font-bold text-forest uppercase tracking-wider">
-                      City / Area / Town <span className="text-gold-text">*</span>
+                      {tx('City / Area / Town')} <span className="text-gold-text">*</span>
                     </label>
                     {availableLocalities.length > 0 && (
                       <span className="text-xs text-forest-soft font-bold uppercase tracking-wider bg-leaf-soft px-2 py-0.5 rounded-[5px] border border-leaf-line">
-                        {availableLocalities.length} Localities
+                        {availableLocalities.length} {tx('Localities')}
                       </span>
                     )}
                   </div>
@@ -621,7 +619,7 @@ export function CheckoutClient({
                   )}
                   {availableLocalities.length === 0 && formData.postal_code.length < 6 && (
                     <p className="mt-1 text-xs text-muted">
-                      💡 Enter your PIN code above to pick from verified official post offices.
+                      {tx('💡 Enter your PIN code above to pick from verified official post offices.')}
                     </p>
                   )}
                 </div>
@@ -629,7 +627,7 @@ export function CheckoutClient({
                 {/* State */}
                 <div>
                   <label htmlFor="state" className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                    State <span className="text-gold-text">*</span>
+                    {tx('State')} <span className="text-gold-text">*</span>
                   </label>
                   <div className="relative">
                     <select
@@ -637,8 +635,10 @@ export function CheckoutClient({
                       name="state"
                       value={formData.state}
                       onChange={handleInputChange}
+                      required
                       className="w-full appearance-none px-3.5 py-2.5 sm:py-3 rounded-[5px] border border-line bg-page text-forest text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-leaf focus:border-leaf focus:bg-white transition-all pr-10 cursor-pointer"
                     >
+                      <option value="">{tx('Select state')}</option>
                       {INDIAN_STATES.map((state) => (
                         <option key={state} value={state}>
                           {state}
@@ -660,10 +660,10 @@ export function CheckoutClient({
               </div>
               <div>
                 <h2 className="font-serif text-base sm:text-lg lg:text-xl font-bold text-forest">
-                  Payment Method
+                  {tx('Payment Method')}
                 </h2>
                 <p className="text-xs text-muted">
-                  Choose your preferred payment method
+                  {tx('Choose your preferred payment method')}
                 </p>
               </div>
             </div>
@@ -690,20 +690,21 @@ export function CheckoutClient({
                     <div className="flex items-center gap-2">
                       <Truck className="w-5 h-5 shrink-0 text-gold-text" />
                       <span className="font-bold text-forest text-base">
-                        Cash on Delivery (COD)
+                        {tx('Cash on Delivery (COD)')}
                       </span>
                     </div>
                     <span className="text-xs font-bold text-forest-soft bg-leaf-soft border border-leaf-line px-2.5 py-0.5 rounded-[5px]">
-                      Recommended
+                      {tx('Recommended')}
                     </span>
                   </div>
                   <p className="text-base text-muted mt-1 leading-relaxed">
-                    Pay in cash or via UPI directly to the delivery person upon arrival at your doorstep. Zero advance payment required!
+                    {tx('Pay in cash or via UPI directly to the delivery person upon arrival at your doorstep. Zero advance payment required!')}
                   </p>
                 </div>
               </label>
 
               {/* Online Payment Option */}
+              {ONLINE_PAYMENT_ENABLED && (
               <label
                 className={`relative flex cursor-pointer rounded-[5px] border p-4 sm:p-5 transition-all duration-200 ${
                   paymentMethod === 'RAZORPAY'
@@ -724,18 +725,19 @@ export function CheckoutClient({
                     <div className="flex items-center gap-2">
                       <CreditCard className="w-5 h-5 shrink-0 text-forest" />
                       <span className="font-bold text-forest text-base">
-                        Online Payment (UPI, Cards, NetBanking)
+                        {tx('Online Payment (UPI, Cards, NetBanking)')}
                       </span>
                     </div>
                     <span className="text-xs font-bold text-muted bg-page border border-line px-2 py-0.5 rounded-[5px]">
-                      Razorpay 100% Secure
+                      {tx('Razorpay 100% Secure')}
                     </span>
                   </div>
                   <p className="text-base text-muted mt-1 leading-relaxed">
-                    Pay securely using Google Pay, PhonePe, Paytm, BHIM UPI, Debit/Credit Card, or NetBanking.
+                    {tx('Pay securely using Google Pay, PhonePe, Paytm, BHIM UPI, Debit/Credit Card, or NetBanking.')}
                   </p>
                 </div>
               </label>
+              )}
             </div>
           </div>
         </form>
@@ -748,10 +750,10 @@ export function CheckoutClient({
           {/* Header */}
           <div className="flex items-center justify-between pb-3.5 border-b border-line">
             <h2 className="font-serif text-base sm:text-lg font-bold text-forest">
-              Order Summary
+              {tx('Order Summary')}
             </h2>
             <span className="text-xs font-bold text-muted bg-page px-2 py-0.5 rounded-[5px] border border-line">
-              {initialItems.length} {initialItems.length === 1 ? 'pack' : 'packs'}
+              {initialItems.length} {initialItems.length === 1 ? tx('pack') : tx('packs')}
             </span>
           </div>
 
@@ -760,14 +762,14 @@ export function CheckoutClient({
             <div className="p-3 bg-surface rounded-[5px] border border-leaf/30 text-xs text-gold-text flex items-center gap-2 font-medium">
               <Sparkles className="w-4 h-4 text-gold-text shrink-0" />
               <span>
-                Add <strong>₹{amountNeededForFreeShipping}</strong> more to qualify for <strong>FREE Delivery</strong>!
+                {tx('Add')} <strong>₹{amountNeededForFreeShipping}</strong> {tx('more to qualify for')} <strong>{tx('FREE Delivery')}</strong>!
               </span>
             </div>
           ) : (
             <div className="p-3 bg-leaf-soft rounded-[5px] border border-leaf-line text-xs text-forest-soft flex items-center gap-2 font-medium">
               <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
               <span>
-                🎉 You have unlocked <strong>FREE Doorstep Delivery</strong>!
+                {tx('🎉 You have unlocked')} <strong>{tx('FREE Doorstep Delivery')}</strong>!
               </span>
             </div>
           )}
@@ -777,7 +779,7 @@ export function CheckoutClient({
             {initialItems.map((item) => {
               const variant = item.product_variants
               const product = variant?.products
-              const imageUrl = product?.featured_image_url || '/images/safa/leaf-icon.png'
+              const imageUrl = product?.featured_image_url || brand.iconImage
 
               return (
                 <div key={item.id} className="py-3 flex items-center gap-3">
@@ -792,7 +794,7 @@ export function CheckoutClient({
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-xs sm:text-sm font-bold text-forest truncate">
-                      {product?.name || 'Product'}
+                      {product?.name || tx('Product')}
                     </p>
                     <p className="text-xs text-muted">
                       {variant?.variant_name} × {item.quantity}
@@ -809,14 +811,14 @@ export function CheckoutClient({
           {/* Price Breakdown */}
           <div className="space-y-2.5 pt-3.5 border-t border-line text-xs sm:text-sm text-muted">
             <div className="flex justify-between items-center">
-              <span>Items Subtotal</span>
+              <span>{tx('Items Subtotal')}</span>
               <span className="font-bold text-forest">₹{subtotal.toLocaleString('en-IN')}</span>
             </div>
 
             {appliedCoupon && couponDiscount > 0 && (
               <div className="flex justify-between items-center text-emerald-700">
                 <span className="flex items-center gap-1.5">
-                  <span>Coupon ({appliedCoupon.code})</span>
+                  <span>{tx('Coupon (')}{appliedCoupon.code})</span>
                   <span className="text-xs font-semibold text-emerald-600">{describeCouponFull(appliedCoupon)}</span>
                 </span>
                 <span className="font-bold">-₹{couponDiscount.toLocaleString('en-IN')}</span>
@@ -825,12 +827,12 @@ export function CheckoutClient({
             
             <div className="flex justify-between items-center">
               <span className="flex items-center gap-1.5">
-                <span>Delivery Charges</span>
+                <span>{tx('Delivery Charges')}</span>
                 <Truck className="w-3.5 h-3.5 text-muted" />
               </span>
               {isFreeShipping ? (
                 <span className="px-2 py-0.5 rounded-[5px] bg-leaf-soft border border-leaf-line text-xs font-extrabold text-forest-soft uppercase tracking-wide">
-                  FREE
+                  {tx('FREE')}
                 </span>
               ) : (
                 <span className="font-bold text-forest">₹{SHIPPING_COST}</span>
@@ -839,8 +841,8 @@ export function CheckoutClient({
 
             <div className="pt-3 border-t border-line flex justify-between items-center">
               <div>
-                <span className="text-sm font-bold text-forest">Total Amount</span>
-                <p className="text-xs text-muted">Inclusive of all taxes</p>
+                <span className="text-sm font-bold text-forest">{tx('Total Amount')}</span>
+                <p className="text-xs text-muted">{tx('Inclusive of all taxes')}</p>
               </div>
               <span className="text-2xl sm:text-3xl font-extrabold text-forest">
                 ₹{total.toLocaleString('en-IN')}
@@ -858,7 +860,7 @@ export function CheckoutClient({
             {isPlacingOrder ? (
               <>
                 <Loader2 className="w-5 h-5 animate-spin text-white" />
-                <span>Placing Your Order...</span>
+                <span>{tx('Placing Your Order...')}</span>
               </>
             ) : (
               <>
@@ -878,7 +880,7 @@ export function CheckoutClient({
               href="/cart"
               className="text-xs font-bold text-muted hover:text-gold-text transition-colors inline-flex items-center gap-1"
             >
-              <span>Return to cart to modify items</span>
+              <span>{tx('Return to cart to modify items')}</span>
             </Link>
           </div>
 
@@ -886,15 +888,15 @@ export function CheckoutClient({
           <div className="pt-3.5 border-t border-line space-y-2 text-xs text-muted">
             <div className="flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Pure seeds, no preservatives</span>
+              <span>{tx('Pure seeds, no preservatives')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Truck className="w-4 h-4 text-gold-text shrink-0" />
-              <span>Cash on Delivery Available Across India</span>
+              <span>{tx('Cash on Delivery Available Across India')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>256-Bit SSL Encrypted &amp; Secure Checkout</span>
+              <span>{tx('256-Bit SSL Encrypted & Secure Checkout')}</span>
             </div>
           </div>
 

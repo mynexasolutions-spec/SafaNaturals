@@ -1,3 +1,4 @@
+import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { SubscribersList, type Subscriber } from './_components/SubscribersList'
 
@@ -8,6 +9,7 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminSubscribersPage() {
+  await requireAdmin()
   const supabase = createAdminClient()
 
   const { data, error } = await supabase

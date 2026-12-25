@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import React, { useState } from 'react'
 import {
   Plus,
@@ -27,6 +28,7 @@ type Address = {
 }
 
 export function AddressList({ addresses }: { addresses: Address[] }) {
+  const tx = useT()
   const [isAdding, setIsAdding] = useState(false)
   const [editingAddress, setEditingAddress] = useState<Address | null>(null)
   const [loadingId, setLoadingId] = useState<string | null>(null)
@@ -55,7 +57,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-lg sm:text-2xl font-serif font-bold text-forest">
-                Saved Addresses
+                {tx('Saved Addresses')}
               </h1>
               {addresses.length > 0 && (
                 <span className="px-2 py-0.5 rounded-full bg-page border border-line text-gold-text text-xs font-bold">
@@ -64,7 +66,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
               )}
             </div>
             <p className="text-xs text-muted mt-0.5">
-              Manage your delivery addresses for seamless 1-click checkout.
+              {tx('Manage your delivery addresses for seamless 1-click checkout.')}
             </p>
           </div>
         </div>
@@ -75,7 +77,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
           className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 bg-gradient-to-r from-forest-soft to-forest hover:from-forest hover:to-leaf text-white text-xs sm:text-sm font-bold rounded-[5px] shadow-sm transition-all shrink-0 cursor-pointer active:scale-98"
         >
           <Plus className="w-4 h-4" />
-          <span>Add New Address</span>
+          <span>{tx('Add New Address')}</span>
         </button>
       </div>
 
@@ -86,10 +88,10 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
             <MapPin className="w-7 h-7 sm:w-8 sm:h-8 text-gold-text/70" />
           </div>
           <h3 className="font-serif text-base sm:text-xl font-bold text-forest">
-            No Addresses Saved Yet
+            {tx('No Addresses Saved Yet')}
           </h3>
           <p className="text-base text-muted max-w-sm mx-auto mt-1 mb-5 leading-relaxed">
-            Add your home or office address now so you don&apos;t have to type it every time you order.
+            {tx('Add your home or office address now so you don\'t have to type it every time you order.')}
           </p>
           <button
             onClick={() => setIsAdding(true)}
@@ -97,7 +99,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
             className="inline-flex items-center gap-1.5 px-5 sm:px-6 py-2.5 sm:py-3 bg-gradient-to-r from-forest-soft to-forest text-white text-xs sm:text-sm font-bold rounded-[5px] hover:from-forest hover:to-leaf shadow-sm transition-all cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Your First Address</span>
+            <span>{tx('Add Your First Address')}</span>
           </button>
         </div>
       ) : (
@@ -118,7 +120,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
                 {address.is_default && (
                   <div className="absolute top-3.5 right-3.5 flex items-center gap-1 bg-forest text-tint text-xs font-bold px-2 py-0.5 rounded-[5px] shadow-2xs">
                     <CheckCircle className="w-3 h-3 text-gold-text" />
-                    <span>DEFAULT</span>
+                    <span>{tx('DEFAULT')}</span>
                   </div>
                 )}
 
@@ -152,7 +154,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
                         {address.postal_code}
                       </span>
                     </p>
-                    <p className="text-xs text-muted mt-0.5">India</p>
+                    <p className="text-xs text-muted mt-0.5">{tx('India')}</p>
                   </div>
                 </div>
 
@@ -167,7 +169,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
                       title="Edit Address"
                     >
                       <Edit2 className="w-3 h-3" />
-                      <span>Edit</span>
+                      <span>{tx('Edit')}</span>
                     </button>
                     <button
                       onClick={() => handleDelete(address.id)}
@@ -177,7 +179,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
                       title="Delete Address"
                     >
                       <Trash2 className="w-3 h-3" />
-                      <span>Delete</span>
+                      <span>{tx('Delete')}</span>
                     </button>
                   </div>
 
@@ -193,7 +195,7 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
                       ) : (
                         <Check className="w-3 h-3" />
                       )}
-                      <span>Set Default</span>
+                      <span>{tx('Set Default')}</span>
                     </button>
                   )}
                 </div>
@@ -210,10 +212,10 @@ export function AddressList({ addresses }: { addresses: Address[] }) {
               <Plus className="w-5 h-5" />
             </div>
             <h4 className="font-bold text-forest text-xs sm:text-sm group-hover:text-gold-text transition-colors">
-              Add Another Address
+              {tx('Add Another Address')}
             </h4>
             <p className="text-base text-muted max-w-[200px] mt-0.5 leading-relaxed">
-              Save a delivery location for your family, work, or relatives.
+              {tx('Save a delivery location for your family, work, or relatives.')}
             </p>
           </div>
         </div>

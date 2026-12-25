@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -54,6 +55,7 @@ export function HeroBackgroundSlider({
   /** Admin slider 0-100: higher = lighter dark overlay, so the banner image is more visible behind the text. */
   bannerVisibility?: number
 }) {
+  const tx = useT()
   const [currentIndex, setCurrentIndex] = useState(0)
   // The slide that is sliding out, and which way the slides are moving (next = new one enters from the right)
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null)
@@ -256,14 +258,14 @@ export function HeroBackgroundSlider({
                 className="inline-flex min-h-12 items-center gap-2.5 rounded-full border border-white/70 px-5 text-base font-semibold text-white transition-colors hover:bg-white hover:text-forest sm:px-7"
               >
                 <LayoutGrid className="h-5 w-5" />
-                Our Range
+                {tx('Our Range')}
               </Link>
             </div>
             <ul className="mt-7 grid grid-cols-4 gap-2 sm:flex sm:gap-[clamp(0.75rem,1.4vw,2rem)]">
               {FEATURES.map(({ label, Icon }) => (
                 <li key={label} className="flex flex-col items-center gap-1.5 text-center text-xs font-medium leading-tight text-white sm:flex-row sm:text-left sm:text-sm">
                   <Icon className="h-6 w-6 shrink-0 text-gold-light sm:h-7 sm:w-7" strokeWidth={1.5} />
-                  <span className="sm:max-w-[11ch]">{label}</span>
+                  <span className="sm:max-w-[11ch]">{tx(label)}</span>
                 </li>
               ))}
             </ul>

@@ -85,6 +85,8 @@ import {
   Megaphone,
   Camera,
   BookOpen,
+  ScanSearch,
+  RotateCcw,
   type LucideIcon,
 } from 'lucide-react'
 import type { HomeIconName } from './homeIconNames'
@@ -177,6 +179,8 @@ export const HOME_ICONS: Record<HomeIconName, LucideIcon> = {
   Megaphone,
   Camera,
   BookOpen,
+  ScanSearch,
+  RotateCcw,
 }
 
 /** The icon for a saved name, or `fallback` when the name is empty or unknown. */

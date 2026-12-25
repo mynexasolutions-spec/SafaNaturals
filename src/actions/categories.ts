@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
+import { slugify } from '@/lib/slugify'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -15,14 +16,17 @@ async function getAdminDb() {
   return authorized ? createAdminClient() : null
 }
 
-function slugify(text: string): string {
-  return text
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, '')
-    .replace(/[\s_]+/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-+|-+$/g, '')
+/** The fields shared by the create and the edit form */
+function readRow(formData: FormData) {
+  const text = (key: string) => ((formData.get(key) as string) || '').trim()
+  return {
+    name: text('name').slice(0, 100),
+    description: text('description') || null,
+    image_url: text('image_url') || null,
+    badge_text: text('badge_text').slice(0, 24) || null,
+    display_order: Math.min(999, Math.max(0, Math.round(Number(text('display_order')) || 0))),
+    is_active: formData.get('is_active') === 'on',
+  }
 }
 
 export async function createCategory(
@@ -32,30 +36,10 @@ export async function createCategory(
   const supabase = await getAdminDb()
   if (!supabase) return { error: UNAUTHORIZED_ERROR }
 
-  const name = formData.get('name') as string
-  const description = formData.get('description') as string
-  const imageUrl = formData.get('image_url') as string
-  const badgeText = ((formData.get('badge_text') as string) || '').trim().slice(0, 24)
-  const isActive = formData.get('is_active') === 'on'
+  const row = readRow(formData)
+  if (!row.name) return { error: 'Category name is required' }
 
-  if (!name) {
-    return { error: 'Category name is required' }
-  }
-
-  const slug = slugify(name)
-
-  const row = {
-    name,
-    slug,
-    description: description || null,
-    image_url: imageUrl || null,
-    is_active: isActive,
-  }
-  let { error } = await supabase.from('categories').insert({ ...row, badge_text: badgeText || null })
-  if (error && /badge_text/i.test(error.message)) {
-    // Column not created yet (migration pending): save without the tag
-    ;({ error } = await supabase.from('categories').insert(row))
-  }
+  const { error } = await supabase.from('categories').insert({ ...row, slug: slugify(row.name, 'category') })
 
   if (error) {
     if (error.code === '23505') {
@@ -78,33 +62,11 @@ export async function updateCategory(
   if (!supabase) return { error: UNAUTHORIZED_ERROR }
 
   const id = formData.get('id') as string
-  const name = formData.get('name') as string
-  const description = formData.get('description') as string
-  const imageUrl = formData.get('image_url') as string
-  const badgeText = ((formData.get('badge_text') as string) || '').trim().slice(0, 24)
-  const isActive = formData.get('is_active') === 'on'
+  const row = readRow(formData)
+  if (!id || !row.name) return { error: 'Category ID and name are required' }
 
-  if (!id || !name) {
-    return { error: 'Category ID and name are required' }
-  }
-
-  const slug = slugify(name)
-
-  const row = {
-    name,
-    slug,
-    description: description || null,
-    image_url: imageUrl || null,
-    is_active: isActive,
-  }
-  let { error } = await supabase
-    .from('categories')
-    .update({ ...row, badge_text: badgeText || null })
-    .eq('id', id)
-  if (error && /badge_text/i.test(error.message)) {
-    // Column not created yet (migration pending): save without the tag
-    ;({ error } = await supabase.from('categories').update(row).eq('id', id))
-  }
+  // The slug never changes, so links in the menu, on other sites and in Google keep working
+  const { error } = await supabase.from('categories').update(row).eq('id', id)
 
   if (error) {
     if (error.code === '23505') {

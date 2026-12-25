@@ -1,6 +1,5 @@
 import { Navbar } from '@/components/storefront/Navbar'
-import { CornerAccentsProvider } from '@/components/storefront/CornerAccents'
-import { getCornerAccents } from '@/lib/cornerAccents'
+import { SiteShell } from '@/components/storefront/SiteShell'
 import { Footer } from '@/components/storefront/Footer'
 import { CartProvider } from '@/contexts/CartContext'
 import { getCartCount } from '@/actions/cart'
@@ -10,20 +9,12 @@ import { ScrollReveal } from '@/components/storefront/ScrollReveal'
 import { ScrollToTop } from '@/components/storefront/ScrollToTop'
 import { MobileBottomBar } from '@/components/storefront/MobileBottomBar'
 import { PageTransitionLoader } from '@/components/storefront/PageTransitionLoader'
-import { createClient } from '@/lib/supabase/server'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { withDraftRows } from '@/lib/preview'
 import { getEffectiveUser } from '@/lib/userAuth'
-import { FALLBACK_CATEGORIES } from '@/constants/fallbackProducts'
+import { FALLBACK_CATEGORIES } from '@/lib/fallbackCatalog'
 import { getShippingConfig } from '@/actions/shipping'
 import { ShippingConfigProvider } from '@/contexts/ShippingConfigContext'
-
-export const metadata = {
-  title: {
-    template: '%s | SAFA NATURALS',
-    default: 'SAFA NATURALS | Premium Edible Seeds',
-  },
-  description: 'Premium pumpkin, chia and sunflower seeds for daily nutrition, delivered across India.',
-}
 
 export default async function StorefrontLayout({
   children,
@@ -39,21 +30,14 @@ export default async function StorefrontLayout({
   try {
     try {
       const adminClient = createAdminClient()
-      const loadCategories = (columns: string) =>
-        adminClient
-          .from('categories')
-          .select(columns)
-          .eq('is_active', true)
-          .not('slug', 'like', '__system_%')
-          .order('name')
-
-      const withTags = await loadCategories('name, slug, description, image_url, badge_text')
-      // badge_text column not created yet (migration pending): keep the menu working without tags
-      const data = withTags.error
-        ? (await loadCategories('name, slug, description, image_url')).data
-        : withTags.data
+      const { data } = await adminClient
+        .from('categories')
+        .select('id, name, slug, description, image_url, badge_text, is_active')
+        .eq('is_active', true)
+        .order('display_order')
+        .order('name')
       if (data && data.length > 0) {
-        categories = data as unknown as typeof categories
+        categories = (await withDraftRows('categories', data)).filter((category) => category.is_active)
       }
     } catch {
       // Fallback
@@ -74,10 +58,8 @@ export default async function StorefrontLayout({
     // Safe offline fallback
   }
 
-  const cornerAccents = await getCornerAccents()
-
   return (
-    <CornerAccentsProvider accents={cornerAccents}>
+    <SiteShell>
     <ShippingConfigProvider config={shippingConfig}>
     <CartProvider initialCount={cartCount}>
       <div className="fluid-type min-h-screen flex flex-col bg-page">
@@ -93,6 +75,6 @@ export default async function StorefrontLayout({
       </div>
     </CartProvider>
     </ShippingConfigProvider>
-    </CornerAccentsProvider>
+    </SiteShell>
   )
 }

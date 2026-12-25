@@ -1,6 +1,6 @@
+import { getSite, getT } from '@/lib/site'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { NO_INDEX } from '@/lib/seo'
-import { isAdminAuthenticated } from '@/lib/adminAuth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { Package, Truck, CheckCircle2, MapPin, MessageCircle } from 'lucide-react'
@@ -49,80 +49,26 @@ export default async function AccountOrdersPage({
 }: {
   searchParams: Promise<{ status?: string; q?: string; sort?: string }>
 }) {
+  const [tx, { brand, contact }] = await Promise.all([getT(), getSite()])
   const filters = await searchParams
   const user = await getEffectiveUser()
-  const hasAdminCookie = await isAdminAuthenticated()
+  if (!user) redirect('/login')
 
-  if (!user && !hasAdminCookie) {
-    redirect('/login')
-  }
-
+  // Only orders placed while signed in. Matching by email, phone or name would show other people's orders.
   const adminClient = createAdminClient()
-
-  let effectiveUserId = user?.id || null
-  let effectiveEmail = (user?.email || '').trim().toLowerCase()
-
-  if (!effectiveUserId && hasAdminCookie) {
-    const { data: adminProfile } = await adminClient
-      .from('profiles')
-      .select('id, email')
-      .eq('role', 'admin')
-      .maybeSingle()
-
-    if (adminProfile) {
-      effectiveUserId = adminProfile.id
-      effectiveEmail = (adminProfile.email || '').trim().toLowerCase()
-    }
-  }
-
-  // Check if current user is admin
-  let isStoreAdmin = hasAdminCookie
-  if (!isStoreAdmin && effectiveUserId) {
-    const { data: profile } = await adminClient
-      .from('profiles')
-      .select('role')
-      .eq('id', effectiveUserId)
-      .maybeSingle()
-    if (profile?.role === 'admin') {
-      isStoreAdmin = true
-    }
-  }
-
-  // Fetch all orders with items via admin client
-  const { data: allOrders } = await adminClient
+  const { data: myOrders } = await adminClient
     .from('orders')
     .select(`
       *,
       order_items (*)
     `)
+    .eq('user_id', user.id)
     .or(REAL_ORDER_FILTER)
     .order('created_at', { ascending: false })
-
-  const orders = (allOrders || []).filter((order) => {
-    if (isStoreAdmin) return true
-
-    if (effectiveUserId && order.user_id === effectiveUserId) return true
-
-    const orderEmail = order.shipping_address?.email?.trim().toLowerCase()
-    if (effectiveEmail && orderEmail && orderEmail === effectiveEmail) return true
-
-    const userPhoneClean = user?.phone?.replace(/\D/g, '')
-    const orderPhoneClean = order.shipping_address?.phone?.replace(/\D/g, '')
-    if (userPhoneClean && orderPhoneClean && userPhoneClean.length >= 10 && userPhoneClean === orderPhoneClean) {
-      return true
-    }
-
-    if (user?.full_name && order.shipping_address?.full_name) {
-      if (user.full_name.trim().toLowerCase() === order.shipping_address.full_name.trim().toLowerCase()) {
-        return true
-      }
-    }
-
-    return false
-  })
+  const orders = myOrders || []
 
   // Refresh shipped/delivered status from the courier for the orders being shown (throttled)
-  const syncPatches = await syncOrderStatusesFromIthink(orders, `account:${effectiveUserId || effectiveEmail || 'admin'}`)
+  const syncPatches = await syncOrderStatusesFromIthink(orders, `account:${user.id}`)
   for (const order of orders) Object.assign(order, syncPatches[order.id] || {})
 
   // Product pictures for the order lines (order_items only stores the product id)
@@ -173,18 +119,18 @@ export default async function AccountOrdersPage({
             <div className="flex items-center gap-2 mb-1">
               <span className="text-lg sm:text-xl">📦</span>
               <h1 className="font-serif text-lg sm:text-2xl lg:text-3xl font-bold text-forest">
-                My Orders & Tracking
+                {tx('My Orders & Tracking')}
               </h1>
             </div>
             <p className="text-xs sm:text-sm text-muted">
-              Track your deliveries from our store to your kitchen.
+              {tx('Track your deliveries from our store to your kitchen.')}
             </p>
           </div>
           <Link
             href="/shop"
             className="inline-flex items-center justify-center gap-1.5 self-start sm:self-center px-4 sm:px-5 py-2 sm:py-2.5 rounded-[5px] bg-leaf text-white text-xs font-bold hover:bg-forest transition-colors shadow-xs"
           >
-            <span>Explore Seeds</span>
+            <span>{tx('Explore Seeds')}</span>
           </Link>
         </div>
       </div>
@@ -200,15 +146,15 @@ export default async function AccountOrdersPage({
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-[5px] bg-page border border-line text-gold-text flex items-center justify-center mx-auto mb-4">
             <Package className="w-7 h-7 sm:w-8 sm:h-8 opacity-60" />
           </div>
-          <h3 className="font-serif text-base sm:text-xl font-bold text-forest">No Orders Placed Yet</h3>
+          <h3 className="font-serif text-base sm:text-xl font-bold text-forest">{tx('No Orders Placed Yet')}</h3>
           <p className="text-xs sm:text-sm text-muted max-w-sm mx-auto mt-1.5 mb-6">
-            You haven&rsquo;t ordered anything yet. Explore our premium edible seeds.
+            {tx('You haven’t ordered anything yet. Explore our premium edible seeds.')}
           </p>
           <Link 
             href="/shop"
             className="inline-flex items-center gap-2 px-6 sm:px-7 py-2.5 sm:py-3 bg-leaf text-white text-xs sm:text-sm font-bold rounded-[5px] hover:bg-forest shadow-md shadow-leaf/20 transition-all active:scale-95"
           >
-            <span>Start Shopping</span>
+            <span>{tx('Start Shopping')}</span>
           </Link>
         </div>
       ) : visibleOrders.length === 0 ? (
@@ -216,13 +162,13 @@ export default async function AccountOrdersPage({
           <div className="w-12 h-12 rounded-[5px] bg-page border border-line text-gold-text flex items-center justify-center mx-auto mb-3">
             <Package className="w-6 h-6 opacity-60" />
           </div>
-          <h3 className="font-serif text-base sm:text-lg font-bold text-forest">No orders match your filters</h3>
-          <p className="text-xs sm:text-sm text-muted mt-1.5">Try a different status or search term.</p>
+          <h3 className="font-serif text-base sm:text-lg font-bold text-forest">{tx('No orders match your filters')}</h3>
+          <p className="text-xs sm:text-sm text-muted mt-1.5">{tx('Try a different status or search term.')}</p>
           <Link
             href="/account/orders"
             className="inline-flex items-center gap-2 mt-4 px-5 py-2 border border-leaf text-leaf text-xs font-bold rounded-[5px] hover:bg-leaf hover:text-white transition-colors"
           >
-            Clear all filters
+            {tx('Clear all filters')}
           </Link>
         </div>
       ) : (
@@ -243,7 +189,7 @@ export default async function AccountOrdersPage({
                     <div className="grid grid-cols-3 gap-2 sm:flex sm:items-center sm:gap-6 lg:gap-8">
                       <div>
                         <span className="text-xs uppercase font-bold tracking-wider text-muted block">
-                          Date
+                          {tx('Date')}
                         </span>
                         <p className="text-xs sm:text-sm font-bold text-forest mt-0.5">
                           {new Date(order.created_at).toLocaleDateString('en-IN', {
@@ -254,7 +200,7 @@ export default async function AccountOrdersPage({
 
                       <div>
                         <span className="text-xs uppercase font-bold tracking-wider text-muted block">
-                          Total
+                          {tx('Total')}
                         </span>
                         <p className="text-xs sm:text-sm font-extrabold text-gold-text mt-0.5">
                           ₹{order.total_amount}
@@ -263,7 +209,7 @@ export default async function AccountOrdersPage({
 
                       <div>
                         <span className="text-xs uppercase font-bold tracking-wider text-muted block">
-                          Order #
+                          {tx('Order #')}
                         </span>
                         <p className="text-xs sm:text-sm font-mono font-bold text-forest mt-0.5 truncate">
                           {order.order_number}
@@ -295,14 +241,14 @@ export default async function AccountOrdersPage({
                     <div className="flex items-center justify-between gap-2 mb-3 sm:mb-4">
                       <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-forest flex items-center gap-1.5 sm:gap-2">
                         <Truck className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold-text" />
-                        <span>Live Delivery Tracker</span>
+                        <span>{tx('Live Delivery Tracker')}</span>
                       </h4>
                       <span className="text-xs font-semibold text-gold-text text-right truncate">
                         {order.order_status === 'delivered' 
-                          ? 'Delivered' 
+                          ? tx('Delivered') 
                           : order.order_status === 'shipped' 
-                          ? 'In transit' 
-                          : 'Processing'}
+                          ? tx('In transit') 
+                          : tx('Processing')}
                       </span>
                     </div>
 
@@ -337,10 +283,10 @@ export default async function AccountOrdersPage({
                                 )}
                               </div>
                               <span className={`text-xs font-bold mt-1.5 leading-tight ${isDone ? 'text-forest' : 'text-stone-600'}`}>
-                                {step.label}
+                                {tx(step.label)}
                               </span>
                               <span className="text-xs text-muted hidden sm:block mt-0.5">
-                                {step.desc}
+                                {tx(step.desc)}
                               </span>
                             </div>
                           )
@@ -360,15 +306,15 @@ export default async function AccountOrdersPage({
                         </div>
                         <div className="min-w-0">
                           <span className="text-xs uppercase font-bold tracking-wider text-muted block">
-                            Shipment details
+                            {tx('Shipment details')}
                           </span>
                           <h5 className="text-sm sm:text-base font-bold text-forest mt-0.5">
                             {order.courier_name
                               ? `Shipped via ${String(order.courier_name).replace(/\b\w/g, (c: string) => c.toUpperCase())}`
-                              : 'Shipment booked'}
+                              : tx('Shipment booked')}
                           </h5>
                           <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                            <span className="text-xs font-bold uppercase tracking-wider text-muted">AWB</span>
+                            <span className="text-xs font-bold uppercase tracking-wider text-muted">{tx('AWB')}</span>
                             <CopyAwb awb={order.awb_number} />
                           </div>
                         </div>
@@ -383,7 +329,7 @@ export default async function AccountOrdersPage({
                   {/* Left: Ordered Items (7 cols) */}
                   <div className="lg:col-span-7 space-y-2.5">
                     <span className="text-xs uppercase font-bold tracking-wider text-muted block">
-                      Items in Package ({order.order_items?.length || 0})
+                      {tx('Items in Package (')}{order.order_items?.length || 0})
                     </span>
 
                     <div className="divide-y divide-line border border-line rounded-[5px] overflow-hidden bg-page/40">
@@ -421,7 +367,7 @@ export default async function AccountOrdersPage({
                               {item.product_name}
                             </h5>
                             <p className="text-xs text-muted mt-0.5 font-medium">
-                              Pack: <span className="text-forest">{item.variant_name}</span> · Qty: {item.quantity}
+                              {tx('Pack:')} <span className="text-forest">{item.variant_name}</span> {tx('· Qty:')} {item.quantity}
                             </p>
                           </div>
                           <div className="text-right shrink-0">
@@ -441,7 +387,7 @@ export default async function AccountOrdersPage({
                     <div className="p-3.5 sm:p-4 rounded-[5px] bg-page border border-line">
                       <div className="flex items-center gap-1.5 text-xs uppercase font-bold tracking-wider text-muted mb-1.5 sm:mb-2">
                         <MapPin className="w-3.5 h-3.5 text-gold-text" />
-                        <span>Delivery Destination</span>
+                        <span>{tx('Delivery Destination')}</span>
                       </div>
                       {shippingAddr ? (
                         <div className="text-xs text-body space-y-0.5">
@@ -449,22 +395,22 @@ export default async function AccountOrdersPage({
                           <p className="text-base leading-relaxed">{shippingAddr.address_line_1}</p>
                           {shippingAddr.address_line_2 && <p className="text-base leading-relaxed">{shippingAddr.address_line_2}</p>}
                           <p className="font-medium text-forest">{shippingAddr.city}, {shippingAddr.state} - {shippingAddr.postal_code}</p>
-                          <p className="pt-1 font-semibold text-forest">Phone: {shippingAddr.phone}</p>
+                          <p className="pt-1 font-semibold text-forest">{tx('Phone:')} {shippingAddr.phone}</p>
                         </div>
                       ) : (
-                        <p className="text-xs text-muted italic">Address registered on file.</p>
+                        <p className="text-xs text-muted italic">{tx('Address registered on file.')}</p>
                       )}
                     </div>
 
                     {/* WhatsApp Help / Support Button */}
                     <a
-                      href={`https://wa.me/917000434523?text=${encodeURIComponent(`Hi SAFA NATURALS, I need an update on my order #${order.order_number}.`)}`}
+                      href={`https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(`Hi ${brand.siteName}, I need an update on my order #${order.order_number}.`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center justify-center gap-2 w-full py-2.5 px-4 rounded-[5px] bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/30 text-emerald-800 text-xs font-bold transition-colors cursor-pointer"
                     >
                       <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                      <span>Need help? Chat on WhatsApp</span>
+                      <span>{tx('Need help? Chat on WhatsApp')}</span>
                     </a>
                   </div>
 

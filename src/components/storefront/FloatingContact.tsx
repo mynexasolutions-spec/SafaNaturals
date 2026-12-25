@@ -1,13 +1,16 @@
 'use client'
 
+import { useSite } from '@/contexts/SiteContext'
+
 export function FloatingContact() {
-  const waNumber = '917000434523'
+  const { whatsappNumber } = useSite().contact
+  if (!whatsappNumber) return null
 
   return (
     <div data-floating className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-30 flex flex-col gap-3">
       {/* WhatsApp Icon - Visible everywhere */}
       <a
-        href={`https://wa.me/${waNumber}`}
+        href={`https://wa.me/${whatsappNumber}`}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center justify-center w-12 h-12 lg:w-14 lg:h-14 bg-[#25D366] text-white rounded-full shadow-lg shadow-green-500/30 hover:bg-[#20bd5a] hover:scale-110 transition-all duration-300"

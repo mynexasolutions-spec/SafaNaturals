@@ -15,7 +15,7 @@ import {
   Sprout,
 } from "lucide-react";
 import { submitReview } from "@/actions/reviews";
-import { CONTACT } from "@/lib/seo";
+import { useSite, useT } from "@/contexts/SiteContext";
 
 type ProductTabsSectionProps = {
   productId: string;
@@ -46,6 +46,8 @@ export function ProductTabsSection({
   isAuthenticated,
   averageRating = 0,
 }: ProductTabsSectionProps) {
+  const tx = useT()
+  const { brand, contact } = useSite();
   const [activeTab, setActiveTab] = useState<
     "about" | "specs" | "faqs" | "reviews"
   >("about");
@@ -151,7 +153,7 @@ export function ProductTabsSection({
             }`}
           >
             <Leaf className="w-4 h-4 fill-current/20" />
-            <span>About &amp; Origin</span>
+            <span>{tx('About & Origin')}</span>
           </button>
 
           {/* Specifications */}
@@ -165,7 +167,7 @@ export function ProductTabsSection({
             }`}
           >
             <FileText className="w-4 h-4" />
-            <span>Specifications</span>
+            <span>{tx('Specifications')}</span>
           </button>
 
           {/* FAQs & Care */}
@@ -179,7 +181,7 @@ export function ProductTabsSection({
             }`}
           >
             <HelpCircle className="w-4 h-4" />
-            <span>FAQs &amp; Care</span>
+            <span>{tx('FAQs & Care')}</span>
           </button>
 
           {/* Customer Reviews */}
@@ -193,7 +195,7 @@ export function ProductTabsSection({
             }`}
           >
             <Star className="w-4 h-4 fill-current/20" />
-            <span>Customer Reviews ({reviews.length})</span>
+            <span>{tx('Customer Reviews (')}{reviews.length})</span>
           </button>
         </div>
       </div>
@@ -205,14 +207,14 @@ export function ProductTabsSection({
             {/* Left Column: Product Story & Pure Tradition Callout */}
             <div className="lg:col-span-7 space-y-4">
               <h3 className="font-serif text-2xl sm:text-3xl font-bold text-forest">
-                The Story of{" "}
+                {tx('The Story of')}{" "}
                 <span className="text-gold-text">{productName}</span>
               </h3>
 
               <div className="text-base text-body leading-relaxed space-y-3 whitespace-pre-wrap font-normal">
                 {description ||
                   shortDescription ||
-                  `${productName} from SAFA NATURALS, with nothing added.`}
+                  `${productName} from ${brand.siteName}, with nothing added.`}
               </div>
 
               {/* Pure Tradition Highlight Callout Banner */}
@@ -222,10 +224,9 @@ export function ProductTabsSection({
                 </div>
                 <p className="text-base leading-relaxed text-gold-text">
                   <strong className="text-gold-text font-extrabold">
-                    Good to know:
+                    {tx('Good to know:')}
                   </strong>{" "}
-                  Seeds are a natural product, so colour and size can vary a little
-                  from batch to batch. Keep the pouch closed and dry after opening.
+                  {tx('Seeds are a natural product, so colour and size can vary a little from batch to batch. Keep the pouch closed and dry after opening.')}
                 </p>
               </div>
             </div>
@@ -238,10 +239,10 @@ export function ProductTabsSection({
                   <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <span className="block text-xs font-bold text-forest leading-tight">
-                  Hygienically Packed
+                  {tx('Hygienically Packed')}
                 </span>
                 <span className="block text-xs text-muted mt-1 leading-tight">
-                  Sealed &amp; Resealable
+                  {tx('Sealed & Resealable')}
                 </span>
               </div>
 
@@ -251,10 +252,10 @@ export function ProductTabsSection({
                   <Leaf className="w-5 h-5 sm:w-6 sm:h-6 fill-leaf/20" />
                 </div>
                 <span className="block text-xs font-bold text-forest leading-tight">
-                  100% Pure
+                  {tx('100% Pure')}
                 </span>
                 <span className="block text-xs text-muted mt-1 leading-tight">
-                  Zero Artificial Colors
+                  {tx('Zero Artificial Colors')}
                 </span>
               </div>
 
@@ -264,10 +265,10 @@ export function ProductTabsSection({
                   <Sprout className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <span className="block text-xs font-bold text-forest leading-tight">
-                  Farm Origin
+                  {tx('Farm Origin')}
                 </span>
                 <span className="block text-xs text-muted mt-1 leading-tight">
-                  Trusted Farms
+                  {tx('Trusted Farms')}
                 </span>
               </div>
 
@@ -277,10 +278,10 @@ export function ProductTabsSection({
                   <ShieldCheck className="w-5 h-5 sm:w-6 sm:h-6" />
                 </div>
                 <span className="block text-xs font-bold text-forest leading-tight">
-                  Premium Grade
+                  {tx('Premium Grade')}
                 </span>
                 <span className="block text-xs text-muted mt-1 leading-tight">
-                  Clean, Whole Seeds
+                  {tx('Clean, Whole Seeds')}
                 </span>
               </div>
             </div>
@@ -293,10 +294,10 @@ export function ProductTabsSection({
         <div className="p-6 sm:p-8 lg:p-10 space-y-6 animate-in fade-in duration-200">
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-xl sm:text-2xl font-bold text-forest">
-              Product Specifications &amp; Quality
+              {tx('Product Specifications & Quality')}
             </h3>
             <span className="text-xs text-gold-text font-semibold bg-tint px-3 py-1 rounded-[5px] border border-gold/30">
-              Product Details
+              {tx('Product Details')}
             </span>
           </div>
 
@@ -328,11 +329,10 @@ export function ProductTabsSection({
           <div className="flex items-center justify-between">
             <div>
               <h3 className="font-serif text-xl sm:text-2xl font-bold text-forest">
-                Frequently Asked Questions
+                {tx('Frequently Asked Questions')}
               </h3>
               <p className="text-xs sm:text-sm text-muted mt-0.5">
-                Everything you need to know about this product, how to use it
-                shelf life, and storage.
+                {tx('Everything you need to know about this product, how to use it shelf life, and storage.')}
               </p>
             </div>
           </div>
@@ -372,22 +372,21 @@ export function ProductTabsSection({
             <div className="p-6 rounded-2xl bg-page border border-line text-center space-y-3">
               <Package className="w-8 h-8 text-muted mx-auto" />
               <p className="text-sm font-semibold text-forest">
-                Have questions about {productName}?
+                {tx('Have questions about')} {productName}?
               </p>
               <p className="text-xs text-muted max-w-md mx-auto">
-                Speak directly with our team on WhatsApp for
-                cooking tips, bulk supply, or doorstep delivery queries.
+                {tx('Speak directly with our team on WhatsApp for cooking tips, bulk supply, or doorstep delivery queries.')}
               </p>
               <a
-                href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
-                  `Hi SAFA NATURALS, I have a query about ${productName}`,
+                href={`https://wa.me/${contact.whatsappNumber}?text=${encodeURIComponent(
+                  `Hi ${brand.siteName}, I have a query about ${productName}`,
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 shadow-xs transition-all"
               >
                 <Phone className="w-3.5 h-3.5" />
-                Ask on WhatsApp
+                {tx('Ask on WhatsApp')}
               </a>
             </div>
           )}
@@ -412,14 +411,14 @@ export function ProductTabsSection({
               </div>
               <div>
                 <h4 className="font-serif text-lg font-bold text-forest">
-                  Customer Reviews &amp; Ratings
+                  {tx('Customer Reviews & Ratings')}
                 </h4>
                 <p className="text-xs text-muted mt-0.5">
                   {reviews.length > 0
                     ? `Based on ${reviews.length} verified customer ${
                         reviews.length === 1 ? "review" : "reviews"
                       }`
-                    : "Be the first to review this product!"}
+                    : tx('Be the first to review this product!')}
                 </p>
               </div>
             </div>
@@ -431,7 +430,7 @@ export function ProductTabsSection({
             >
               <Star className="w-4 h-4 fill-white" />
               <span>
-                {writeReviewOpen ? "Close Review Form" : "Write a Review"}
+                {writeReviewOpen ? tx('Close Review Form') : tx('Write a Review')}
               </span>
             </button>
           </div>
@@ -440,14 +439,14 @@ export function ProductTabsSection({
           {writeReviewOpen && (
             <div className="p-6 rounded-[5px] bg-white border-2 border-leaf/40 shadow-sm animate-in fade-in duration-200">
               <h4 className="font-serif text-lg font-bold text-forest mb-4">
-                Share Your Experience with {productName}
+                {tx('Share Your Experience with')} {productName}
               </h4>
 
               {reviewSuccess ? (
                 <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-semibold flex items-center gap-2">
                   <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
                   <span>
-                    Thank you! Your review has been submitted for verification.
+                    {tx('Thank you! Your review has been submitted for verification.')}
                   </span>
                 </div>
               ) : (
@@ -461,7 +460,7 @@ export function ProductTabsSection({
                   {/* Star Rating Selector */}
                   <div>
                     <label className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                      Your Rating
+                      {tx('Your Rating')}
                     </label>
                     <div className="flex items-center gap-1.5">
                       {[1, 2, 3, 4, 5].map((s) => (
@@ -483,7 +482,7 @@ export function ProductTabsSection({
                         </button>
                       ))}
                       <span className="text-xs font-bold text-gold-text ml-2">
-                        {reviewRating} out of 5 Stars
+                        {reviewRating} {tx('out of 5 Stars')}
                       </span>
                     </div>
                   </div>
@@ -491,7 +490,7 @@ export function ProductTabsSection({
                   {/* Review Textarea */}
                   <div>
                     <label className="block text-xs font-bold text-forest uppercase tracking-wider mb-1.5">
-                      Your Review
+                      {tx('Your Review')}
                     </label>
                     <textarea
                       name="review_text"
@@ -507,7 +506,7 @@ export function ProductTabsSection({
                     disabled={isSubmittingReview}
                     className="inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-[5px] bg-forest text-white text-xs sm:text-sm font-bold shadow-xs hover:bg-leaf transition-all disabled:opacity-50 cursor-pointer"
                   >
-                    {isSubmittingReview ? "Submitting..." : "Submit Review"}
+                    {isSubmittingReview ? tx('Submitting...') : tx('Submit Review')}
                   </button>
                 </form>
               )}
@@ -528,7 +527,7 @@ export function ProductTabsSection({
                         {(review.user?.full_name || "V")[0].toUpperCase()}
                       </div>
                       <span className="text-xs sm:text-sm font-bold text-forest">
-                        {review.user?.full_name || "Verified Customer"}
+                        {review.user?.full_name || tx('Verified Customer')}
                       </span>
                     </div>
                     <span className="text-xs text-muted">
@@ -550,8 +549,7 @@ export function ProductTabsSection({
             </div>
           ) : (
             <div className="text-center py-8 text-muted text-xs sm:text-sm">
-              No reviews yet. Be the first to try this product and write a
-              review!
+              {tx('No reviews yet. Be the first to try this product and write a review!')}
             </div>
           )}
         </div>

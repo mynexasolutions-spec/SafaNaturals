@@ -1,6 +1,7 @@
 'use server'
 
 import { createAdminClient } from '@/lib/supabase/admin'
+import { ONLINE_PAYMENT_ENABLED } from '@/lib/paymentConfig'
 import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
 import { getCart } from '@/actions/cart'
 import { getShippingConfig } from '@/actions/shipping'
@@ -12,29 +13,8 @@ import crypto from 'crypto'
 import { sendOrderConfirmationEmail } from '@/lib/brevo'
 import { markOrderPaid, markOrderFailed, expectedAmountPaise } from '@/lib/orderPayment'
 import { createReceiptToken } from '@/lib/receiptToken'
-
-type StockAdjustment = {
-  variantId: string
-  previousStock: number
-}
-
-async function rollbackPendingOrder(
-  adminClient: ReturnType<typeof createAdminClient>,
-  orderId: string,
-  adjustments: StockAdjustment[] = []
-) {
-  for (const adjustment of adjustments) {
-    await adminClient
-      .from('product_variants')
-      .update({
-        stock_quantity: adjustment.previousStock,
-        is_active: adjustment.previousStock > 0,
-      })
-      .eq('id', adjustment.variantId)
-  }
-
-  await adminClient.from('orders').delete().eq('id', orderId)
-}
+import { takeStock } from '@/lib/stock'
+import { ORDER_LIMIT, tooManyRequests } from '@/lib/loginLimit'
 
 // Initialize Razorpay
 let razorpayInstance: any = null
@@ -70,6 +50,10 @@ export async function createOrder(
   if (!isSupabaseConfigured) return { success: false, error: NOT_LIVE_YET.order }
 
   try {
+    if (paymentMethod === 'RAZORPAY' && !ONLINE_PAYMENT_ENABLED) {
+      return { success: false, error: 'Online payment is not available yet. Please choose Cash on Delivery.' }
+    }
+
     if (paymentMethod !== 'COD' && paymentMethod !== 'RAZORPAY') {
       return { success: false, error: 'Invalid payment method.' }
     }
@@ -122,7 +106,7 @@ export async function createOrder(
       }
     } else {
       // Direct Address Form Input
-      if (!addressInput.full_name || !addressInput.phone || !addressInput.address_line_1 || !addressInput.city || !addressInput.postal_code) {
+      if (!addressInput.full_name || !addressInput.phone || !addressInput.address_line_1 || !addressInput.city || !addressInput.state?.trim() || !addressInput.postal_code) {
         return { success: false, error: 'Please fill in all required shipping fields.' }
       }
 
@@ -200,33 +184,14 @@ export async function createOrder(
       }
     }
 
-    // 4. Determine user_id to assign to order
-    let targetUserId: string | null = null
+    // 4. Only a signed-in customer gets the order in their account. Emails are not verified yet, so an order is
+    //    never attached to an account just because the same email was typed at checkout.
+    const targetUserId: string | null = user?.id ?? null
     const checkoutEmail = shippingAddressSnapshot.email?.trim().toLowerCase()
-
-    // A) If current logged-in user matches the checkout email, attach to current user
-    if (user && user.email?.trim().toLowerCase() === checkoutEmail) {
-      targetUserId = user.id
-    } else if (checkoutEmail) {
-      // B) If customer entered an email, check if an existing profile exists for that email
-      const { data: matchedProfile } = await adminClient
-        .from('profiles')
-        .select('id')
-        .ilike('email', checkoutEmail)
-        .maybeSingle()
-
-      if (matchedProfile) {
-        targetUserId = matchedProfile.id
-      }
-    }
-
-    // C) If still not assigned and an authenticated user session is active
-    if (!targetUserId && user?.id) {
-      targetUserId = user.id
-    }
 
     // 5. Verify stock availability and calculate totals securely
     let subtotal = 0
+    const unitsWanted = new Map<string, number>()
     const orderItemsToInsert: any[] = []
 
     for (const item of items) {
@@ -236,6 +201,13 @@ export async function createOrder(
       }
 
       const product = Array.isArray(variant.products) ? variant.products[0] : variant.products
+      if (variant.is_active === false || !product || product.is_active === false) {
+        return {
+          success: false,
+          error: `"${product?.name || 'An item'} (${variant.variant_name})" is no longer available. Please remove it from your cart.`,
+        }
+      }
+
       const currentStock = Number(variant.stock_quantity ?? 0)
       const requestedQty = Number(item.quantity || 1)
 
@@ -244,7 +216,8 @@ export async function createOrder(
       }
 
       // Stock check: Prevent overselling
-      if (currentStock < requestedQty) {
+      unitsWanted.set(variant.id, (unitsWanted.get(variant.id) ?? 0) + requestedQty)
+      if (currentStock < unitsWanted.get(variant.id)!) {
         return {
           success: false,
           error: currentStock === 0
@@ -301,6 +274,10 @@ export async function createOrder(
 
     const total_amount = subtotal - discount_amount + shipping_cost
 
+    if (await tooManyRequests(ORDER_LIMIT)) {
+      return { success: false, error: 'Too many orders were placed from your network. Please try again in an hour or contact us.' }
+    }
+
     // Generate readable order number
     const order_number = `AS-${Date.now().toString().slice(-6)}-${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`
     const actualPaymentMethod = paymentMethod === 'RAZORPAY' ? 'Online Payment (Razorpay)' : 'Cash on Delivery (COD)'
@@ -346,35 +323,12 @@ export async function createOrder(
       return { success: false, error: 'Order item processing failed. Please contact support.' }
     }
 
-    // 8. Auto-Deduct Inventory Stock (COD only). Online orders reserve nothing
+    // 8. Take the packs out of stock (COD only). Online orders reserve nothing
     // until the payment is confirmed, so abandoned/failed payments never hold stock;
     // markOrderPaid deducts it once Razorpay confirms the payment.
-    const stockAdjustments: StockAdjustment[] = []
-    for (const item of paymentMethod === 'COD' ? items : []) {
-      const variant: any = item.product_variants
-      if (!variant?.id) continue
-
-      const currentStock = Number(variant.stock_quantity ?? 0)
-      const purchasedQty = Number(item.quantity || 1)
-      const newStock = Math.max(0, currentStock - purchasedQty)
-
-      const { error: inventoryError } = await adminClient
-        .from('product_variants')
-        .update({
-          stock_quantity: newStock,
-          is_active: newStock > 0,
-        })
-        .eq('id', variant.id)
-
-      if (inventoryError) {
-        await rollbackPendingOrder(adminClient, order.id, stockAdjustments)
-        return { success: false, error: 'Inventory could not be updated. Please try again.' }
-      }
-
-      stockAdjustments.push({
-        variantId: variant.id,
-        previousStock: currentStock,
-      })
+    if (paymentMethod === 'COD' && !(await takeStock(adminClient, orderItemsToInsert))) {
+      await adminClient.from('orders').delete().eq('id', order.id)
+      return { success: false, error: 'Sorry, someone just bought the last packs of an item in your cart. Please check your cart and try again.' }
     }
 
     revalidatePath('/shop')
@@ -384,7 +338,7 @@ export async function createOrder(
     // 8. Handle Payment Method Specific Logic
     if (paymentMethod === 'RAZORPAY') {
       if (!razorpayInstance) {
-        await rollbackPendingOrder(adminClient, order.id, stockAdjustments)
+        await adminClient.from('orders').delete().eq('id', order.id)
         return { 
           success: false, 
           error: 'Online Payment Gateway is currently under maintenance. Please select Cash on Delivery (COD) to place your order!' 
@@ -418,7 +372,7 @@ export async function createOrder(
         }
       } catch (err: any) {
         console.error('Razorpay Error:', err)
-        await rollbackPendingOrder(adminClient, order.id, stockAdjustments)
+        await adminClient.from('orders').delete().eq('id', order.id)
         return { 
           success: false, 
           error: 'Online payment could not be initialized. Please choose Cash on Delivery (COD).' 

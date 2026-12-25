@@ -9,6 +9,7 @@ import {
 import Link from 'next/link'
 import { Save, IndianRupee } from 'lucide-react'
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import type { Category, Product } from '@/types/database'
 
 interface ProductFormProps {
@@ -31,6 +32,68 @@ export default function ProductForm({ product, categories, initialGalleryImages 
   const [sellingPrice, setSellingPrice] = useState('')
   const [mrpPrice, setMrpPrice] = useState('')
 
+  // What is in the form right now: feeds the preview, and refills the form when saving fails
+  const [fields, setFields] = useState({
+    name: product?.name ?? '',
+    category_id: product?.category_id ?? '',
+    short_description: product?.short_description ?? '',
+    description: product?.description ?? '',
+    seo_title: product?.seo_title ?? '',
+    seo_description: product?.seo_description ?? '',
+    variant_name: 'Standard Pack',
+    stock_quantity: '100',
+    is_active: product?.is_active ?? true,
+    is_featured: product?.is_featured ?? false,
+  })
+  const readFields = (event: React.FormEvent<HTMLFormElement>) => {
+    const data = new FormData(event.currentTarget)
+    setFields((current) => ({
+      ...current,
+      ...Object.fromEntries(
+        Object.entries(current).map(([key, value]) => [
+          key,
+          typeof value === 'boolean' ? data.get(key) === 'on' : String(data.get(key) ?? value),
+        ])
+      ),
+    }))
+  }
+
+  const category = categories.find((cat) => cat.id === fields.category_id)
+  usePreviewDraft({
+    rows: {
+      products: [
+        {
+          id: product?.id ?? 'preview',
+          name: fields.name || 'New product',
+          short_description: fields.short_description,
+          description: fields.description,
+          featured_image_url: featuredImage || null,
+          categories: category ? { name: category.name, slug: category.slug } : null,
+          product_images: [...new Set([featuredImage, ...galleryImages])]
+            .filter(Boolean)
+            .map((image_url, i) => ({ id: `image-${i}`, image_url, sort_order: i })),
+          ...(isEditing
+            ? {}
+            : {
+                use_global_faqs: true,
+                product_information: [],
+                product_faqs: [],
+                product_variants: [
+                  {
+                    id: 'preview',
+                    variant_name: fields.variant_name || 'Standard Pack',
+                    price: Number(sellingPrice) || 0,
+                    original_price: Number(mrpPrice) || null,
+                    stock_quantity: Number(fields.stock_quantity) || 0,
+                    is_active: true,
+                  },
+                ],
+              }),
+        },
+      ],
+    },
+  })
+
   const discountInfo = (() => {
     const sp = parseFloat(sellingPrice)
     const mrp = parseFloat(mrpPrice)
@@ -43,7 +106,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
   })()
 
   return (
-    <form action={formAction} className="space-y-6">
+    <form action={formAction} onChange={readFields} className="space-y-6">
       {isEditing && <input type="hidden" name="id" value={product.id} />}
 
       {/* Error */}
@@ -59,7 +122,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
           Basic Information
         </h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 @lg:grid-cols-2 gap-5">
           {/* Name */}
           <div>
             <label
@@ -74,12 +137,12 @@ export default function ProductForm({ product, categories, initialGalleryImages 
               type="text"
               required
               maxLength={255}
-              defaultValue={product?.name || ''}
+              defaultValue={fields.name}
               placeholder="e.g. Pumpkin Seeds"
               className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
             />
             <p className="text-xs text-stone-400 mt-1.5">
-              Slug will be auto-generated from the name.
+              The page address is made from the name once and stays the same when you rename it.
             </p>
           </div>
 
@@ -95,7 +158,8 @@ export default function ProductForm({ product, categories, initialGalleryImages 
               id="product-category"
               name="category_id"
               required
-              defaultValue={product?.category_id || ''}
+              value={fields.category_id}
+              onChange={(e) => setFields((current) => ({ ...current, category_id: e.target.value }))}
               className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
             >
               <option value="">Select a category</option>
@@ -121,7 +185,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             name="short_description"
             type="text"
             maxLength={500}
-            defaultValue={product?.short_description || ''}
+            defaultValue={fields.short_description}
             placeholder="Brief one-liner about the product"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
@@ -140,7 +204,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             name="description"
             rows={6}
             maxLength={5000}
-            defaultValue={product?.description || ''}
+            defaultValue={fields.description}
             placeholder="Detailed product description..."
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200 resize-none"
           />
@@ -152,7 +216,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             id="product-active"
             name="is_active"
             type="checkbox"
-            defaultChecked={product?.is_active ?? true}
+            defaultChecked={fields.is_active}
             className="w-4 h-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
           />
           <label
@@ -169,7 +233,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             id="product-featured"
             name="is_featured"
             type="checkbox"
-            defaultChecked={product?.is_featured ?? false}
+            defaultChecked={fields.is_featured}
             className="w-4 h-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
           />
           <label
@@ -256,7 +320,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
 
           <input type="hidden" name="gallery_images" value={JSON.stringify(galleryImages)} />
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div className="grid grid-cols-2 @lg:grid-cols-4 gap-3 pt-2">
             {galleryImages.map((imgUrl, idx) => (
               <div
                 key={idx}
@@ -320,7 +384,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             Set the selling price and actual price (MRP) directly here. More pack sizes can be added on the edit page.
           </p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 @lg:grid-cols-2 gap-5">
             {/* Selling Price */}
             <div>
               <label
@@ -395,7 +459,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             </div>
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 pt-3 border-t border-stone-100">
+          <div className="grid grid-cols-1 @lg:grid-cols-2 gap-5 pt-3 border-t border-stone-100">
             {/* Pack Size / Variant Name */}
             <div>
               <label
@@ -408,7 +472,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
                 id="product-variant-name"
                 name="variant_name"
                 type="text"
-                defaultValue="Standard Pack"
+                defaultValue={fields.variant_name}
                 placeholder="e.g. 100g, 250g, Standard Pack"
                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
               />
@@ -430,7 +494,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
                 name="stock_quantity"
                 type="number"
                 min="0"
-                defaultValue={100}
+                defaultValue={fields.stock_quantity}
                 placeholder="100"
                 className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
               />
@@ -465,7 +529,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             name="seo_title"
             type="text"
             maxLength={60}
-            defaultValue={product?.seo_title || ''}
+            defaultValue={fields.seo_title}
             placeholder="Custom title for search engines"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
           />
@@ -483,7 +547,7 @@ export default function ProductForm({ product, categories, initialGalleryImages 
             name="seo_description"
             rows={2}
             maxLength={160}
-            defaultValue={product?.seo_description || ''}
+            defaultValue={fields.seo_description}
             placeholder="Meta description for search results"
             className="w-full px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200 resize-none"
           />

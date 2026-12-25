@@ -19,7 +19,7 @@ async function decrementVariantStock(admin: AdminClient, variantId: string, quan
     const next = Math.max(0, Number(variant.stock_quantity) - quantity)
     const { data: updated } = await admin
       .from('product_variants')
-      .update({ stock_quantity: next, is_active: next > 0 })
+      .update({ stock_quantity: next })
       .eq('id', variantId)
       .eq('stock_quantity', variant.stock_quantity)
       .select('id')

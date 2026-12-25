@@ -1,5 +1,6 @@
 'use client'
 
+import { useT } from '@/contexts/SiteContext'
 import { useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -16,6 +17,7 @@ export function ProductImageGallery({
   featuredImage,
   productName = 'Product Showcase',
 }: ProductImageGalleryProps) {
+  const tx = useT()
   // Every image saved for the product: the featured one first, then the rest in admin order, no duplicates
   const gallery = useMemo(() => {
     const urls: string[] = []
@@ -92,7 +94,7 @@ export function ProductImageGallery({
           </button>
         ) : (
           <div className="absolute inset-0 flex items-center justify-center bg-page">
-            <span className="text-stone-600 font-medium text-sm">No Image Available</span>
+            <span className="text-stone-600 font-medium text-sm">{tx('No Image Available')}</span>
           </div>
         )}
 

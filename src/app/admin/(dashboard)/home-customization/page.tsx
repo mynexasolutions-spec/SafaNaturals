@@ -1,4 +1,5 @@
-import { getHomeContent } from '@/actions/admin/homeContent'
+import { requireAdmin } from '@/lib/adminAuth'
+import { getHome } from '@/lib/site'
 import { getHeroLinkOptions } from '@/actions/admin/hero'
 import { HomeCustomizer } from './_components/HomeCustomizer'
 
@@ -9,7 +10,8 @@ export const metadata = {
 export const dynamic = 'force-dynamic'
 
 export default async function AdminHomeCustomizationPage() {
-  const [content, linkOptions] = await Promise.all([getHomeContent(), getHeroLinkOptions()])
+  await requireAdmin()
+  const [content, linkOptions] = await Promise.all([getHome(), getHeroLinkOptions()])
 
   return (
     <div className="space-y-6">

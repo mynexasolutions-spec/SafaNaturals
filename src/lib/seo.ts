@@ -1,31 +1,13 @@
 import type { Metadata } from 'next'
+import { contactAddress, SITE_DEFAULTS, socialLinks, type SiteContent } from '@/lib/siteContent'
 
 /** Public address of the website. Set NEXT_PUBLIC_SITE_URL in the environment; on Vercel the project domain is the fallback. */
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '') ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000')
-export const SITE_NAME = 'SAFA NATURALS'
 
-export const CONTACT = {
-  phone: '+91 70004 34523',
-  whatsapp: '917000434523',
-  email: 'safanaturals.in@gmail.com',
-  city: 'Jirapur',
-  district: 'Rajgarh',
-  region: 'Madhya Pradesh',
-  postalCode: '465691',
-  country: 'IN',
-}
-
-export const CONTACT_ADDRESS = `${CONTACT.city} ${CONTACT.postalCode} (${CONTACT.district}), ${CONTACT.region}, India`
-
-/**
- * Social media pages. The icons in the footer and on the Contact page appear as soon as a link is added here, e.g.
- * { name: 'Instagram', href: 'https://www.instagram.com/your-page' }
- */
-export const SOCIAL_LINKS: { name: 'Instagram' | 'Facebook' | 'YouTube'; href: string }[] = [
-  { name: 'Instagram', href: 'https://www.instagram.com/safanaturals_/' },
-]
+/** Used where the editable content cannot be read (emails). Everything else uses getSite(). */
+export const CONTACT_ADDRESS = contactAddress(SITE_DEFAULTS.contact)
 
 /** Turns a path ("/shop") or an image URL into a full https address. */
 export function absoluteUrl(pathOrUrl?: string | null): string {
@@ -44,45 +26,45 @@ export const NO_INDEX: Metadata['robots'] = {
 
 type Json = Record<string, unknown>
 
-export function organizationJsonLd(): Json {
+export function organizationJsonLd({ brand, contact, seo }: SiteContent): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': `${SITE_URL}/#organization`,
-    name: SITE_NAME,
+    name: brand.siteName,
     url: SITE_URL,
-    logo: absoluteUrl('/images/safa/leaf-icon.png'),
-    image: absoluteUrl('/images/safa/leaf-icon.png'),
-    description: 'SAFA NATURALS sells premium edible seeds, including pumpkin, chia and sunflower seeds, delivered across India.',
-    email: CONTACT.email,
-    telephone: CONTACT.phone,
+    logo: absoluteUrl(brand.iconImage),
+    image: absoluteUrl(brand.iconImage),
+    description: seo.shareDescription,
+    email: contact.email,
+    telephone: contact.phone,
     address: {
       '@type': 'PostalAddress',
-      addressLocality: CONTACT.city,
-      addressRegion: CONTACT.region,
-      postalCode: CONTACT.postalCode,
-      addressCountry: CONTACT.country,
+      addressLocality: contact.city,
+      addressRegion: contact.state,
+      postalCode: contact.pinCode,
+      addressCountry: 'IN',
     },
     contactPoint: [
       {
         '@type': 'ContactPoint',
         contactType: 'customer service',
-        telephone: CONTACT.phone,
-        email: CONTACT.email,
+        telephone: contact.phone,
+        email: contact.email,
         areaServed: 'IN',
       },
     ],
-    sameAs: SOCIAL_LINKS.map((social) => social.href),
+    sameAs: socialLinks(contact).map((social) => social.href),
   }
 }
 
-export function websiteJsonLd(): Json {
+export function websiteJsonLd({ brand }: SiteContent): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
     '@id': `${SITE_URL}/#website`,
     url: SITE_URL,
-    name: SITE_NAME,
+    name: brand.siteName,
     inLanguage: 'en-IN',
     publisher: { '@id': `${SITE_URL}/#organization` },
     potentialAction: {
@@ -107,6 +89,7 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]): Json 
 }
 
 type ProductLd = {
+  brandName: string
   slug: string
   name: string
   description?: string | null
@@ -132,7 +115,7 @@ export function productJsonLd(product: ProductLd): Json {
     '@id': `${url}#product`,
     name: product.name,
     url,
-    brand: { '@type': 'Brand', name: SITE_NAME },
+    brand: { '@type': 'Brand', name: product.brandName },
     manufacturer: { '@id': `${SITE_URL}/#organization` },
   }
   if (product.description) ld.description = product.description

@@ -1,10 +1,14 @@
 import type { MetadataRoute } from 'next'
+import { getSite } from '@/lib/site'
 
-export default function manifest(): MetadataRoute.Manifest {
+export const dynamic = 'force-dynamic'
+
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const { brand, seo } = await getSite()
   return {
-    name: 'SAFA NATURALS — Premium Edible Seeds',
-    short_name: 'SAFA NATURALS',
-    description: 'Premium pumpkin, chia and sunflower seeds, delivered across India.',
+    name: seo.shareTitle,
+    short_name: brand.siteName,
+    description: seo.shareDescription,
     start_url: '/',
     display: 'standalone',
     background_color: '#FAFAF2',

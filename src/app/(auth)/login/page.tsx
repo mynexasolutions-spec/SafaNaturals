@@ -1,8 +1,10 @@
 'use client'
 
+import { useSite, useT } from '@/contexts/SiteContext'
 import { Suspense, useEffect, useState, useTransition } from 'react'
 import {
   customerPasswordLogin,
+  customerSignup,
   requestSignupOtp,
   verifySignupOtp,
   requestLoginOtp,
@@ -18,6 +20,7 @@ import {
   KeyRound,
   RefreshCw,
 } from 'lucide-react'
+import { EMAIL_OTP_ENABLED, MIN_PASSWORD_LENGTH } from '@/lib/authConfig'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -62,16 +65,17 @@ function OtpStep({
   onBack: () => void
   onSubmit: (e: React.FormEvent) => void
 }) {
+  const tx = useT()
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="text-base p-3.5 rounded-[5px] bg-page border border-line text-muted leading-relaxed">
-        We sent a 6-digit code to <strong className="text-forest break-all">{email}</strong>. It is valid for{' '}
-        <strong>10 minutes</strong>. Check your Spam folder if you do not see it.
+        {tx('We sent a 6-digit code to')} <strong className="text-forest break-all">{email}</strong>{tx('. It is valid for')}{' '}
+        <strong>{tx('10 minutes')}</strong>{tx('. Check your Spam folder if you do not see it.')}
       </div>
 
       <div>
         <label htmlFor="otp-code" className={LABEL_CLASS}>
-          {purpose === 'signup' ? 'Verification Code' : 'Login Code'}
+          {purpose === 'signup' ? tx('Verification Code') : tx('Login Code')}
         </label>
         <div className="relative">
           <input
@@ -95,12 +99,12 @@ function OtpStep({
         {isPending ? (
           <>
             <Loader2 className="w-4.5 h-4.5 animate-spin text-white" />
-            <span>Verifying...</span>
+            <span>{tx('Verifying...')}</span>
           </>
         ) : (
           <>
             <ShieldCheck className="w-4.5 h-4.5" />
-            <span>{purpose === 'signup' ? 'Verify & Create Account' : 'Verify & Sign In'}</span>
+            <span>{purpose === 'signup' ? tx('Verify & Create Account') : tx('Verify & Sign In')}</span>
           </>
         )}
       </button>
@@ -111,7 +115,7 @@ function OtpStep({
           onClick={onBack}
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-muted hover:text-gold-text transition-colors cursor-pointer"
         >
-          <span>Change email</span>
+          <span>{tx('Change email')}</span>
         </button>
 
         <button
@@ -121,7 +125,7 @@ function OtpStep({
           className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-gold-text hover:text-gold-text transition-colors cursor-pointer disabled:text-muted disabled:cursor-not-allowed"
         >
           <RefreshCw className="w-4 h-4" />
-          <span>{seconds > 0 ? `Resend code in ${seconds}s` : 'Resend code'}</span>
+          <span>{seconds > 0 ? `${tx('Resend code in')} ${seconds}s` : tx('Resend code')}</span>
         </button>
       </div>
     </form>
@@ -129,6 +133,8 @@ function OtpStep({
 }
 
 function LoginForm() {
+  const tx = useT()
+  const { brand } = useSite()
   const searchParams = useSearchParams()
   const nextParam = searchParams.get('next') || searchParams.get('redirect') || '/account'
 
@@ -202,7 +208,7 @@ function LoginForm() {
       }
       setLoginOtpSent(true)
       setLoginCode('')
-      setSuccessMessage('Login code sent to your email.')
+      setSuccessMessage(tx('Login code sent to your email.'))
     })
   }
 
@@ -219,7 +225,23 @@ function LoginForm() {
     })
   }
 
-  // 3. Signup with email OTP — send / resend
+  // 3. Signup. The email code step comes back when NEXT_PUBLIC_EMAIL_OTP is switched on.
+  const handleSignup = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (EMAIL_OTP_ENABLED) return sendSignupCode()
+    resetFeedback()
+    startTransition(async () => {
+      const formData = new FormData()
+      formData.append('full_name', fullName)
+      formData.append('email', signupEmail)
+      formData.append('password', signupPassword)
+      formData.append('redirectTo', nextParam)
+      const res = await customerSignup({}, formData)
+      if (res?.error) setError(res.error)
+    })
+  }
+
+  // Signup with email OTP — send / resend
   const sendSignupCode = (e?: React.FormEvent) => {
     e?.preventDefault()
     resetFeedback()
@@ -237,7 +259,7 @@ function LoginForm() {
       }
       setSignupOtpSent(true)
       setSignupCode('')
-      setSuccessMessage('Verification code sent to your email.')
+      setSuccessMessage(tx('Verification code sent to your email.'))
     })
   }
 
@@ -257,22 +279,22 @@ function LoginForm() {
   const heading =
     mode === 'signup'
       ? signupOtpSent
-        ? 'Verify Your Email'
-        : 'Create New Account'
+        ? tx('Verify Your Email')
+        : tx('Create New Account')
       : method === 'otp'
-        ? 'Sign In with Email OTP'
-        : 'Sign In to Your Account'
+        ? tx('Sign In with Email OTP')
+        : tx('Sign In to Your Account')
 
   const subheading =
     mode === 'signup'
       ? signupOtpSent
-        ? 'Enter the 6-digit code we emailed you to finish creating your account.'
-        : 'Join for faster checkout and order tracking.'
+        ? tx('Enter the 6-digit code we emailed you to finish creating your account.')
+        : tx('Join for faster checkout and order tracking.')
       : method === 'otp'
         ? loginOtpSent
-          ? 'Enter the 6-digit code we emailed you.'
-          : 'We will email a one-time code to your registered address.'
-        : 'Access your orders, saved addresses and exclusive offers.'
+          ? tx('Enter the 6-digit code we emailed you.')
+          : tx('We will email a one-time code to your registered address.')
+        : tx('Access your orders, saved addresses and exclusive offers.')
 
   return (
     <div className="bg-white rounded-[5px] shadow-[0_4px_24px_rgba(11,61,11,0.06)] border border-line p-5 sm:p-7 lg:p-8">
@@ -280,8 +302,8 @@ function LoginForm() {
       <div className="text-center mb-5 sm:mb-6">
         <Link href="/" className="inline-block mb-4 sm:mb-5">
           <Image
-            src="/images/safa/logo-on-light.png"
-            alt="SAFA NATURALS"
+            src={brand.logoImage}
+            alt={brand.siteName}
             width={960}
             height={234}
             sizes="240px"
@@ -305,7 +327,7 @@ function LoginForm() {
             mode === 'signin' ? 'bg-leaf text-white shadow-2xs' : 'text-muted hover:text-forest'
           }`}
         >
-          <span>Sign In</span>
+          <span>{tx('Sign In')}</span>
         </button>
         <button
           type="button"
@@ -315,21 +337,21 @@ function LoginForm() {
           }`}
         >
           <UserPlus className="w-4 h-4" />
-          <span>New Account</span>
+          <span>{tx('New Account')}</span>
         </button>
       </div>
 
       {/* ── Error & Success Alerts ── */}
       {error && (
         <div className="mb-4 p-3 rounded-[5px] bg-[#FFF5F5] border border-[#FEB2B2] text-red-700 text-xs sm:text-sm flex items-start gap-2">
-          <span className="font-bold shrink-0">Error:</span>
+          <span className="font-bold shrink-0">{tx('Error:')}</span>
           <span className="leading-snug">{error}</span>
         </div>
       )}
 
       {successMessage && !error && (
         <div className="mb-4 p-3 rounded-[5px] bg-leaf-soft border border-leaf-line text-forest-soft text-xs sm:text-sm flex items-center gap-2">
-          <span className="font-bold shrink-0">Success:</span>
+          <span className="font-bold shrink-0">{tx('Success:')}</span>
           <span>{successMessage}</span>
         </div>
       )}
@@ -338,12 +360,12 @@ function LoginForm() {
       {mode === 'signin' && (
         <>
           {/* Password / OTP method switch */}
-          {!loginOtpSent && (
+          {EMAIL_OTP_ENABLED && !loginOtpSent && (
             <div role="tablist" className="grid grid-cols-2 mb-5 border-b border-line">
               {(
                 [
-                  { key: 'password', label: 'Password', icon: Lock },
-                  { key: 'otp', label: 'Email OTP', icon: KeyRound },
+                  { key: 'password', label: tx('Password'), icon: Lock },
+                  { key: 'otp', label: tx('Email OTP'), icon: KeyRound },
                 ] as const
               ).map(({ key, label, icon: Icon }) => {
                 const active = method === key
@@ -372,7 +394,7 @@ function LoginForm() {
             <form onSubmit={handlePasswordLogin} className="space-y-4">
               <div>
                 <label htmlFor="login-email" className={LABEL_CLASS}>
-                  Email Address
+                  {tx('Email Address')}
                 </label>
                 <div className="relative">
                   <input
@@ -395,13 +417,13 @@ function LoginForm() {
                     htmlFor="login-password"
                     className="block text-xs sm:text-sm font-bold text-forest uppercase tracking-wider"
                   >
-                    Password
+                    {tx('Password')}
                   </label>
                   <Link
                     href="/forgot-password"
                     className="text-xs sm:text-sm font-bold text-gold-text hover:text-gold-text transition-colors"
                   >
-                    Forgot password?
+                    {tx('Forgot password?')}
                   </Link>
                 </div>
                 <div className="relative">
@@ -423,11 +445,11 @@ function LoginForm() {
                 {isPending ? (
                   <>
                     <Loader2 className="w-4.5 h-4.5 animate-spin text-white" />
-                    <span>Signing In...</span>
+                    <span>{tx('Signing In...')}</span>
                   </>
                 ) : (
                   <>
-                    <span>Sign In</span>
+                    <span>{tx('Sign In')}</span>
                   </>
                 )}
               </button>
@@ -438,7 +460,7 @@ function LoginForm() {
             <form onSubmit={sendLoginCode} className="space-y-4">
               <div>
                 <label htmlFor="login-otp-email" className={LABEL_CLASS}>
-                  Registered Email
+                  {tx('Registered Email')}
                 </label>
                 <div className="relative">
                   <input
@@ -459,12 +481,12 @@ function LoginForm() {
                 {isPending ? (
                   <>
                     <Loader2 className="w-4.5 h-4.5 animate-spin text-white" />
-                    <span>Sending Code...</span>
+                    <span>{tx('Sending Code...')}</span>
                   </>
                 ) : (
                   <>
                     <KeyRound className="w-4.5 h-4.5" />
-                    <span>Send Login Code</span>
+                    <span>{tx('Send Login Code')}</span>
                   </>
                 )}
               </button>
@@ -489,10 +511,10 @@ function LoginForm() {
 
       {/* ── CREATE ACCOUNT ── */}
       {mode === 'signup' && !signupOtpSent && (
-        <form onSubmit={sendSignupCode} className="space-y-4">
+        <form onSubmit={handleSignup} className="space-y-4">
           <div>
             <label htmlFor="signup-name" className={LABEL_CLASS}>
-              Full Name
+              {tx('Full Name')}
             </label>
             <div className="relative">
               <input
@@ -502,7 +524,7 @@ function LoginForm() {
                 autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Ramesh Kumar"
+                placeholder={tx('e.g. Ramesh Kumar')}
                 className={INPUT_CLASS}
               />
               <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-4.5 sm:h-4.5 text-muted pointer-events-none" />
@@ -511,7 +533,7 @@ function LoginForm() {
 
           <div>
             <label htmlFor="signup-email" className={LABEL_CLASS}>
-              Email Address
+              {tx('Email Address')}
             </label>
             <div className="relative">
               <input
@@ -530,14 +552,14 @@ function LoginForm() {
 
           <div>
             <label htmlFor="signup-password" className={LABEL_CLASS}>
-              Password <span className="text-muted font-normal lowercase">(min 6 chars)</span>
+              {tx('Password')} <span className="text-muted font-normal lowercase">{tx('(min 8 chars)')}</span>
             </label>
             <div className="relative">
               <input
                 id="signup-password"
                 type="password"
                 required
-                minLength={6}
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 value={signupPassword}
                 onChange={(e) => setSignupPassword(e.target.value)}
@@ -552,12 +574,12 @@ function LoginForm() {
             {isPending ? (
               <>
                 <Loader2 className="w-4.5 h-4.5 animate-spin text-white" />
-                <span>Sending Code...</span>
+                <span>{EMAIL_OTP_ENABLED ? tx('Sending Code...') : tx('Creating Account...')}</span>
               </>
             ) : (
               <>
-                <KeyRound className="w-4.5 h-4.5" />
-                <span>Send Verification Code</span>
+                <UserPlus className="w-4.5 h-4.5" />
+                <span>{EMAIL_OTP_ENABLED ? tx('Send Verification Code') : tx('Create Account')}</span>
               </>
             )}
           </button>
@@ -587,10 +609,10 @@ function LoginForm() {
       <div className="pt-3.5 border-t border-line mt-4 text-center space-y-1">
         <div className="flex items-center justify-center gap-1.5 text-xs sm:text-sm text-muted">
           <ShieldCheck className="w-4 h-4 text-forest-soft" />
-          <span>100% Encrypted &amp; Secure Authentication</span>
+          <span>{tx('100% Encrypted & Secure Authentication')}</span>
         </div>
         <p className="text-xs text-muted">
-          By continuing, you agree to our Terms of Service &amp; Privacy Policy.
+          {tx('By continuing, you agree to our Terms of Service & Privacy Policy.')}
         </p>
       </div>
     </div>
@@ -598,8 +620,9 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  const tx = useT()
   return (
-    <Suspense fallback={<div className="p-6 text-center text-xs text-muted">Loading login screen...</div>}>
+    <Suspense fallback={<div className="p-6 text-center text-xs text-muted">{tx('Loading login screen...')}</div>}>
       <LoginForm />
     </Suspense>
   )

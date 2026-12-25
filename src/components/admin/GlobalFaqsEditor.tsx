@@ -18,6 +18,7 @@ import {
   updateGlobalFaqOrders,
   setGlobalFaqActive,
 } from '@/actions/global_faqs'
+import { usePreviewDraft } from '@/components/admin/LivePreview'
 import { FAQ_ICONS, cleanFaqIcon, resolveFaqIcon } from '@/lib/faqIcons'
 
 type Faq = {
@@ -178,6 +179,7 @@ function FaqRow({
   const isActive = faq.is_active !== false
   const dirty =
     question.trim() !== faq.question || answer.trim() !== faq.answer || icon !== cleanFaqIcon(faq.icon)
+  usePreviewDraft(dirty ? { rows: { global_faqs: [{ ...faq, question, answer, icon }] } } : null)
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
