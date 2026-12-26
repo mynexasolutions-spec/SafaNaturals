@@ -3,16 +3,17 @@
 import { createAdminClient } from '@/lib/supabase/admin'
 import { ONLINE_PAYMENT_ENABLED } from '@/lib/paymentConfig'
 import { isSupabaseConfigured, NOT_LIVE_YET } from '@/lib/supabase/config'
-import { getCart } from '@/actions/cart'
+import { getBuyNowItems, getCart } from '@/actions/cart'
+import type { BuyNow } from '@/lib/buyNow'
 import { getShippingConfig } from '@/actions/shipping'
-import { checkCoupon, COUPON_COOKIE } from '@/lib/couponServer'
+import { checkCoupon, findCoupon, COUPON_COOKIE } from '@/lib/couponServer'
 import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import Razorpay from 'razorpay'
 import crypto from 'crypto'
 import { sendOrderEmails } from '@/lib/orderNotifications'
 import { ADDRESS_TOO_SHORT, isAddressTooShort } from '@/lib/addressRules'
-import { markOrderPaid, markOrderFailed, expectedAmountPaise } from '@/lib/orderPayment'
+import { markOrderPaid, markOrderFailed, expectedAmountPaise, readOrderNotes } from '@/lib/orderPayment'
 import { createReceiptToken } from '@/lib/receiptToken'
 import { takeStock } from '@/lib/stock'
 import { ORDER_LIMIT, tooManyRequests } from '@/lib/loginLimit'
@@ -46,7 +47,10 @@ import { getEffectiveUser } from '@/lib/userAuth'
 
 export async function createOrder(
   addressInput: string | ShippingAddressInput,
-  paymentMethod: 'COD' | 'RAZORPAY'
+  paymentMethod: 'COD' | 'RAZORPAY',
+  buyNow: BuyNow | null = null,
+  /** The total on the customer's screen */
+  shownTotal?: number
 ) {
   if (!isSupabaseConfigured) return { success: false, error: NOT_LIVE_YET.order }
 
@@ -64,12 +68,15 @@ export async function createOrder(
     // 1. Check user authentication via JWT / direct DB session
     const user = await getEffectiveUser()
 
-    // 2. Fetch cart items (works for both authenticated and guest users)
-    const cartRes = await getCart()
+    // 2. Fetch the items: the whole cart, or only the Buy Now product (prices always come from the database)
+    const cartRes = buyNow ? await getBuyNowItems(buyNow) : await getCart()
     const items = cartRes.items || []
 
     if (items.length === 0) {
-      return { success: false, error: 'Your cart is empty. Please add items to proceed.' }
+      return {
+        success: false,
+        error: buyNow ? 'This product is no longer available.' : 'Your cart is empty. Please add items to proceed.',
+      }
     }
 
     // 3. Resolve shipping address snapshot
@@ -206,7 +213,7 @@ export async function createOrder(
       if (variant.is_active === false || !product || product.is_active === false) {
         return {
           success: false,
-          error: `"${product?.name || 'An item'} (${variant.variant_name})" is no longer available. Please remove it from your cart.`,
+          error: `"${product?.name || 'An item'} (${variant.variant_name})" is no longer available.${buyNow ? '' : ' Please remove it from your cart.'}`,
         }
       }
 
@@ -224,7 +231,7 @@ export async function createOrder(
           success: false,
           error: currentStock === 0
             ? `Sorry, "${product?.name || 'Product'} (${variant.variant_name})" is currently out of stock.`
-            : `Only ${currentStock} unit(s) remaining for "${product?.name || 'Product'} (${variant.variant_name})". Please update your cart.`
+            : `Only ${currentStock} unit(s) remaining for "${product?.name || 'Product'} (${variant.variant_name})". Please ${buyNow ? 'choose a smaller quantity' : 'update your cart'}.`
         }
       }
 
@@ -258,7 +265,10 @@ export async function createOrder(
     let couponCode: string | null = null
     let discount_amount = 0
     const appliedCouponCode = (await cookies()).get(COUPON_COOKIE)?.value
-    if (appliedCouponCode) {
+    // Same rule as the checkout screen: a cart coupon that needs a bigger order is not used for a single product
+    const couponWaits =
+      !!buyNow && !!appliedCouponCode && subtotal < Number((await findCoupon(adminClient, appliedCouponCode))?.min_order_amount ?? 0)
+    if (appliedCouponCode && !couponWaits) {
       const couponResult = await checkCoupon(adminClient, appliedCouponCode, subtotal, {
         userId: targetUserId,
         email: checkoutEmail,
@@ -275,6 +285,15 @@ export async function createOrder(
     }
 
     const total_amount = subtotal - discount_amount + shipping_cost
+
+    // The cart, coupon or a price can change in another tab: never place an order for a total the customer did not see
+    if (typeof shownTotal === 'number' && expectedAmountPaise(shownTotal) !== expectedAmountPaise(total_amount)) {
+      return {
+        success: false,
+        totalChanged: true,
+        error: 'Your order has changed since this page was opened. The new total is now shown. Please check it and place the order again.',
+      }
+    }
 
     // Razorpay does not accept less than 1 rupee, e.g. after a 100% coupon
     if (paymentMethod === 'RAZORPAY' && total_amount < 1) {
@@ -335,7 +354,12 @@ export async function createOrder(
     // markOrderPaid deducts it once Razorpay confirms the payment.
     if (paymentMethod === 'COD' && !(await takeStock(adminClient, orderItemsToInsert))) {
       await adminClient.from('orders').delete().eq('id', order.id)
-      return { success: false, error: 'Sorry, someone just bought the last packs of an item in your cart. Please check your cart and try again.' }
+      return {
+        success: false,
+        error: buyNow
+          ? 'Sorry, someone just bought the last packs of this product.'
+          : 'Sorry, someone just bought the last packs of an item in your cart. Please check your cart and try again.',
+      }
     }
 
     revalidatePath('/shop')
@@ -359,7 +383,7 @@ export async function createOrder(
           receipt: order.id,
           payment_capture: 1,
           // Lets the webhook find the order even without the saved Razorpay order id
-          notes: { internal_order_id: order.id, order_number: order.order_number },
+          notes: { internal_order_id: order.id, order_number: order.order_number, ...(buyNow ? { buy_now: '1' } : {}), ...(couponCode ? { coupon: couponCode } : {}) },
         }
 
         const rzpOrder = await razorpayInstance.orders.create(options)
@@ -392,9 +416,8 @@ export async function createOrder(
       }
     }
 
-    // 9. COD Flow: Clear cart
-    // Clear user cart if authenticated
-    if (user) {
+    // 9. COD Flow: Clear cart (a Buy Now order leaves it as it is)
+    if (user && !buyNow) {
       await adminClient
         .from('cart_items')
         .delete()
@@ -404,8 +427,8 @@ export async function createOrder(
     // Clear guest cart cookie (and the used coupon)
     try {
       const cookieStore = await cookies()
-      cookieStore.delete('guest_cart')
-      cookieStore.delete(COUPON_COOKIE)
+      if (!buyNow) cookieStore.delete('guest_cart')
+      if (!buyNow || couponCode) cookieStore.delete(COUPON_COOKIE)
     } catch (e) {
       console.warn('Could not clear guest cart cookie:', e)
     }
@@ -523,15 +546,17 @@ export async function verifyRazorpayPayment(
       return { success: false, error: 'Failed to update order payment status' }
     }
 
-    // Clear the buyer's cart
+    // Clear the buyer's cart, unless this was a Buy Now order. If Razorpay cannot tell us, the cart is kept.
+    const notes = await readOrderNotes(razorpay_order_id)
+    const cartWasOrdered = !!notes && !notes.buy_now
     const user = await getEffectiveUser()
-    if (user) {
+    if (user && cartWasOrdered) {
       await adminClient.from('cart_items').delete().eq('user_id', user.id)
     }
 
     const cookieStore = await cookies()
-    cookieStore.delete('guest_cart')
-    cookieStore.delete(COUPON_COOKIE)
+    if (cartWasOrdered) cookieStore.delete('guest_cart')
+    if (cartWasOrdered || notes?.coupon) cookieStore.delete(COUPON_COOKIE)
 
     revalidatePath('/shop')
     revalidatePath('/cart')

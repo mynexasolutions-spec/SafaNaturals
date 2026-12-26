@@ -8,6 +8,7 @@ import { revalidatePath } from 'next/cache'
 import { cookies } from 'next/headers'
 import { isSupabaseConfigured } from '@/lib/supabase/config'
 import { FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
+import type { BuyNow } from '@/lib/buyNow'
 
 type GuestCartItem = {
   id: string
@@ -214,8 +215,8 @@ export async function updateCartQuantity(cartItemId: string, quantity: number) {
   }
 }
 
-async function resolveGuestCartItems(): Promise<any[]> {
-  const cart = await getGuestCart()
+async function resolveGuestCartItems(lines?: GuestCartItem[]): Promise<any[]> {
+  const cart = lines ?? (await getGuestCart())
   if (cart.length === 0) return []
 
   const variantIds = cart.map(i => i.variant_id)
@@ -357,6 +358,12 @@ export async function getCart() {
     }
     return { success: true, items: [] }
   }
+}
+
+/** The single line of a "Buy Now" order, in the same shape as getCart. Empty when the pack or quantity is not valid. */
+export async function getBuyNowItems(buyNow: BuyNow) {
+  const line = { id: 'buy_now', variant_id: buyNow?.variantId, quantity: buyNow?.quantity, created_at: 0 }
+  return { success: true, items: isGuestCartItem(line) ? await resolveGuestCartItems([line]) : [] }
 }
 
 export async function getCartCount() {

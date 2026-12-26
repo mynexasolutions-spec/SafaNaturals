@@ -15,6 +15,7 @@ import { BottomBanner } from '@/components/storefront/BottomBanner'
 import { FALLBACK_PRODUCTS } from '@/lib/fallbackCatalog'
 import { getHome, getSite } from '@/lib/site'
 import { withDraftRows } from '@/lib/preview'
+import { inProductOrder } from '@/lib/productOrder'
 import { CARD_COLUMNS, toCardProduct, type CardProduct, type ProductRow } from '@/lib/productCard'
 
 export async function generateMetadata() {
@@ -29,12 +30,15 @@ export const dynamic = 'force-dynamic'
 async function getBestsellers(): Promise<CardProduct[]> {
   try {
     const supabase = await createClient()
-    const { data, error } = await supabase
-      .from('products')
-      .select(CARD_COLUMNS)
-      .eq('is_active', true)
-      .eq('is_featured', true)
-      .order('created_at', { ascending: true })
+    const { data, error } = await inProductOrder((column) =>
+      supabase
+        .from('products')
+        .select(CARD_COLUMNS)
+        .eq('is_active', true)
+        .eq('is_featured', true)
+        .order(column)
+        .order('name')
+    )
     if (error) throw error
     const rows = await withDraftRows<ProductRow & { is_active?: boolean; is_featured?: boolean }>('products', data as ProductRow[])
     return rows.filter((row) => row.is_active !== false && row.is_featured !== false).map(toCardProduct)

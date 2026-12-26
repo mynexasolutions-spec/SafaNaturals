@@ -1,5 +1,6 @@
 import { requireAdmin } from '@/lib/adminAuth'
 import { createAdminClient } from '@/lib/supabase/admin'
+import { inProductOrder } from '@/lib/productOrder'
 import Link from 'next/link'
 import { Plus } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -15,10 +16,13 @@ export default async function ProductsPage() {
   await requireAdmin()
   const supabase = createAdminClient()
 
-  const { data: products } = await supabase
-    .from('products')
-    .select('*, categories(name), product_variants(price, stock_quantity, is_active)')
-    .order('created_at', { ascending: false })
+  const { data: products } = await inProductOrder((column) =>
+    supabase
+      .from('products')
+      .select('*, categories(name), product_variants(price, stock_quantity, is_active)')
+      .order(column)
+      .order('name')
+  )
 
   return (
     <div className="space-y-6">

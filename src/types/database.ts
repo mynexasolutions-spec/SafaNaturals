@@ -63,6 +63,8 @@ export interface Product {
   review_count: number
   is_active: boolean
   is_featured: boolean
+  /** Position on the website; null = not placed yet, shown last */
+  display_order?: number | null
   seo_title: string | null
   seo_description: string | null
   created_at: string

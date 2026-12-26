@@ -9,6 +9,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ShopSidebar } from './_components/ShopSidebar'
 import { Sparkles, X, Leaf } from 'lucide-react'
+import { inProductOrder } from '@/lib/productOrder'
 import { toCardProduct } from '@/lib/productCard'
 import { withDraftRows } from '@/lib/preview'
 import { getSite, getT } from '@/lib/site'
@@ -143,38 +144,43 @@ export default async function ShopPage({
   if (categoryFilter && !selectedCategory && dbCategories.length > 0) notFound()
 
   // Build the products query
-  let query = supabase
-    .from('products')
-    .select(`
-      *,
-      categories (
-        id,
-        name,
-        slug
-      ),
-      product_variants (
-        id,
-        variant_name,
-        price,
-        original_price,
-        stock_quantity,
-        is_active
-      ),
-      product_information (label, value)
-    `, { count: 'exact' })
-    .eq('is_active', true)
+  const buildQuery = () => {
+    let query = supabase
+      .from('products')
+      .select(`
+        *,
+        categories (
+          id,
+          name,
+          slug
+        ),
+        product_variants (
+          id,
+          variant_name,
+          price,
+          original_price,
+          stock_quantity,
+          is_active
+        ),
+        product_information (label, value)
+      `, { count: 'exact' })
+      .eq('is_active', true)
 
-  if (selectedCategory && dbCategories && dbCategories.length > 0) {
-    query = query.eq('category_id', selectedCategory.id)
+    if (selectedCategory && dbCategories && dbCategories.length > 0) {
+      query = query.eq('category_id', selectedCategory.id)
+    }
+
+    if (searchTerm) {
+      query = query.or(`name.ilike.%${searchTerm}%,short_description.ilike.%${searchTerm}%,slug.ilike.%${searchTerm}%`)
+    }
+
+    return query
   }
 
-  if (searchTerm) {
-    query = query.or(`name.ilike.%${searchTerm}%,short_description.ilike.%${searchTerm}%,slug.ilike.%${searchTerm}%`)
-  }
-
-  query = query.order('name', { ascending: true }).range(from, to)
-
-  const productsRes = await fetchWithTimeout(query)
+  // Each run starts from its own copy of the query, because .order() adds to the query it is called on
+  const productsRes = await fetchWithTimeout(
+    inProductOrder((column) => buildQuery().order(column).order('name').range(from, to))
+  )
   const products = (await withDraftRows<any>('products', (productsRes as any)?.data || [])).filter((product) => product.is_active !== false)
   const count = (productsRes as any)?.count || (products ? products.length : 0)
 

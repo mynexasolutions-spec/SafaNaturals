@@ -4,9 +4,10 @@ import { NO_INDEX } from '@/lib/seo'
 import { CornerAccentImage } from '@/components/storefront/CornerAccents'
 import { getEffectiveUser } from '@/lib/userAuth'
 import { redirect } from 'next/navigation'
-import { getCart } from '@/actions/cart'
+import { getBuyNowItems, getCart } from '@/actions/cart'
+import { readBuyNow } from '@/lib/buyNow'
 import { getShippingConfig } from '@/actions/shipping'
-import { getAppliedCoupon } from '@/actions/coupons'
+import { getAppliedCoupon, getPublicOffers } from '@/actions/coupons'
 import { CheckoutClient } from './_components/CheckoutClient'
 import Link from 'next/link'
 import { ShieldCheck } from 'lucide-react'
@@ -19,15 +20,21 @@ export const metadata = {
 
 export const dynamic = 'force-dynamic'
 
-export default async function CheckoutPage() {
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const buyNow = readBuyNow(await searchParams)
   const tx = await getT()
   const user = await getEffectiveUser()
 
-  // Get Cart & Shipping Configuration in parallel
-  const [{ items }, shippingConfig, appliedCoupon] = await Promise.all([
-    getCart(),
+  // Get the items (the cart, or the single Buy Now product) & Shipping Configuration in parallel
+  const [{ items }, shippingConfig, appliedCoupon, offers] = await Promise.all([
+    buyNow ? getBuyNowItems(buyNow) : getCart(),
     getShippingConfig(),
     getAppliedCoupon(),
+    getPublicOffers(),
   ])
 
   if (!items || items.length === 0) {
@@ -116,6 +123,8 @@ export default async function CheckoutPage() {
           userEmail={user?.email || ''}
           shippingConfig={shippingConfig}
           appliedCoupon={appliedCoupon}
+          offers={offers}
+          buyNow={buyNow}
         />
       </div>
     </div>

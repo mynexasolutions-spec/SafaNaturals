@@ -1,43 +1,67 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, Copy, Images, Loader2, Upload, X } from 'lucide-react'
+import { Check, Copy, Images, Loader2, Trash2, Upload, X } from 'lucide-react'
 import { ImageKitUpload } from '@/components/admin/ImageKitUpload'
 
-type MediaFile = { id: string; name: string; url: string; width?: number; height?: number }
+type MediaFile = { id: string; name: string; url: string; width?: number; height?: number; used: boolean }
+
+const PAGE_SIZE = 40
 
 const smallButton =
   'inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-lg border border-stone-300 bg-white px-3 text-xs font-semibold text-stone-700 transition-colors hover:bg-stone-50 disabled:opacity-60'
 
-/** Every image in ImageKit. With `onPick` a click chooses the image, without it the address can be copied. */
+/** The images on the website and, apart from them, uploads that nothing uses. With `onPick` a click chooses the image, without it the address can be copied. */
 export function MediaLibrary({ onPick }: { onPick?: (url: string) => void }) {
   const [files, setFiles] = useState<MediaFile[]>([])
-  const [more, setMore] = useState(false)
+  const [tab, setTab] = useState<'used' | 'unused'>('used')
+  const [visible, setVisible] = useState(PAGE_SIZE)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [copied, setCopied] = useState('')
+  const [deleting, setDeleting] = useState('')
 
-  const load = useCallback(async (skip: number) => {
-    try {
-      const response = await fetch(`/api/imagekit/files?skip=${skip}`)
-      const data = await response.json()
-      if (!response.ok) throw new Error(data.error)
-      setFiles((current) => (skip ? [...current, ...data.files] : data.files))
-      setMore(data.more)
-      setError('')
-    } catch (err) {
-      setError((err instanceof Error && err.message) || 'The media library could not be loaded.')
-    } finally {
-      setLoading(false)
+  useEffect(() => {
+    let active = true
+    fetch('/api/imagekit/files')
+      .then(async (response) => {
+        const data = await response.json()
+        if (!response.ok) throw new Error(data.error)
+        // Keep an image that was uploaded while the list was loading
+        if (active) setFiles((current) => [...current.filter((file) => !data.files.some((f: MediaFile) => f.id === file.id)), ...data.files])
+      })
+      .catch((err) => active && setError((err instanceof Error && err.message) || 'The media library could not be loaded.'))
+      .finally(() => active && setLoading(false))
+    return () => {
+      active = false
     }
   }, [])
 
-  useEffect(() => {
-    // The state only changes after the answer arrives
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void load(0)
-  }, [load])
+  const showTab = (next: 'used' | 'unused') => {
+    setTab(next)
+    setVisible(PAGE_SIZE)
+  }
+
+  const remove = async (file: MediaFile) => {
+    if (!window.confirm(`Delete "${file.name}" for good? If you just added it to a form that is not saved yet, save that form first.`)) return
+    setDeleting(file.id)
+    setError('')
+    try {
+      const response = await fetch(`/api/imagekit/files?id=${encodeURIComponent(file.id)}`, { method: 'DELETE' })
+      const data = await response.json()
+      if (response.ok) setFiles((current) => current.filter((f) => f.id !== file.id))
+      else {
+        // It was put on the website in the meantime
+        if (data.used) setFiles((current) => current.map((f) => (f.id === file.id ? { ...f, used: true } : f)))
+        setError(data.error)
+      }
+    } catch {
+      setError('The image could not be deleted. Please try again.')
+    } finally {
+      setDeleting('')
+    }
+  }
 
   const copy = async (file: MediaFile) => {
     await navigator.clipboard.writeText(file.url)
@@ -45,13 +69,18 @@ export function MediaLibrary({ onPick }: { onPick?: (url: string) => void }) {
     setTimeout(() => setCopied((id) => (id === file.id ? '' : id)), 2000)
   }
 
+  const inTab = files.filter((file) => file.used === (tab === 'used'))
+
   return (
     <div className="space-y-4">
       <ImageKitUpload
         folder="/uploads"
         multiple
         maxFiles={20}
-        onSuccess={(res) => setFiles((current) => [{ id: res.fileId, name: res.name, url: res.url }, ...current])}
+        onSuccess={(res) => {
+          setFiles((current) => [{ id: res.fileId, name: res.name, url: res.url, used: false }, ...current])
+          showTab('unused')
+        }}
       >
         {({ open, isUploading }) => (
           <button type="button" onClick={open} disabled={isUploading} className={smallButton}>
@@ -61,10 +90,32 @@ export function MediaLibrary({ onPick }: { onPick?: (url: string) => void }) {
         )}
       </ImageKitUpload>
 
-      {error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+      <div className="flex flex-wrap gap-2">
+        {([['used', 'On the website'], ['unused', 'Not used']] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-pressed={tab === key}
+            onClick={() => showTab(key)}
+            className={`min-h-11 cursor-pointer rounded-full border px-4 text-sm font-semibold transition-colors ${
+              tab === key ? 'border-forest bg-forest text-white' : 'border-stone-300 bg-white text-stone-700 hover:bg-stone-50'
+            }`}
+          >
+            {label}
+            {!loading && ` (${files.filter((file) => file.used === (key === 'used')).length})`}
+          </button>
+        ))}
+      </div>
+      {tab === 'unused' && (
+        <p className="text-sm text-stone-600">
+          These images were uploaded but are not on the website. They move to the other list once you use one and save.
+        </p>
+      )}
+
+      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 lg:gap-4">
-        {files.map((file) => {
+        {inTab.slice(0, visible).map((file) => {
           const picture = (
             <>
               {/* A small copy made by ImageKit, so the list stays light */}
@@ -91,6 +142,17 @@ export function MediaLibrary({ onPick }: { onPick?: (url: string) => void }) {
                     {copied === file.id ? <Check className="h-3.5 w-3.5 text-emerald-600" /> : <Copy className="h-3.5 w-3.5" />}
                     {copied === file.id ? 'Copied' : 'Copy link'}
                   </button>
+                  {!file.used && (
+                    <button
+                      type="button"
+                      onClick={() => remove(file)}
+                      disabled={!!deleting}
+                      className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 border-t border-stone-100 text-xs font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
+                    >
+                      {deleting === file.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Trash2 className="h-3.5 w-3.5" />}
+                      {deleting === file.id ? 'Deleting…' : 'Delete'}
+                    </button>
+                  )}
                 </>
               )}
             </li>
@@ -99,14 +161,13 @@ export function MediaLibrary({ onPick }: { onPick?: (url: string) => void }) {
       </ul>
 
       {loading && <Loader2 className="mx-auto h-6 w-6 animate-spin text-stone-400" aria-label="Loading" />}
-      {!loading && !error && files.length === 0 && <p className="py-10 text-center text-sm text-stone-500">No images yet.</p>}
-      {more && !loading && (
+      {!loading && !error && inTab.length === 0 && (
+        <p className="py-10 text-center text-sm text-stone-500">{tab === 'used' ? 'No images on the website yet.' : 'Every uploaded image is on the website.'}</p>
+      )}
+      {inTab.length > visible && (
         <button
           type="button"
-          onClick={() => {
-            setLoading(true)
-            void load(files.length)
-          }}
+          onClick={() => setVisible((count) => count + PAGE_SIZE)}
           className={`${smallButton} mx-auto flex min-h-11 px-6`}
         >
           Show more

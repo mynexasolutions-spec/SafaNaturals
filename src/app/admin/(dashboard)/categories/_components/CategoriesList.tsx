@@ -5,7 +5,8 @@ import Image from 'next/image'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, Trash2, Search, FolderTree, ImageIcon, X } from 'lucide-react'
-import { deleteCategory, toggleCategoryStatus } from '@/actions/categories'
+import { deleteCategory, reorderCategories, toggleCategoryStatus } from '@/actions/categories'
+import { OrderControls, OrderNote, useListOrder } from '@/components/admin/ListOrder'
 import { ViewToggle, useViewMode } from '@/components/admin/ViewToggle'
 
 export interface CategoryItem {
@@ -23,7 +24,7 @@ export interface CategoryItem {
 type StatusFilter = 'all' | 'active' | 'inactive'
 type ImageFilter = 'all' | 'with' | 'without'
 type ProductsFilter = 'all' | 'with' | 'empty'
-type SortKey = 'newest' | 'oldest' | 'name' | 'most' | 'fewest'
+type SortKey = 'website' | 'newest' | 'oldest' | 'name' | 'most' | 'fewest'
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
@@ -35,17 +36,18 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
   const [status, setStatus] = useState<StatusFilter>('all')
   const [imageFilter, setImageFilter] = useState<ImageFilter>('all')
   const [productsFilter, setProductsFilter] = useState<ProductsFilter>('all')
-  const [sort, setSort] = useState<SortKey>('newest')
+  const [sort, setSort] = useState<SortKey>('website')
   const [removedIds, setRemovedIds] = useState<string[]>([])
   const [activeOverrides, setActiveOverrides] = useState<Record<string, boolean>>({})
   const { view, setView, cardsClass, tableClass } = useViewMode()
+  const { ordered, move, message: orderMessage } = useListOrder(categories, reorderCategories)
 
   const rows = useMemo(
     () =>
-      categories
+      ordered
         .filter((c) => !removedIds.includes(c.id))
         .map((c) => ({ ...c, is_active: activeOverrides[c.id] ?? c.is_active })),
-    [categories, removedIds, activeOverrides]
+    [ordered, removedIds, activeOverrides]
   )
 
   const stats = useMemo(
@@ -76,6 +78,7 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
       )
     })
 
+    if (sort === 'website') return list
     return [...list].sort((a, b) => {
       switch (sort) {
         case 'oldest':
@@ -93,6 +96,8 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
   }, [rows, query, status, imageFilter, productsFilter, sort])
 
   const filtersActive = query.trim() !== '' || status !== 'all' || imageFilter !== 'all' || productsFilter !== 'all'
+  // Positions only make sense while every row is on screen in website order
+  const canReorder = sort === 'website' && !filtersActive
   const resetFilters = () => {
     setQuery('')
     setStatus('all')
@@ -245,6 +250,7 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
             <option value="empty">No products</option>
           </select>
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={selectClass} aria-label="Sort by">
+            <option value="website">Website order</option>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="name">Name A–Z</option>
@@ -267,12 +273,21 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
         <ViewToggle view={view} onChange={setView} />
       </div>
 
+      <OrderNote
+        active={canReorder}
+        message={orderMessage}
+        onShow={() => {
+          resetFilters()
+          setSort('website')
+        }}
+      />
+
       {/* Grid view: one card per category */}
       <div className={cardsClass}>
         {filtered.length === 0 ? (
           <div className="col-span-full rounded-2xl border border-stone-200 bg-white">{empty}</div>
         ) : (
-          filtered.map((category) => (
+          filtered.map((category, index) => (
             <div key={category.id} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
               <div className="flex items-start gap-3">
                 {thumb(category, 'h-14 w-14', '56px')}
@@ -297,6 +312,13 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
                 {!category.image_url && <span className="text-amber-600">No image</span>}
                 <span suppressHydrationWarning>Added {formatDate(category.created_at)}</span>
               </div>
+
+              {canReorder && (
+                <div className="flex items-center justify-between gap-3 border-t border-stone-100 pt-3">
+                  <span className="text-xs text-stone-500">Order</span>
+                  <OrderControls name={category.name} index={index} total={filtered.length} onMove={(to) => move(category.id, to)} />
+                </div>
+              )}
 
               <div className="flex gap-2 border-t border-stone-100 pt-3">
                 <Link
@@ -324,9 +346,12 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
       {/* Table view */}
       <div className={`overflow-hidden rounded-xl border border-stone-200/80 bg-white ${tableClass}`}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px]">
+          <table className="w-full min-w-[1040px]">
             <thead>
               <tr className="bg-stone-50/50">
+                {canReorder && (
+                  <th className="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-stone-500">Order</th>
+                )}
                 {['Category', 'Slug', 'Products', 'Status', 'Created'].map((h) => (
                   <th key={h} className="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-stone-500">
                     {h}
@@ -338,11 +363,16 @@ export default function CategoriesList({ categories }: { categories: CategoryIte
             <tbody className="divide-y divide-stone-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={6}>{empty}</td>
+                  <td colSpan={7}>{empty}</td>
                 </tr>
               ) : (
-                filtered.map((category) => (
+                filtered.map((category, index) => (
                   <tr key={category.id} className="transition-colors hover:bg-stone-50/50">
+                    {canReorder && (
+                      <td className="px-5 py-3.5">
+                        <OrderControls name={category.name} index={index} total={filtered.length} onMove={(to) => move(category.id, to)} />
+                      </td>
+                    )}
                     <td className="px-6 py-3.5">
                       <div className="flex items-center gap-3.5">
                         {thumb(category, 'h-14 w-14', '56px')}

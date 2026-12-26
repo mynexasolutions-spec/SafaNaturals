@@ -536,6 +536,7 @@ CREATE TABLE IF NOT EXISTS public.site_content (
 );
 
 ALTER TABLE public.categories ADD COLUMN IF NOT EXISTS display_order INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE public.products ADD COLUMN IF NOT EXISTS display_order INTEGER; -- null = shown last
 ALTER TABLE public.hero_slides ADD COLUMN IF NOT EXISTS tag TEXT; -- small line above the headline
 
 CREATE TABLE IF NOT EXISTS public.recipes (

@@ -261,6 +261,7 @@ export const UI_TEXT_GROUPS: { label: string; path: string; texts: string[] }[] 
       'Total Amount',
       'Placing Your Order...',
       'Return to cart to modify items',
+      'Back to product',
       'Pure seeds, no preservatives',
       'Cash on Delivery Available Across India',
       '256-Bit SSL Encrypted & Secure Checkout',

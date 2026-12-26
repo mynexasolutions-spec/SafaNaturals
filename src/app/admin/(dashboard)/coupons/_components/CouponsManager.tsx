@@ -402,7 +402,7 @@ export function CouponsManager({ initialCoupons }: { initialCoupons: CouponListI
               className="mt-0.5 h-4 w-4 rounded border-stone-300 text-gold-text focus:ring-leaf"
             />
             <span>
-              Suggest this coupon in the cart
+              Suggest this coupon in the cart and at checkout
               <span className="block text-xs font-normal text-stone-500">
                 When a customer&apos;s cart qualifies, the code is shown under the coupon box so they can tap to apply it.
                 Turn this off for secret codes you share only with specific people.

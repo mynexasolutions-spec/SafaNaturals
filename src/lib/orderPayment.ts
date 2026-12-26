@@ -1,10 +1,30 @@
 // Server-only. Shared by the Razorpay verify action and the webhook so a payment
 // is applied exactly once no matter which of them arrives first.
 
+import Razorpay from 'razorpay'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { sendOrderEmails } from '@/lib/orderNotifications'
 
 type AdminClient = ReturnType<typeof createAdminClient>
+
+/**
+ * The notes createOrder saved with the Razorpay order (`buy_now`, `coupon`). They are read from Razorpay itself,
+ * because the browser and the webhook only pass on the payment. Null when Razorpay does not answer.
+ */
+export async function readOrderNotes(razorpayOrderId: string | null): Promise<Record<string, unknown> | null> {
+  const key_id = process.env.RAZORPAY_KEY_ID
+  const key_secret = process.env.RAZORPAY_KEY_SECRET
+  if (!razorpayOrderId || !key_id || !key_secret) return null
+  try {
+    const order = await Promise.race([
+      new Razorpay({ key_id, key_secret }).orders.fetch(razorpayOrderId),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 5000)),
+    ])
+    return order ? { ...order.notes } : null
+  } catch {
+    return null
+  }
+}
 
 async function decrementVariantStock(admin: AdminClient, variantId: string, quantity: number) {
   // Optimistic compare-and-set so concurrent payments cannot overwrite each other
@@ -123,7 +143,9 @@ export async function markOrderPaid(admin: AdminClient, orderId: string, razorpa
     if (item.variant_id) await decrementVariantStock(admin, item.variant_id, Number(item.quantity))
   }
 
-  if (order.user_id) {
+  // A Buy Now order never came from the cart, so the cart stays. When unsure, keep it too.
+  const notes = order.user_id ? await readOrderNotes(order.razorpay_order_id) : null
+  if (notes && !notes.buy_now) {
     await admin.from('cart_items').delete().eq('user_id', order.user_id)
   }
 

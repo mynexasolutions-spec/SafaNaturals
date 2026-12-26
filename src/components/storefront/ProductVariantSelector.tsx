@@ -11,6 +11,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { addToCart } from '@/actions/cart'
+import { buyNowUrl } from '@/lib/buyNow'
 import { useCart } from '@/contexts/CartContext'
 import { useSite, useT } from '@/contexts/SiteContext'
 import { resolveHomeIcon } from '@/lib/homeIcons'
@@ -105,19 +106,11 @@ export function ProductVariantSelector({ variants, productId, slug }: { variants
     setIsAdding(false)
   }
 
-  const handleBuyNow = async () => {
+  /** Orders only this product. Whatever is in the cart stays there. */
+  const handleBuyNow = () => {
     if (!selectedVariant) return
     setIsBuying(true)
-
-    const result = await addToCart(selectedVariant.id, quantity)
-
-    if (result.success) {
-      refreshCart()
-      router.push('/checkout')
-    } else {
-      alert(result.error || 'Failed to add to cart')
-      setIsBuying(false)
-    }
+    router.push(buyNowUrl({ variantId: selectedVariant.id, quantity }))
   }
 
   return (

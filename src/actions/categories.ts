@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
+import { saveListOrder } from '@/lib/saveListOrder'
 import { slugify } from '@/lib/slugify'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -24,7 +25,6 @@ function readRow(formData: FormData) {
     description: text('description') || null,
     image_url: text('image_url') || null,
     badge_text: text('badge_text').slice(0, 24) || null,
-    display_order: Math.min(999, Math.max(0, Math.round(Number(text('display_order')) || 0))),
     is_active: formData.get('is_active') === 'on',
   }
 }
@@ -39,7 +39,16 @@ export async function createCategory(
   const row = readRow(formData)
   if (!row.name) return { error: 'Category name is required' }
 
-  const { error } = await supabase.from('categories').insert({ ...row, slug: slugify(row.name, 'category') })
+  // A new category goes to the end; its place is changed in the admin list
+  const { data: last } = await supabase
+    .from('categories')
+    .select('display_order')
+    .order('display_order', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  const display_order = (last?.display_order ?? -1) + 1
+
+  const { error } = await supabase.from('categories').insert({ ...row, display_order, slug: slugify(row.name, 'category') })
 
   if (error) {
     if (error.code === '23505') {
@@ -112,6 +121,20 @@ export async function toggleCategoryStatus(
   if (error) {
     return { error: error.message }
   }
+
+  revalidatePath('/admin/categories')
+  revalidatePath('/shop')
+  revalidatePath('/', 'layout')
+  return { success: true }
+}
+
+/** Saves the order set in the admin list; the website shows the same order */
+export async function reorderCategories(ids: string[]): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) return { error: UNAUTHORIZED_ERROR }
+  if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')) return { error: 'Invalid order' }
+
+  const error = await saveListOrder('categories', ids)
+  if (error) return { error }
 
   revalidatePath('/admin/categories')
   revalidatePath('/shop')

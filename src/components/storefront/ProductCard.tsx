@@ -7,6 +7,7 @@ import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { Check, ChevronDown, Heart, Loader2, ShoppingCart, Star } from 'lucide-react'
 import { addToCart } from '@/actions/cart'
+import { buyNowUrl } from '@/lib/buyNow'
 import { useCart } from '@/contexts/CartContext'
 import { getWishlistMap, isProductWishlisted, toggleWishlistProduct } from '@/lib/wishlist'
 import type { CardProduct } from '@/lib/productCard'
@@ -41,19 +42,19 @@ export function ProductCard({ product }: { product: CardProduct }) {
     }
   }, [id, slug])
 
-  /** Adds one pack of the selected size. Buy Now then goes straight to checkout. */
+  /** One pack of the selected size: into the cart, or with Buy Now straight to checkout on its own. */
   const addPack = async (buyNow: boolean) => {
     if (soldOut || busy) return
     setStatus(buyNow ? 'buying' : 'adding')
     setError('')
+    if (buyNow) {
+      router.push(buyNowUrl({ variantId: variant.id, quantity: 1 }))
+      return
+    }
     try {
       const result = await addToCart(variant.id, 1)
       if (!result.success) throw new Error(result.error)
       refreshCart()
-      if (buyNow) {
-        router.push('/checkout')
-        return
-      }
       setStatus('added')
       setTimeout(() => setStatus((current) => (current === 'added' ? 'idle' : current)), 2000)
     } catch {

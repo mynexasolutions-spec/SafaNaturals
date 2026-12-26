@@ -29,7 +29,6 @@ export default function CategoryForm({ category }: CategoryFormProps) {
     name: category?.name ?? '',
     description: category?.description ?? '',
     badge_text: category?.badge_text ?? '',
-    display_order: String(category?.display_order ?? 0),
     is_active: category?.is_active ?? true,
   })
   const readFields = (event: React.FormEvent<HTMLFormElement>) => {
@@ -39,7 +38,6 @@ export default function CategoryForm({ category }: CategoryFormProps) {
       name: text('name'),
       description: text('description'),
       badge_text: text('badge_text'),
-      display_order: text('display_order'),
       is_active: data.get('is_active') === 'on',
     })
   }
@@ -53,7 +51,6 @@ export default function CategoryForm({ category }: CategoryFormProps) {
           slug: category?.slug ?? 'preview',
           name: fields.name || 'New category',
           image_url: imageUrl,
-          display_order: Number(fields.display_order) || 0,
         },
       ],
     },
@@ -137,23 +134,6 @@ export default function CategoryForm({ category }: CategoryFormProps) {
         </div>
 
         {/* Position */}
-        <div>
-          <label htmlFor="category-order" className="block text-sm font-medium text-stone-700 mb-1.5">
-            Position
-          </label>
-          <input
-            id="category-order"
-            name="display_order"
-            type="number"
-            min={0}
-            max={999}
-            step={1}
-            defaultValue={fields.display_order}
-            className="w-32 px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-900 focus:outline-none focus:ring-2 focus:ring-leaf/40 focus:border-leaf transition-all duration-200"
-          />
-          <p className="mt-1.5 text-xs text-stone-500">Smaller numbers are shown first on the website.</p>
-        </div>
-
         {/* Category Image */}
         <div>
           <label className="block text-sm font-medium text-stone-700 mb-1.5">

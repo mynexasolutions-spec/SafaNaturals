@@ -2,6 +2,7 @@
 
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
+import { saveListOrder } from '@/lib/saveListOrder'
 import { slugify } from '@/lib/slugify'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
@@ -664,6 +665,19 @@ export async function saveProductFaqs(
   }
 
   revalidatePath(`/admin/products/${productId}/edit`)
+  revalidateProductStorefront()
+  return { success: true }
+}
+
+/** Saves the order set in the admin list; the website shows the same order */
+export async function reorderProducts(ids: string[]): Promise<ActionResult> {
+  if (!(await isAdminAuthenticated())) return { error: UNAUTHORIZED_ERROR }
+  if (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')) return { error: 'Invalid order' }
+
+  const error = await saveListOrder('products', ids)
+  if (error) return { error }
+
+  revalidatePath('/admin/products')
   revalidateProductStorefront()
   return { success: true }
 }

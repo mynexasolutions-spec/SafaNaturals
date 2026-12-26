@@ -5,7 +5,8 @@ import { revalidatePath } from 'next/cache'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { isAdminAuthenticated, UNAUTHORIZED_ERROR } from '@/lib/adminAuth'
 import { getEffectiveUser } from '@/lib/userAuth'
-import { getCart } from '@/actions/cart'
+import { getBuyNowItems, getCart } from '@/actions/cart'
+import type { BuyNow } from '@/lib/buyNow'
 import { checkCoupon, findCoupon, listPublicOffers, COUPON_COOKIE } from '@/lib/couponServer'
 import { normalizeCouponCode, type CouponRules, type CouponType } from '@/lib/coupons'
 
@@ -27,20 +28,21 @@ function rulesOf(coupon: CouponRules): CouponRules {
 
 type CartLine = { quantity: number; product_variants?: { price?: number | string } | null }
 
-async function currentCartSubtotal() {
-  const cart = await getCart()
+async function currentCartSubtotal(buyNow: BuyNow | null) {
+  const cart = buyNow ? await getBuyNowItems(buyNow) : await getCart()
   const items = (cart.items || []) as unknown as CartLine[]
   return items.reduce((sum, item) => sum + Number(item.product_variants?.price || 0) * Number(item.quantity || 0), 0)
 }
 
 export async function applyCoupon(
-  rawCode: string
+  rawCode: string,
+  buyNow: BuyNow | null = null
 ): Promise<{ success: true; coupon: CouponRules; discount: number } | { success: false; error: string }> {
   const code = normalizeCouponCode(rawCode || '')
   if (!code) return { success: false, error: 'Enter a coupon code.' }
 
   const admin = createAdminClient()
-  const [subtotal, user] = await Promise.all([currentCartSubtotal(), getEffectiveUser()])
+  const [subtotal, user] = await Promise.all([currentCartSubtotal(buyNow), getEffectiveUser()])
   if (subtotal <= 0) return { success: false, error: 'Your cart is empty.' }
 
   const result = await checkCoupon(admin, code, subtotal, { userId: user?.id, email: user?.email })

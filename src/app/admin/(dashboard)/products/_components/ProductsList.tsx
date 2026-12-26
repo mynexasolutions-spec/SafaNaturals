@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useMemo, useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
 import { Pencil, Trash2, Search, Package, X } from 'lucide-react'
-import { deleteProduct } from '@/actions/products'
+import { deleteProduct, reorderProducts } from '@/actions/products'
+import { OrderControls, OrderNote, useListOrder } from '@/components/admin/ListOrder'
 import { ViewToggle, useViewMode } from '@/components/admin/ViewToggle'
 
 export interface ProductWithCategory {
@@ -23,7 +24,7 @@ const LOW_STOCK_LIMIT = 10
 
 type StatusFilter = 'all' | 'active' | 'inactive'
 type StockFilter = 'all' | 'in' | 'low' | 'out'
-type SortKey = 'newest' | 'oldest' | 'name' | 'price_asc' | 'price_desc' | 'stock_asc'
+type SortKey = 'website' | 'newest' | 'oldest' | 'name' | 'price_asc' | 'price_desc' | 'stock_asc'
 
 const formatDate = (iso: string) =>
   new Date(iso).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' })
@@ -55,13 +56,14 @@ export default function ProductsList({ products }: { products: ProductWithCatego
   const [status, setStatus] = useState<StatusFilter>('all')
   const [category, setCategory] = useState('all')
   const [stock, setStock] = useState<StockFilter>('all')
-  const [sort, setSort] = useState<SortKey>('newest')
+  const [sort, setSort] = useState<SortKey>('website')
   const [removedIds, setRemovedIds] = useState<string[]>([])
   const { view, setView, cardsClass, tableClass } = useViewMode()
+  const { ordered, move, message: orderMessage } = useListOrder(products, reorderProducts)
 
   const rows = useMemo(
-    () => products.filter((p) => !removedIds.includes(p.id)).map((p) => ({ product: p, info: summarise(p) })),
-    [products, removedIds]
+    () => ordered.filter((p) => !removedIds.includes(p.id)).map((p) => ({ product: p, info: summarise(p) })),
+    [ordered, removedIds]
   )
 
   const stats = useMemo(
@@ -97,6 +99,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
     })
 
     const byPrice = (a: (typeof list)[number]) => a.info.minPrice ?? Number.POSITIVE_INFINITY
+    if (sort === 'website') return list
     return [...list].sort((a, b) => {
       switch (sort) {
         case 'oldest':
@@ -116,6 +119,8 @@ export default function ProductsList({ products }: { products: ProductWithCatego
   }, [rows, query, status, category, stock, sort])
 
   const filtersActive = query.trim() !== '' || status !== 'all' || category !== 'all' || stock !== 'all'
+  // Positions only make sense while every row is on screen in website order
+  const canReorder = sort === 'website' && !filtersActive
   const resetFilters = () => {
     setQuery('')
     setStatus('all')
@@ -272,6 +277,7 @@ export default function ProductsList({ products }: { products: ProductWithCatego
             <option value="out">Out of stock</option>
           </select>
           <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={selectClass} aria-label="Sort by">
+            <option value="website">Website order</option>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
             <option value="name">Name A–Z</option>
@@ -295,12 +301,21 @@ export default function ProductsList({ products }: { products: ProductWithCatego
         <ViewToggle view={view} onChange={setView} />
       </div>
 
+      <OrderNote
+        active={canReorder}
+        message={orderMessage}
+        onShow={() => {
+          resetFilters()
+          setSort('website')
+        }}
+      />
+
       {/* Grid view: one card per product */}
       <div className={cardsClass}>
         {filtered.length === 0 ? (
           <div className="col-span-full rounded-2xl border border-stone-200 bg-white">{empty}</div>
         ) : (
-          filtered.map(({ product, info }) => (
+          filtered.map(({ product, info }, index) => (
             <div key={product.id} className="space-y-3 rounded-2xl border border-stone-200 bg-white p-4 shadow-sm">
               <div className="flex items-start gap-3">
                 {thumb(product, 'h-14 w-14')}
@@ -324,6 +339,13 @@ export default function ProductsList({ products }: { products: ProductWithCatego
                 )}
                 <span suppressHydrationWarning>Added {formatDate(product.created_at)}</span>
               </div>
+
+              {canReorder && (
+                <div className="flex items-center justify-between gap-3 border-t border-stone-100 pt-3">
+                  <span className="text-xs text-stone-500">Order</span>
+                  <OrderControls name={product.name} index={index} total={filtered.length} onMove={(to) => move(product.id, to)} />
+                </div>
+              )}
 
               <div className="flex gap-2 border-t border-stone-100 pt-3">
                 <Link
@@ -351,9 +373,12 @@ export default function ProductsList({ products }: { products: ProductWithCatego
       {/* Table view */}
       <div className={`overflow-hidden rounded-xl border border-stone-200/80 bg-white ${tableClass}`}>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[860px]">
+          <table className="w-full min-w-[1040px]">
             <thead>
               <tr className="bg-stone-50/50">
+                {canReorder && (
+                  <th className="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-stone-500">Order</th>
+                )}
                 {['Product', 'Category', 'Price', 'Stock', 'Status', 'Created'].map((h) => (
                   <th key={h} className="px-5 py-3 text-left text-xs font-medium uppercase tracking-wider text-stone-500">
                     {h}
@@ -365,11 +390,16 @@ export default function ProductsList({ products }: { products: ProductWithCatego
             <tbody className="divide-y divide-stone-100">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7}>{empty}</td>
+                  <td colSpan={8}>{empty}</td>
                 </tr>
               ) : (
-                filtered.map(({ product, info }) => (
+                filtered.map(({ product, info }, index) => (
                   <tr key={product.id} className="transition-colors hover:bg-stone-50/50">
+                    {canReorder && (
+                      <td className="px-5 py-3.5">
+                        <OrderControls name={product.name} index={index} total={filtered.length} onMove={(to) => move(product.id, to)} />
+                      </td>
+                    )}
                     <td className="px-5 py-3.5">
                       <div className="flex items-center gap-3">
                         {thumb(product, 'h-10 w-10')}

@@ -24,6 +24,8 @@ import { useCart } from '@/contexts/CartContext'
 import { INDIAN_STATES, matchIndianState } from '@/constants/indianStates'
 import Script from 'next/script'
 import type { ShippingConfig } from '@/actions/shipping'
+import type { BuyNow } from '@/lib/buyNow'
+import { CouponBox, useCoupon } from '@/components/storefront/CouponBox'
 import { computeDiscount, describeCouponFull, type CouponRules } from '@/lib/coupons'
 
 type Address = {
@@ -46,6 +48,9 @@ interface CheckoutClientProps {
   userEmail?: string
   shippingConfig: ShippingConfig
   appliedCoupon?: CouponRules | null
+  offers?: CouponRules[]
+  /** Set when only this product is ordered and the cart is left alone */
+  buyNow?: BuyNow | null
 }
 
 export function CheckoutClient({
@@ -55,6 +60,8 @@ export function CheckoutClient({
   userEmail = '',
   shippingConfig,
   appliedCoupon = null,
+  offers = [],
+  buyNow = null,
 }: CheckoutClientProps) {
   const tx = useT()
   const { brand } = useSite()
@@ -101,11 +108,16 @@ export function CheckoutClient({
     return sum + price * qty
   }, 0)
 
+  // A coupon saved for the cart may need a bigger order than this one product: then it simply waits in the cart
+  const usableCoupon = buyNow && appliedCoupon && subtotal < appliedCoupon.min_order_amount ? null : appliedCoupon
+  const couponState = useCoupon(usableCoupon, buyNow)
+  const { coupon } = couponState
+
   const FREE_SHIPPING_THRESHOLD = shippingConfig.free_shipping_threshold
   const SHIPPING_COST = shippingConfig.standard_shipping_cost
   const isFreeShipping = subtotal >= FREE_SHIPPING_THRESHOLD
   const shipping = isFreeShipping ? 0 : SHIPPING_COST
-  const couponDiscount = appliedCoupon ? computeDiscount(appliedCoupon, subtotal) : 0
+  const couponDiscount = coupon ? computeDiscount(coupon, subtotal) : 0
   const total = subtotal - couponDiscount + shipping
   const amountNeededForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal)
 
@@ -196,6 +208,8 @@ export function CheckoutClient({
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault()
+    // The total is about to change: wait for the coupon first
+    if (couponState.pending) return
     setError(null)
 
     // Validation
@@ -255,10 +269,11 @@ export function CheckoutClient({
           ? selectedAddressId
           : formData
 
-      const result = await createOrder(addressPayload, paymentMethod)
+      const result = await createOrder(addressPayload, paymentMethod, buyNow, total)
 
       if (!result.success) {
         setError(result.error || 'Failed to place order. Please try again.')
+        if ('totalChanged' in result) router.refresh()
         setIsPlacingOrder(false)
         return
       }
@@ -816,11 +831,11 @@ export function CheckoutClient({
               <span className="font-bold text-forest">₹{subtotal.toLocaleString('en-IN')}</span>
             </div>
 
-            {appliedCoupon && couponDiscount > 0 && (
+            {coupon && couponDiscount > 0 && (
               <div className="flex justify-between items-center text-emerald-700">
                 <span className="flex items-center gap-1.5">
-                  <span>{tx('Coupon (')}{appliedCoupon.code})</span>
-                  <span className="text-xs font-semibold text-emerald-600">{describeCouponFull(appliedCoupon)}</span>
+                  <span>{tx('Coupon (')}{coupon.code})</span>
+                  <span className="text-xs font-semibold text-emerald-600">{describeCouponFull(coupon)}</span>
                 </span>
                 <span className="font-bold">-₹{couponDiscount.toLocaleString('en-IN')}</span>
               </div>
@@ -840,6 +855,8 @@ export function CheckoutClient({
               )}
             </div>
 
+            <CouponBox state={couponState} offers={offers} subtotal={subtotal} disabled={isPlacingOrder} />
+
             <div className="pt-3 border-t border-line flex justify-between items-center">
               <div>
                 <span className="text-sm font-bold text-forest">{tx('Total Amount')}</span>
@@ -855,7 +872,7 @@ export function CheckoutClient({
           <button
             type="submit"
             form="checkout-form"
-            disabled={isPlacingOrder}
+            disabled={isPlacingOrder || couponState.pending}
             className="w-full py-3.5 sm:py-4 rounded-[5px] font-bold text-sm sm:text-base text-white bg-leaf hover:bg-forest shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75 disabled:cursor-not-allowed active:scale-[0.98]"
           >
             {isPlacingOrder ? (
@@ -878,10 +895,10 @@ export function CheckoutClient({
           {/* Back to Cart link */}
           <div className="text-center pt-1">
             <Link
-              href="/cart"
+              href={buyNow ? `/product/${initialItems[0]?.product_variants?.products?.slug}` : '/cart'}
               className="text-xs font-bold text-muted hover:text-gold-text transition-colors inline-flex items-center gap-1"
             >
-              <span>{tx('Return to cart to modify items')}</span>
+              <span>{buyNow ? tx('Back to product') : tx('Return to cart to modify items')}</span>
             </Link>
           </div>
 

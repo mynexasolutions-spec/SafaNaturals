@@ -99,6 +99,7 @@ export function ShippingSettingsClient({
     'w-full pl-9 pr-4 py-2.5 rounded-xl border bg-stone-50/50 text-stone-900 text-base font-bold focus:outline-none focus:ring-2 focus:ring-leaf/20 focus:border-leaf focus:bg-white transition-all font-mono'
 
   return (
+    // @ sizes follow the room this column really has (LivePreview is the @container), not the whole screen
     <div className="max-w-5xl space-y-6">
       {/* Header */}
       <div className="flex items-start gap-3">
@@ -133,11 +134,11 @@ export function ShippingSettingsClient({
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6 items-start">
+      <div className="grid grid-cols-1 @3xl:grid-cols-5 gap-6 items-start">
         {/* Settings Form Card */}
         <form
           onSubmit={handleSave}
-          className="lg:col-span-3 bg-white rounded-2xl border border-stone-200/80 p-6 sm:p-8 shadow-xs space-y-6"
+          className="min-w-0 @3xl:col-span-3 bg-white rounded-2xl border border-stone-200/80 p-5 @xl:p-8 shadow-xs space-y-6"
         >
           {/* Free Shipping Minimum Threshold */}
           <div>
@@ -167,7 +168,7 @@ export function ShippingSettingsClient({
                     key={p.label}
                     type="button"
                     onClick={() => setThreshold(String(p.value))}
-                    className={`px-3 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                    className={`min-h-9 px-3.5 py-1 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
                       active
                         ? 'bg-leaf border-leaf text-white'
                         : 'bg-white border-stone-200 text-stone-600 hover:border-gold-line hover:text-gold-text'
@@ -225,7 +226,7 @@ export function ShippingSettingsClient({
           )}
 
           {/* Actions */}
-          <div className="pt-4 border-t border-stone-100 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="pt-4 border-t border-stone-100 flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between @3xl:flex-col @3xl:items-stretch @5xl:flex-row @5xl:items-center">
             <p className="text-xs text-stone-500">
               {dirty ? (
                 <span className="font-semibold text-amber-600">Unsaved changes</span>
@@ -236,12 +237,12 @@ export function ShippingSettingsClient({
                 </>
               )}
             </p>
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleReset}
                 disabled={!dirty || isPending}
-                className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-sm font-semibold hover:bg-stone-50 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+                className="flex-1 min-h-11 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl border border-stone-200 bg-white text-stone-700 text-sm font-semibold hover:bg-stone-50 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>Reset</span>
@@ -249,7 +250,7 @@ export function ShippingSettingsClient({
               <button
                 type="submit"
                 disabled={isPending || !dirty || !isValid}
-                className="flex-[2] sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-leaf to-leaf hover:from-leaf hover:to-forest text-white text-sm font-semibold rounded-xl shadow-md shadow-leaf/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none whitespace-nowrap"
+                className="flex-[2] min-h-11 inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-gradient-to-r from-leaf to-leaf hover:from-leaf hover:to-forest text-white text-sm font-semibold rounded-xl shadow-md shadow-leaf/20 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none whitespace-nowrap"
               >
                 {isPending ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                 <span>{isPending ? 'Saving...' : 'Save Changes'}</span>
@@ -259,7 +260,7 @@ export function ShippingSettingsClient({
         </form>
 
         {/* Preview column */}
-        <div className="lg:col-span-2 space-y-6">
+        <div className="min-w-0 grid grid-cols-1 gap-6 @xl:grid-cols-2 @3xl:col-span-2 @3xl:grid-cols-1">
           {/* Storefront preview */}
           <div className="bg-white rounded-2xl border border-stone-200/80 p-5 shadow-xs">
             <div className="flex items-center gap-2 mb-3">
@@ -299,8 +300,8 @@ export function ShippingSettingsClient({
             <table className="w-full text-xs">
               <thead>
                 <tr className="text-left text-stone-400">
-                  <th className="pb-2 font-medium">Cart subtotal</th>
-                  <th className="pb-2 font-medium">Delivery</th>
+                  <th className="pb-2 pr-3 font-medium">Cart subtotal</th>
+                  <th className="pb-2 pr-3 font-medium">Delivery</th>
                   <th className="pb-2 font-medium text-right">Total</th>
                 </tr>
               </thead>
@@ -310,8 +311,8 @@ export function ShippingSettingsClient({
                   const fee = free ? 0 : draft.standard_shipping_cost
                   return (
                     <tr key={subtotal}>
-                      <td className="py-2 font-mono text-stone-700">{inr(subtotal)}</td>
-                      <td className={`py-2 font-semibold ${fee === 0 ? 'text-emerald-600' : 'text-stone-700'}`}>
+                      <td className="py-2 pr-3 font-mono text-stone-700">{inr(subtotal)}</td>
+                      <td className={`py-2 pr-3 font-semibold ${fee === 0 ? 'text-emerald-600' : 'text-stone-700'}`}>
                         {fee === 0 ? 'Free' : inr(fee)}
                       </td>
                       <td className="py-2 font-mono font-bold text-stone-900 text-right">{inr(subtotal + fee)}</td>
